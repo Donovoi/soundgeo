@@ -22,3 +22,8 @@ Encoder-version changes can change the file hash.
 
 Use `--seed NUMBER --full-control --output control.wav` to generate a full ten-minute float WAV control.
 The default command creates the 30-second regression fixture.
+
+`visual-empty-limitations.json` preserves a model response from the public
+alpha.7 Windows EXE on https://www.youtube.com/watch?v=EdUxDh3iPX4. Its empty
+limitations field reproduced a schema/parser mismatch. It is a structural
+regression fixture; its geographic claims are unverified model output.

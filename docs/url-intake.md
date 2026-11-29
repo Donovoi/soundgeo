@@ -49,6 +49,12 @@ connections per file. Direct media can use up to 16 connections; native HLS/DASH
 uses eight fragment requests. Small files and servers without range support can
 use fewer connections. There is no default bandwidth cap.
 
+An aria2 TLS handshake failure retries archive files through the built-in
+HTTPS client. Completed files are reused, with up to four files downloading
+concurrently. Certificate, size and hash checks remain enabled. Incomplete aria2
+parts and logs are kept. HTTP errors and integrity failures do not switch clients;
+offline mode and cancellation prevent the retry.
+
 Impersonated media stays with yt-dlp's curl_cffi transport, since aria2 cannot
 reproduce its TLS fingerprint. Signed sample requests keep their original
 authentication and validation, with eight requests in flight. Airport replay

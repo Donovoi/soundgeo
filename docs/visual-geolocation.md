@@ -39,6 +39,11 @@ the large model files remain separate downloads.
    is reused when its inputs are unchanged. The date, recording clock and audio
    evidence requirements still apply. Missing flight data downloads under the
    normal online settings when a valid search needs it.
+   For passage timing, the selected area must also fit its grid budget. A warning
+   appears beside Analyze when it does not. Choose a smaller reviewed radius or
+   coarser grid spacing in **Advanced audio & search** before starting the aircraft
+   search. Invalid grids stop before flight downloads; optional clue stages can
+   still run.
 
 The combined workflow examines frames, reads optional OCR, transcribes optional
 speech, and runs the aircraft search in order. Until a suggestion is reviewed,
@@ -111,3 +116,9 @@ articles as runtime data.
 Model information: [Qwen3.5-9B](https://huggingface.co/Qwen/Qwen3.5-9B),
 [pinned Unsloth GGUF conversion](https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/tree/3885219b6810b007914f3a7950a8d1b469d598a5),
 and [llama.cpp](https://github.com/ggml-org/llama.cpp).
+
+If place lookup cannot finish, the report keeps the visual clues and shows an
+attention message. This is different from a successful lookup with no matching
+names. Review the download details, then retry **Inspect frames only**, or choose
+a prepared GeoNames file in **Video clues**. Mapped areas require a completed
+lookup; independently reviewed manual bounds remain a separate choice.

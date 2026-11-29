@@ -511,12 +511,24 @@ impl App {
             }
             match message {
                 Message::SceneReport(report, key, media, terminal) => {
+                    let lookup_incomplete = report.place_lookup_incomplete();
                     self.scene.accept(*report, key, media);
                     if let Some(activity) = &mut self.activity {
-                        activity.stage("Geographic clues", StageState::Complete);
+                        activity.stage(
+                            "Geographic clues",
+                            if lookup_incomplete {
+                                StageState::Attention
+                            } else {
+                                StageState::Complete
+                            },
+                        );
                     }
                     if terminal {
-                        self.status = "Geographic clues ready. Review the frames and suggested regions before choosing an area.".into();
+                        self.status = if lookup_incomplete {
+                            "Visual clues retained; place lookup needs attention before choosing a mapped area."
+                        } else {
+                            "Geographic clues ready. Review the frames and suggested regions before choosing an area."
+                        }.into();
                         self.progress = 1.;
                         self.receiver = None;
                     }
@@ -972,6 +984,11 @@ impl App {
             let can_analyze = self.can_analyze();
             if !input_checked { ui.label("The recording check must finish before combined analysis can start."); }
             else if self.readiness.problem(&self.job).is_some() { ui.label("Location input minimums are not met. Checked video or speech options can still run; flight data will not download for this search."); }
+            if self.job.analysis_method == soundgeo::AnalysisMethod::PassageTiming && self.use_bounds
+                && let Err(error) = self.job.timing_options.validate(self.bounds) {
+                ui.colored_label(egui::Color32::LIGHT_YELLOW, format!("Aircraft search needs attention: {error}"));
+                ui.label("Fix these settings before the aircraft search. Flight data will not download for an invalid grid; checked video and speech options can still run.");
+            }
             if ui.add_enabled(can_analyze, egui::Button::new(RichText::new("Analyze recording").strong().color(Color32::from_rgb(9,26,30))).fill(ACCENT).min_size(Vec2::new(ui.available_width(),42.))).help("After the automatic recording check, run the selected analysis and optional video/speech stages. Eligible location searches reuse cached flight data and download missing data when automatic downloads are enabled. Below-minimum recordings can run checked optional stages only.").clicked(){self.run(ctx);}
             if ui.add_sized([ui.available_width(),34.],egui::Button::new("Try a synthetic demo")).help("Create and select a small generated recording with matching flight tracks. Then click Analyze recording to try a known synthetic example.").clicked(){self.load_demo(ctx);}
         });
@@ -2114,13 +2131,8 @@ mod video_workflow_tests {
             ]
         );
     }
-    #[test]
-    fn visual_suggestions_do_not_apply_a_search_area_or_change_the_clock() {
-        let mut app = App::initial(None);
-        app.clock = "2026-09-08T10:00:00Z".into();
-        let before = serde_json::to_value(&app.job).unwrap();
-        let bounds = serde_json::to_value(app.bounds).unwrap();
-        let report = soundgeo::scene::Report {
+    fn visual_routing_report() -> soundgeo::scene::Report {
+        soundgeo::scene::Report {
             method: "local_visual_reasoning".into(),
             status: "suggestions_for_review".into(),
             media_sha256: "a".repeat(64),
@@ -2142,7 +2154,74 @@ mod video_workflow_tests {
             gazetteer_sha256: None,
             gazetteer_source: None,
             warnings: vec![],
-        };
+        }
+    }
+
+    #[test]
+    fn incomplete_visual_lookup_retains_clues_and_marks_attention() {
+        let mut report = visual_routing_report();
+        report
+            .interpretation
+            .hypotheses
+            .push(soundgeo::scene::Hypothesis {
+                place: "Public airport".into(),
+                country_code: "US".into(),
+                scale: soundgeo::scene::Scale::Landmark,
+                clue_ids: vec![1],
+                reason: "Test message routing".into(),
+                against: "Unverified".into(),
+                checks: vec!["Compare visible structures.".into()],
+            });
+        for lookup_complete in [false, true] {
+            let mut app = App::initial(None);
+            let mut report = report.clone();
+            if lookup_complete {
+                report.gazetteer_sha256 = Some("b".repeat(64));
+            }
+            let (tx, rx) = mpsc::channel();
+            app.receiver = Some(rx);
+            let mut activity = Activity::new("Geographic clues");
+            activity.plan(["Geographic clues"]);
+            app.activity = Some(activity);
+            tx.send(Message::SceneReport(
+                Box::new(report),
+                app.scene.key(&app.job),
+                app.job.media.clone(),
+                true,
+            ))
+            .unwrap();
+            app.poll();
+            assert!(!app.busy() && app.scene.report.is_some());
+            assert!(!app.use_bounds && app.job.visual_prior.is_none());
+            assert_eq!(
+                app.activity.as_ref().unwrap().stages,
+                [(
+                    "Geographic clues",
+                    if lookup_complete {
+                        StageState::Complete
+                    } else {
+                        StageState::Attention
+                    }
+                )]
+            );
+            assert_eq!(
+                app.status.contains("place lookup needs attention"),
+                !lookup_complete
+            );
+            assert_eq!(
+                app.scene.report.as_ref().unwrap().place_lookup_incomplete(),
+                !lookup_complete
+            );
+        }
+    }
+
+    #[test]
+    fn visual_suggestions_do_not_apply_a_search_area_or_change_the_clock() {
+        let mut app = App::initial(None);
+        app.clock = "2026-09-08T10:00:00Z".into();
+        let before = serde_json::to_value(&app.job).unwrap();
+        let bounds = serde_json::to_value(app.bounds).unwrap();
+        let report = visual_routing_report();
         let (tx, rx) = mpsc::channel();
         app.receiver = Some(rx);
         tx.send(Message::SceneReport(

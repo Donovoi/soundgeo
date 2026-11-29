@@ -223,6 +223,15 @@ impl App {
         };
         let text_preview = &mut self.scene.text_preview;
         ui.heading("Geographic clues — review first");
+        if report.place_lookup_incomplete() {
+            ui.colored_label(egui::Color32::LIGHT_YELLOW, "Place lookup did not finish. The visual clues are retained, but mapped areas are not ready.");
+            ui.label("Review the download details, then retry Inspect frames only. You can also select a prepared GeoNames file in Video clues.");
+            ui.collapsing("Place download details", |ui| {
+                for warning in &report.warnings {
+                    if warning.starts_with("Place lookup needs attention;") {ui.label(warning);}
+                }
+            }).header_response.help("Show the place-data error retained with these clues. A failed lookup does not mean the named places are absent from the catalog.");
+        }
         ui.label("Model observations and place suggestions need independent checking. A matching place name does not establish the camera location.");
         ui.label("SoundGeo has not checked external maps, street view or photographs. Treat claims of confirmation below as unverified model output.");
         if self.scene.key.is_none() {
@@ -353,7 +362,11 @@ impl App {
                 }
             }
             if !report.places.iter().any(|p| p.hypothesis == i) {
-                ui.label("No exact match in the selected place catalog. Review the name and map manually; coordinates are not invented.");
+                ui.label(if report.place_lookup_incomplete() {
+                    "Place lookup did not finish, so no catalog match result is available."
+                } else {
+                    "No exact match in the selected place catalog. Review the name and map manually; coordinates are not invented."
+                });
             }
         }
         ui.collapsing("Method and limitations", |ui| { for warning in &report.warnings { ui.label(warning); } })

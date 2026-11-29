@@ -156,6 +156,14 @@ pub struct Report {
 }
 
 impl Report {
+    /// No catalog result is available; this is different from a completed lookup
+    /// that found no matching names. Older mapped reports remain readable.
+    pub fn place_lookup_incomplete(&self) -> bool {
+        !self.interpretation.hypotheses.is_empty()
+            && self.places.is_empty()
+            && self.gazetteer_sha256.is_none()
+    }
+
     pub fn validate(&self) -> Result<()> {
         ensure!(
             (1..=6).contains(&self.frames.len()),
@@ -405,7 +413,11 @@ pub fn analyze(
         warnings,
     };
     progress(
-        "Visual evidence ready. Review suggested regions before using a search area.",
+        if report.place_lookup_incomplete() {
+            "Visual clues retained, but place lookup did not finish. Review the report warnings before retrying."
+        } else {
+            "Visual evidence ready. Review suggested regions before using a search area."
+        },
         1.,
     );
     Ok(Some(report))

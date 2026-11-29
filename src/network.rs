@@ -1,5 +1,5 @@
 use crate::{Control, Progress};
-use anyhow::{Result, bail};
+use anyhow::{Context, Result, bail};
 use sha2::{Digest, Sha256};
 use std::{
     future::Future,
@@ -43,7 +43,7 @@ pub fn fetch_file(
     if size >= 8 * 1024 * 1024
         && let Some(tool) = aria2()
     {
-        return fetch_aria(
+        return fetch_accelerated(
             &[Transfer {
                 url,
                 path,
@@ -168,8 +168,16 @@ pub(crate) fn fetch_files(
     progress: &Progress<'_>,
 ) -> Result<()> {
     if let Some(tool) = aria2() {
-        return fetch_aria(files, &tool, control, progress);
+        return fetch_accelerated(files, &tool, control, progress);
     }
+    fetch_native_files(files, control, progress)
+}
+
+fn fetch_native_files(
+    files: &[Transfer<'_>],
+    control: &Control,
+    progress: &Progress<'_>,
+) -> Result<()> {
     use rayon::prelude::*;
     let completed = std::sync::atomic::AtomicUsize::new(0);
     rayon::ThreadPoolBuilder::new()
@@ -196,6 +204,40 @@ pub(crate) fn fetch_files(
             })
         })
 }
+/// A transport failure from aria2's TLS backend, not an HTTP or integrity error.
+#[derive(Debug)]
+struct AriaTlsFailure(String);
+impl std::fmt::Display for AriaTlsFailure {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+impl std::error::Error for AriaTlsFailure {}
+
+fn fetch_accelerated(
+    files: &[Transfer<'_>],
+    tool: &Path,
+    control: &Control,
+    progress: &Progress<'_>,
+) -> Result<()> {
+    match fetch_aria(files, tool, control, progress) {
+        Err(error) if error.is::<AriaTlsFailure>() => {
+            control.check()?;
+            control.require_network("archive transfer retry")?;
+            progress(
+                "The fast downloader could not connect securely. Retrying with the built-in downloader; completed files will be reused.",
+                0.,
+            );
+            // reqwest uses rustls on every platform. Certificate verification,
+            // size checks and SHA-256 checks remain enabled. aria2's partial
+            // files and diagnostic logs are kept for a later resumable attempt.
+            fetch_native_files(files, control, progress)
+                .context("The built-in downloader also failed after a secure-connection error")
+        }
+        result => result,
+    }
+}
+
 fn stamp(path: &Path) -> std::path::PathBuf {
     path.with_extension(format!(
         "{}.sha256",
@@ -218,7 +260,7 @@ fn fetch_aria(
     control: &Control,
     progress: &Progress<'_>,
 ) -> Result<()> {
-    use anyhow::{Context, ensure};
+    use anyhow::ensure;
     let mut pending = vec![];
     let mut locks = vec![];
     let mut input = String::new();
@@ -337,6 +379,22 @@ fn fetch_aria(
         },
     );
     control.check()?;
+    let output_tail = crate::subprocess::tail(&out);
+    let error_tail = crate::subprocess::tail(&err);
+    // A mixed batch can contain both TLS failures and an HTTP denial.
+    // Do not switch clients for that batch, even if another file had a TLS error.
+    let diagnostics = [output_tail.as_str(), error_tail.as_str()];
+    let http_failure = diagnostics.iter().any(|text| {
+        text.contains("The response status is not successful")
+            || text.contains("Authorization failed")
+            || text.contains("HTTP error")
+    });
+    let tls_failure = result.as_ref().is_ok_and(|status| !status.success())
+        && !http_failure
+        && diagnostics
+            .iter()
+            .any(|text| text.contains("SSL/TLS handshake failure"));
+    let mut integrity_failure = false;
     let mut failures = vec![];
     for (file, cache, expected) in pending {
         let path = cache.join("payload");
@@ -354,6 +412,7 @@ fn fetch_aria(
                 .tempdir_in(&cache)?
                 .keep();
             std::fs::rename(&path, rejected.join("payload"))?;
+            integrity_failure = true;
             failures.push(format!("{} (SHA-256 mismatch)", file.path.display()));
             continue;
         }
@@ -365,13 +424,17 @@ fn fetch_aria(
         std::fs::remove_file(path)?;
     }
     if !failures.is_empty() {
-        bail!(
+        let detail = format!(
             "Incomplete archive transfers: {}. Retry to resume. {} {}. Logs: {}",
             failures.join(", "),
-            crate::subprocess::tail(&out),
-            crate::subprocess::tail(&err),
+            output_tail,
+            error_tail,
             attempt.display()
         );
+        if tls_failure && !integrity_failure {
+            return Err(AriaTlsFailure(detail).into());
+        }
+        bail!(detail);
     }
     ensure!(
         result.context("aria2 transfer stopped")?.success(),
@@ -385,6 +448,176 @@ fn fetch_aria(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const TLS_FAILURE: &str = "SSL/TLS handshake failure: Error: The message received was unexpected or badly formatted. (80090326)";
+    fn failing_aria(folder: &Path, message: &str) -> std::path::PathBuf {
+        let path = folder.join(if cfg!(windows) {
+            "aria fixture.cmd"
+        } else {
+            "aria fixture"
+        });
+        #[cfg(windows)]
+        std::fs::write(
+            &path,
+            format!("@echo off\r\necho {message} 1>&2\r\nexit /b 1\r\n"),
+        )
+        .unwrap();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::write(
+                &path,
+                format!("#!/bin/sh\nprintf '%s\\n' '{message}' >&2\nexit 1\n"),
+            )
+            .unwrap();
+            std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
+        }
+        path
+    }
+
+    #[test]
+    fn aria_tls_fallback_downloads_verified_bytes_and_reuses_completed_files() {
+        let dir = tempfile::tempdir().unwrap();
+        let tool = failing_aria(dir.path(), TLS_FAILURE);
+        let first = dir.path().join("cached.part");
+        let second = dir.path().join("missing.part");
+        let body = b"TLS fallback archive fixture";
+        let hash = format!("{:x}", Sha256::digest(body));
+        let digest = format!("sha256:{hash}");
+        std::fs::write(&first, body).unwrap();
+        std::fs::write(stamp(&first), &hash).unwrap();
+        let (url, thread) = server(body, body.len(), false);
+        let files = [
+            Transfer {
+                url: "http://127.0.0.1:1/already-cached",
+                path: &first,
+                size: body.len() as u64,
+                digest: Some(&digest),
+            },
+            Transfer {
+                url: &url,
+                path: &second,
+                size: body.len() as u64,
+                digest: Some(&digest),
+            },
+        ];
+        let messages = std::sync::Mutex::new(Vec::new());
+        let result = fetch_accelerated(&files, &tool, &Control::default(), &|message, _| {
+            messages.lock().unwrap().push(message.to_owned());
+        });
+        thread.join().unwrap();
+        result.unwrap();
+        assert_eq!(std::fs::read(&first).unwrap(), body);
+        assert_eq!(std::fs::read(&second).unwrap(), body);
+        assert_eq!(std::fs::read_to_string(stamp(&second)).unwrap(), hash);
+        assert!(
+            messages
+                .lock()
+                .unwrap()
+                .iter()
+                .any(|m| m.contains("Retrying with the built-in downloader"))
+        );
+        // Both sources are unavailable now. Offline success proves verified reuse.
+        fetch_accelerated(
+            &files,
+            &tool,
+            &Control::default().with_offline(true),
+            &|_, _| {},
+        )
+        .unwrap();
+    }
+
+    #[test]
+    fn aria_tls_fallback_preserves_destination_when_native_digest_fails() {
+        let dir = tempfile::tempdir().unwrap();
+        let tool = failing_aria(dir.path(), TLS_FAILURE);
+        let path = dir.path().join("archive.part");
+        std::fs::write(&path, b"existing destination").unwrap();
+        let body = b"wrong digest fixture";
+        let digest = format!("sha256:{}", "0".repeat(64));
+        let (url, thread) = server(body, body.len(), false);
+        let result = fetch_accelerated(
+            &[Transfer {
+                url: &url,
+                path: &path,
+                size: body.len() as u64,
+                digest: Some(&digest),
+            }],
+            &tool,
+            &Control::default(),
+            &|_, _| {},
+        );
+        thread.join().unwrap();
+        assert!(format!("{:#}", result.unwrap_err()).contains("SHA-256 mismatch"));
+        assert_eq!(std::fs::read(path).unwrap(), b"existing destination");
+    }
+
+    #[test]
+    fn aria_http_failure_does_not_switch_downloaders() {
+        for message in [
+            "HTTP error 403 Forbidden",
+            "The response status is not successful. status=403",
+            "SSL/TLS handshake failure. The response status is not successful. status=403",
+        ] {
+            let dir = tempfile::tempdir().unwrap();
+            let tool = failing_aria(dir.path(), message);
+            let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+            listener.set_nonblocking(true).unwrap();
+            let url = format!("http://{}/archive", listener.local_addr().unwrap());
+            let path = dir.path().join("archive.part");
+            let error = fetch_accelerated(
+                &[Transfer {
+                    url: &url,
+                    path: &path,
+                    size: 10,
+                    digest: None,
+                }],
+                &tool,
+                &Control::default(),
+                &|_, _| {},
+            )
+            .unwrap_err();
+            assert!(error.to_string().contains("403"));
+            assert!(matches!(listener.accept(),Err(e) if e.kind()==std::io::ErrorKind::WouldBlock));
+            assert!(!path.exists());
+        }
+    }
+
+    #[test]
+    fn aria_tls_fallback_respects_offline_mode_and_cancellation() {
+        for offline in [false, true] {
+            let dir = tempfile::tempdir().unwrap();
+            let tool = failing_aria(dir.path(), TLS_FAILURE);
+            let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+            listener.set_nonblocking(true).unwrap();
+            let url = format!("http://{}/archive", listener.local_addr().unwrap());
+            let path = dir.path().join("archive.part");
+            let control = Control::default().with_offline(offline);
+            let error = fetch_accelerated(
+                &[Transfer {
+                    url: &url,
+                    path: &path,
+                    size: 10,
+                    digest: None,
+                }],
+                &tool,
+                &control,
+                &|message, _| {
+                    if message.contains("Retrying with the built-in downloader") {
+                        control.stop();
+                    }
+                },
+            )
+            .unwrap_err();
+            let detail = format!("{error:#}");
+            assert!(
+                detail.contains(if offline { "Offline mode" } else { "Cancelled" }),
+                "{detail}"
+            );
+            assert!(matches!(listener.accept(),Err(e) if e.kind()==std::io::ErrorKind::WouldBlock));
+            assert!(!path.exists());
+        }
+    }
     #[test]
     fn aria2_batch_verifies_all_files_and_rejects_corrupted_offline_cache() {
         let tool = aria2().expect("Install aria2 for downloader qualification tests");

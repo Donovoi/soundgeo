@@ -1,0 +1,101 @@
+
+{
+  "clues": [
+    {
+      "category": "text",
+      "description": "Frame 2 shows a large beige hangar with the word 'UNITED' and the United Airlines globe logo clearly printed on the facade.",
+      "distinctive": true,
+      "frames": [
+        2
+      ],
+      "id": 1
+    },
+    {
+      "category": "text",
+      "description": "Frame 3 features an American Airlines aircraft in flight; the text 'American' is visible on the fuselage, and the tail displays the American flag motif.",
+      "distinctive": false,
+      "frames": [
+        3
+      ],
+      "id": 2
+    },
+    {
+      "category": "text",
+      "description": "Frame 2 displays a Qantas aircraft parked in front of the hangar; the text 'QANTAS' is readable on the forward fuselage.",
+      "distinctive": false,
+      "frames": [
+        2
+      ],
+      "id": 3
+    },
+    {
+      "category": "architecture",
+      "description": "Frame 1 shows a modern airport terminal complex featuring a prominent white control tower and curved roof architecture typical of major international hubs.",
+      "distinctive": false,
+      "frames": [
+        1
+      ],
+      "id": 4
+    },
+    {
+      "category": "landmarks",
+      "description": "Frame 1 reveals a dense urban skyline with numerous high-rise buildings immediately adjacent to the airport infrastructure, backed by rolling hills.",
+      "distinctive": true,
+      "frames": [
+        1
+      ],
+      "id": 5
+    }
+  ],
+  "hypotheses": [
+    {
+      "clue_ids": [
+        1,
+        5
+      ],
+      "country_code": "US",
+      "place": "Los Angeles International Airport",
+      "reason": "The presence of a dedicated United Airlines maintenance facility (Clue 1) alongside a major international hub layout (Clue 5) strongly points to LAX. The specific proximity of the airport to a dense downtown skyline (Clue 5) is characteristic of LAX's location relative to Los Angeles city center.",
+      "scale": "landmark",
+      "uncertainty": "While LAX fits the visual evidence perfectly, other airports like San Francisco or Seattle have similar airline clusters, though the specific density of high-rises next to the tarmac is most distinctively associated with LAX.",
+      "verification": [
+        "Compare satellite imagery of LAX against Frame 1 to verify the skyline proximity and building density.",
+        "Inspect ground-level photos of the United Maintenance Center at LAX to confirm the facade design matches Clue 1."
+      ]
+    },
+    {
+      "clue_ids": [
+        1,
+        2,
+        3
+      ],
+      "country_code": "US",
+      "place": "John F. Kennedy International Airport",
+      "reason": "JFK hosts major US carriers like United and American (Clues 1, 2). While less likely than LAX given the hilly backdrop, the architectural style of the terminal in Frame 1 could be confused with older JFK terminals if viewed from a distance.",
+      "scale": "landmark",
+      "uncertainty": "The terrain in Frame 1 (rolling hills directly behind the city) does not match the flat coastal plain surrounding JFK in New York, making this a weak hypothesis despite the airline overlap.",
+      "verification": [
+        "Check topographic maps of JFK to see if such hills exist in the immediate vicinity.",
+        "Verify the existence of a United Airlines maintenance hangar of that size at JFK."
+      ]
+    },
+    {
+      "clue_ids": [
+        1,
+        5
+      ],
+      "country_code": "AU",
+      "place": "Sydney Kingsford Smith Airport",
+      "reason": "As the primary hub for Qantas (Clue 3), Sydney Airport is a plausible candidate. However, the 'UNITED' signage (Clue 1) would only make sense if it were a leased facility or temporary branding, which is unusual for a main terminal area shown in Frame 2.",
+      "scale": "landmark",
+      "uncertainty": "The United Airlines branding (Clue 1) is inconsistent with Sydney being primarily a Qantas hub without significant US carrier maintenance operations there. The hillside view (Clue 5) is also consistent with Sydney, but the airline mix makes this unlikely.",
+      "verification": [
+        "Inspect public aviation records to determine if United Airlines operates a maintenance base at Sydney Airport.",
+        "Compare the skyline in Frame 1 with known views of Sydney from the airport perimeter."
+      ]
+    }
+  ],
+  "limitations": ""
+}
+
+

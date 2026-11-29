@@ -31,6 +31,8 @@ SoundGeo is in development. The current location target is within 1 km.
 See [limitations](docs/limitations.md) for input coverage and model constraints.
 The [validation record](validation/README.md) contains test results, sources, and build checks,
 including a [public Windows EXE field and download check](validation/released-exe-lax-20261117-workflow.json).
+A [combined visual and audio check](validation/combined-visual-audio-20261122.json)
+records a new public viewpoint, released-version failures and corrected workflow checks.
 
 ## Requirements
 
@@ -115,6 +117,8 @@ The program checks downloaded files and uses valid files again.
 A large archive uses parallel, resumable aria2 transfers. Concurrency adjusts to
 available bandwidth, with up to 16 files at once. Small authenticated flight
 requests and terrain tiles also download concurrently.
+If the fast downloader cannot establish a secure connection, SoundGeo explains
+that it is retrying with its built-in downloader and keeps verification enabled.
 A split archive must be complete before the app marks it ready.
 When online, it can upgrade a saved ADSB.lol staging archive to a production
 archive. It keeps the previous files until the replacement is verified.
@@ -364,6 +368,12 @@ Reports preserve diagnostic results from failed checks.
 
 In the desktop app, select **Flight passage timing** under **Sound matching method**.
 Set a search area before you start. The default method for older jobs remains **Doppler curves**.
+
+The search area must fit the timing grid budget. SoundGeo checks this before
+downloading flight data. If the area is too large, reduce it or choose coarser
+**Grid spacing (m)** under **Advanced audio & search**. For example, a 50 km
+visual search radius fits the default 50,000-point budget at 500 m spacing;
+the default 300 m spacing needs a smaller area. The app preserves your choices.
 
 The timing search uses aircraft within 500 m of each candidate position by default.
 To include more distant aircraft, add this setting to the job file:
