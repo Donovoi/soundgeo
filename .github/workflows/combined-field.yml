@@ -8,7 +8,7 @@ permissions:
 jobs:
   field:
     runs-on: windows-latest
-    timeout-minutes: 300
+    timeout-minutes: 110
     env:
       OMP_NUM_THREADS: '2'
       OMP_THREAD_LIMIT: '2'
@@ -23,7 +23,13 @@ jobs:
         with:
           path: combined-cache
           key: alpha7-combined-EdUxDh3iPX4-v1
-      - name: Test the released aircraft search after manual visual recovery
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-Windows
+          path: candidate-release
+          run-id: 46249396129
+          github-token: ${{ github.token }}
+      - name: Test the qualified alpha.8 candidate before visual review
         run: python scripts/combined_field.py
       - uses: actions/cache/save@v4
         if: always() && steps.cache.outputs.cache-hit != 'true'
@@ -33,6 +39,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: alpha7-manual-recovery-evidence
+          name: alpha8-candidate-visual-evidence
           path: combined-evidence
           retention-days: 14

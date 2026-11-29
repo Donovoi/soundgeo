@@ -7,15 +7,15 @@ CACHE = ROOT/'combined-cache'
 OUT = ROOT/'combined-evidence'
 CACHE.mkdir(exist_ok=True)
 OUT.mkdir(exist_ok=False)
-EXE = CACHE/'soundgeo-0.4.0-alpha.7-windows-x64.exe'
-EXPECTED = '3772efdb01ce2e61b7006cfa23c04cc0b351fde8a6b26ef6e5eac161c1cf9684'
+EXE = ROOT/'candidate-release/soundgeo-0.4.0-alpha.8-windows-x64.exe'
+EXPECTED = 'f66b6eb5f54945fc9b30e5b12889e186fdca2937e74be74b50496ebf7024e127'
 MEDIA = CACHE/'recording.mkv'
 MEDIA_SHA = '0e645eb9b90f7210a6ae9a84c3a1bfa4bacbde80fec916f15fe1a1841589e5ed'
 PROFILE = CACHE/'Isolated Profile'
 PROFILE.mkdir(exist_ok=True)
 os.environ['LOCALAPPDATA'] = str(PROFILE)
 os.environ['PATH'] = str(Path(os.environ['SystemRoot'])/'System32')
-PROOF = {'release':'v0.4.0-alpha.7','source_commit':'ea2c524ba85de85a7ed709a500a1850c4ea4997a',
+PROOF = {'release':'v0.4.0-alpha.8 CI candidate, not yet published','source_commit':'a78497c656aa73bb2be3782792da08fcaa78b6df',
          'exe_sha256':EXPECTED,'media_sha256':MEDIA_SHA,'execution':'GitHub Windows VM',
          'platform':platform.platform(),'camera_coordinates_supplied':False,'recording_clock_supplied':False,
          'possible_date':'2026-11-22','frames':3,'runs':[]}
@@ -63,65 +63,39 @@ def view_scene(path):
             subprocess.run(['taskkill','/PID',str(gui.pid),'/T','/F'],capture_output=True)
             gui.wait(timeout=30)
 
-
 def main():
-    import math
-    assert sha(EXE)==EXPECTED and sha(MEDIA)==MEDIA_SHA
+    assert EXE.exists(), 'Qualified candidate artifact missing'
+    assert sha(EXE)==EXPECTED
     run('version',[EXE,'--version'])
-    review=json.loads((ROOT/'scripts/combined_review.json').read_text(encoding='utf-8'))
-    assert review['reviewed'] and review['scope']=='manual_recovery_after_visual_report_failure'
-    place=review['place']
-    radius=50.
-    angle=radius/6371.
-    dlat=math.degrees(angle)
-    dlon=math.degrees(math.asin(math.sin(angle)/math.cos(math.radians(place['latitude']))))
-    bounds={'south':place['latitude']-dlat,'north':place['latitude']+dlat,'west':place['longitude']-dlon,'east':place['longitude']+dlon}
-    flight=CACHE/'flight-manual-recovery-v1'
-    assert not flight.exists()
-    PROOF.update({'visual_review':review,'flight_cache_empty_before':True,'workflow':'Manual recovery after released visual report failed. Reviewed raw hypothesis and original model frames; broad manual bounds supplied, no valid visual report or visual_prior fabricated.'})
-    job={'media':str(MEDIA),'bounds':bounds,'analysis_method':'passage_timing','ground_m':0,'ground_datum':'egm96','offline':False,'archive':{'date_from':'2026-11-22','date_to':None,'cache':str(flight),'provider':'webtrak_lax'},'search_threads':2}
-    (OUT/'initial-job.json').write_text(json.dumps(job,indent=2),encoding='utf-8')
-    save()
-    run('default-grid-analysis',[EXE,'analyze','--config',OUT/'initial-job.json','--output',OUT/'default-grid-report.json','--require-unambiguous'],timeout=5400,allowed=(0,1,3,4))
-    PROOF['flight_cache_after_initial']=[{'name':str(p.relative_to(flight)),'bytes':p.stat().st_size} for p in flight.rglob('*') if p.is_file()]
-    for i,manifest in enumerate(flight.rglob('provider-manifest.json')):
-        (OUT/('provider-'+str(i)+'-manifest.json')).write_bytes(manifest.read_bytes())
-    save()
-    result_path=OUT/'default-grid-report.json'
-    if not result_path.exists():
-        log=(OUT/'default-grid-analysis.log').read_text(encoding='utf-8',errors='replace')
-        assert 'Timing grid exceeds its point budget' in log, 'Unexpected baseline failure; do not silently adjust inputs'
-        PROOF['default_grid_failure_confirmed']=True
-        job['timing_options']={'grid_m':500.}
-        (OUT/'supported-grid-job.json').write_text(json.dumps(job,indent=2),encoding='utf-8')
-        run('supported-grid-analysis',[EXE,'analyze','--config',OUT/'supported-grid-job.json','--output',OUT/'report.json','--require-unambiguous'],timeout=5400,allowed=(0,3,4))
-        result_path=OUT/'report.json'
-    else:
-        (OUT/'report.json').write_bytes(result_path.read_bytes())
-    report=json.loads(result_path.read_text(encoding='utf-8'))
-    assert report['job'].get('start_utc') is None and report['job']['bounds']==bounds
-    PROOF.update({'native_status':report['status'],'report_sha256':sha(result_path),'status':'manual_recovery_primary_complete'})
-    save()
+    extracted=ROOT/'Extracted Public Release'
+    run('extract',[EXE,'--portable-extract',extracted])
+    product,=extracted.iterdir()
+    build=json.loads((product/'BUILD.json').read_text(encoding='utf-8'))
+    assert build['source_commit']==PROOF['source_commit']
+    assert build['source_tree']=='458e2fce16f2766097af62d30a7cb606fdb54678'
+    PROOF['bundled_build']=build
+    PROOF['candidate_ci_run']=46249396129
+    PROOF['candidate_artifact_id']=15306463324
+    assert MEDIA.exists(), 'Exact frozen media cache required'
+    assert sha(MEDIA)==MEDIA_SHA and MEDIA.stat().st_size==139913535
+    PROOF['media_bytes']=MEDIA.stat().st_size
+    # Only a generically named video is passed to the app; source metadata is held by evaluator.
     run('audio-check',[EXE,'check-audio','--input',MEDIA,'--output',OUT/'audio-check.json','--require-searchable'],timeout=600,allowed=(0,3))
-    audio=json.loads((OUT/'audio-check.json').read_text(encoding='utf-8'))
-    if audio['doppler']['enough_observations_to_search']:
-        job['analysis_method']='doppler'
-        (OUT/'doppler-job.json').write_text(json.dumps(job,indent=2),encoding='utf-8')
-        run('doppler-analysis',[EXE,'--offline','analyze','--config',OUT/'doppler-job.json','--output',OUT/'doppler-report.json','--require-unambiguous'],timeout=5400,allowed=(0,3,4))
-        PROOF['doppler_status']=json.loads((OUT/'doppler-report.json').read_text(encoding='utf-8'))['status']
-    PROOF['status']='manual_recovery_complete'
+    run('scene-clues',[EXE,'scene-clues','--input',MEDIA,'--frames','3','--threads','2','--cache',CACHE/'vision-models','--country','ALL','--output',OUT/'scene.json'],timeout=4200)
+    report=json.loads((OUT/'scene.json').read_text(encoding='utf-8'))
+    assert report['media_sha256']==MEDIA_SHA
+    for frame in report['frames']:
+        data=base64.b64decode(frame['png_base64'])
+        assert hashlib.sha256(data).hexdigest()==frame['sha256']
+        (OUT/('frame-'+str(frame['number'])+'.png')).write_bytes(data)
+    PROOF['scene_status']=report['status']
+    PROOF['status']='awaiting_visual_review_before_aircraft_search'
+    PROOF['flight_cache_empty']=not (PROFILE/'SoundGeo/flight-data').exists()
     save()
-    with (OUT/'desktop-result.log').open('x',encoding='utf-8') as log:
-        gui=subprocess.Popen([str(EXE),'view',str(OUT/'report.json')],stdout=log,stderr=subprocess.STDOUT)
-        try:
-            time.sleep(30)
-            assert gui.poll() is None
-            subprocess.run([str(Path(os.environ['SystemRoot'])/'System32/WindowsPowerShell/v1.0/powershell.exe'),'-NoProfile','-File',str(ROOT/'scripts/combined_capture.ps1'),str(OUT)],check=True,timeout=60)
-        finally:
-            subprocess.run(['taskkill','/PID',str(gui.pid),'/T','/F'],capture_output=True)
-            gui.wait(timeout=30)
+    view_scene(OUT/'scene.json')
     assert sha(EXE)==EXPECTED and sha(MEDIA)==MEDIA_SHA
     save()
+
 try:main()
 except BaseException as error:
     PROOF['status']='failed';PROOF['error']=str(error);save()
