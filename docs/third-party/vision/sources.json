@@ -1,0 +1,9 @@
+{
+  "upstream": "Qwen/Qwen3.5-9B",
+  "revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+  "license_url": "https://huggingface.co/Qwen/Qwen3.5-9B/resolve/c202236235762e1c871ad0ccb60c8ee5ba337b9a/LICENSE",
+  "license_sha256": "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a",
+  "weights": "See src/scene/models.json for the pinned Unsloth GGUF conversion; weights are downloaded separately.",
+  "bundled_license_sha256": "50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32",
+  "modification": "Line endings normalized to LF; license text unchanged."
+}

@@ -14,6 +14,8 @@ The project uses Rust. It has a desktop application and a command-line applicati
 It can download recordings from media/page URLs and missing flight data from free sources.
 It processes and keeps recordings on your computer.
 Optional speech analysis transcribes the original language and translates it into English using local open-source models.
+Optional frame analysis suggests places from visible signs, roads, landmarks and
+landscape. Review its evidence before applying an area to the aircraft search.
 
 ## Source video
 
@@ -237,6 +239,46 @@ provider, date range, and terrain settings. Then select **Offline mode: use cach
 data only**. Leave the dates blank to search the prepared cache.
 
 ## Optional video clues
+
+### Geographic clues from frames
+
+Open **Video clues (optional)** and tick **Inspect geographic clues in frames**
+to include local visual reasoning in **Analyze recording**. Use **Inspect frames
+only** to start without flight data. The first run downloads about 6.6 GB of
+verified model files; later runs reuse them. Allow about 12 GB of free RAM for
+visual inference. No frames are uploaded and no API
+key is needed. Progress and elapsed time appear while the background task runs.
+
+SoundGeo examines signs, writing systems, roads, infrastructure, architecture,
+landmarks, terrain and vegetation across the sampled frames. The evidence panel
+shows those frames with timestamps, numbered observations, suggested places,
+possible contradictions and checks to perform on a map. It can return no useful
+geographic suggestion.
+
+Review the suggestions first. For a matched locality or landmark, choose a
+search radius and select **Use reviewed area**. For a broad region, set the
+search bounds in the sidebar and select **Use current bounds for reviewed
+suggestion**. Then select **Analyze recording**. These actions record a visual
+prior in the aircraft report. The radius defines the search scope. It is not
+an accuracy estimate. Neither the recording date nor its clock is inferred.
+
+**Save geographic clue report…** exports the sampled images, clues, alternatives,
+map checks and source hashes as JSON. **Clear visual area** removes the prior
+and its active bounds. See the [visual workflow](docs/visual-geolocation.md) and
+[limitations](docs/limitations.md#visual-geographic-reasoning).
+
+```powershell
+soundgeo-cli.exe scene-clues --input recording.mp4 --frames 3 --output geographic-clues.json
+soundgeo-cli.exe view-scene geographic-clues.json
+```
+
+Use `--cache` to choose the model folder, `--country` to select a place catalog,
+or `--gazetteer` for an existing GeoNames file. `--offline` requires cached models
+and place data. The CLI writes suggestions; it does not apply a search area.
+Model files are downloaded separately from the application. Source builds need
+the pinned `llama-mtmd-cli` helper produced by `scripts/build_speech_tools.py`.
+
+### Visible names and clocks
 
 SoundGeo can read visible place names and clocks from a video. This option uses
 local text recognition. It produces a separate JSON report with the text, frame

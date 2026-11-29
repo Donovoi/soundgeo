@@ -4,7 +4,7 @@ mod parsers;
 mod pipeline;
 mod policy;
 mod report;
-mod runtime;
+pub(crate) mod runtime;
 pub mod text;
 
 pub use models::ModelFile;

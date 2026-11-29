@@ -38,7 +38,7 @@ class PublisherTests(unittest.TestCase):
             archive = folder / f'soundgeo-{self.version}-{platform}{extension}'
             archive.write_bytes(b'archive fixture')
             receipt = {'passed': True, 'file_hashes_verified': True,
-                       'checks': ['desktop-visible-window', 'bundled-video-ocr', 'windows-inbox-or-bundled-dlls-only', 'bundled-url-intake-and-parallel-downloads', 'bundled-local-speech-and-translation'], 'source_commit': self.commit,
+                       'checks': ['desktop-visible-window', 'bundled-video-ocr', 'windows-inbox-or-bundled-dlls-only', 'bundled-url-intake-and-parallel-downloads', 'bundled-local-speech-and-translation', 'bundled-local-visual-reasoning', 'desktop-visible-window-view-scene'], 'source_commit': self.commit,
                        'source_tree': self.tree, 'version': self.version,
                        'archive_sha256': hashlib.sha256(archive.read_bytes()).hexdigest()}
             if runner == 'Windows':
@@ -128,6 +128,15 @@ class PublisherTests(unittest.TestCase):
             self.execute()
         self.assertEqual(result.exception.code, 0)
         self.assertEqual(self.mutations, [])
+
+    def test_requires_vision_runtime_and_review_window_before_publication(self):
+        receipt = self.root / 'release-artifacts/release-Linux/validation-linux-x64.json'
+        original = json.loads(receipt.read_text())
+        for required in ['bundled-local-visual-reasoning', 'desktop-visible-window-view-scene']:
+            value = dict(original, checks=[c for c in original['checks'] if c != required])
+            receipt.write_text(json.dumps(value))
+            with self.assertRaises(AssertionError): self.execute()
+            self.assertEqual(self.mutations, [])
 
     def test_new_release_links_resolve_from_document_directory_at_release_tag(self):
         notes = self.root / f'docs/releases/v{self.version}.md'

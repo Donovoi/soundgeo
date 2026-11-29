@@ -76,7 +76,7 @@ if sys.platform != 'win32':
 
 
 def run(name, args, expected=0, timeout=240):
-    result = subprocess.run([str(cli), *map(str, args)], cwd=destination, capture_output=True, text=True, timeout=timeout)
+    result = subprocess.run([str(cli), *map(str, args)], cwd=destination, capture_output=True, text=True, encoding='utf-8', timeout=timeout)
     (destination / (name + '.log')).write_text(result.stdout + result.stderr, encoding='utf-8')
     assert result.returncode == expected, (name, result.returncode, result.stderr)
     checks.append(name)
@@ -97,6 +97,9 @@ checks.append('bundled-url-intake-and-parallel-downloads')
 from verify_speech import verify as verify_speech
 speech_review = verify_speech(cli, folder, destination, run)
 checks.append('bundled-local-speech-and-translation')
+from verify_scene import verify as verify_scene
+scene_review = verify_scene(folder, destination, run)
+checks.append('bundled-local-visual-reasoning')
 silent = destination / 'silence.wav'
 with wave.open(str(silent), 'wb') as stream:
     stream.setnchannels(1)
@@ -221,33 +224,36 @@ def child_pids(parent):
     return found
 
 
-with (destination / 'desktop.log').open('wb') as log:
-    process = subprocess.Popen([str(gui), 'view-speech', str(speech_review)], cwd=destination, stdout=log, stderr=subprocess.STDOUT)
-    try:
-        deadline = time.monotonic() + 120
-        windows = []
-        while not windows:
-            pids = child_pids(process.pid) if sys.platform == 'win32' else [process.pid]
-            windows = [window for pid in pids for window in (visible_windows(pid) if sys.platform == 'win32' else [visible_windows(pid)]) if window]
-            assert process.poll() is None, 'Desktop application exited before creating a visible window'
-            if time.monotonic() > deadline:
-                raise RuntimeError('Desktop window did not appear')
-            time.sleep(0.25)
-        time.sleep(2)
-        assert process.poll() is None, 'Desktop application exited after opening'
-        checks.append('desktop-visible-window')
-    finally:
-        if process.poll() is None:
-            if sys.platform == 'win32' and windows:
-                ctypes.windll.user32.PostMessageW.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_size_t, ctypes.c_ssize_t]
-                for window in windows:
-                    assert ctypes.windll.user32.PostMessageW(window, 0x0010, 0, 0), 'Could not close SoundGeo window'
-            else:
-                process.terminate()
-        process.wait(timeout=30)
-        if sys.platform == 'win32':
-            assert process.returncode == 0, 'Portable app did not exit cleanly'
-        print((destination / 'desktop.log').read_text(encoding='utf-8', errors='replace'))
+for command, saved_report in [('view-speech', speech_review), ('view-scene', scene_review)]:
+    desktop_log = destination / ('desktop-' + command + '.log')
+    with desktop_log.open('wb') as log:
+        process = subprocess.Popen([str(gui), command, str(saved_report)], cwd=destination, stdout=log, stderr=subprocess.STDOUT)
+        try:
+            deadline = time.monotonic() + 120
+            windows = []
+            while not windows:
+                pids = child_pids(process.pid) if sys.platform == 'win32' else [process.pid]
+                windows = [window for pid in pids for window in (visible_windows(pid) if sys.platform == 'win32' else [visible_windows(pid)]) if window]
+                assert process.poll() is None, 'Desktop application exited before creating a visible window'
+                if time.monotonic() > deadline:
+                    raise RuntimeError('Desktop window did not appear')
+                time.sleep(0.25)
+            time.sleep(2)
+            assert process.poll() is None, 'Desktop application exited after opening'
+            checks.append('desktop-visible-window-' + command)
+        finally:
+            if process.poll() is None:
+                if sys.platform == 'win32' and windows:
+                    ctypes.windll.user32.PostMessageW.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_size_t, ctypes.c_ssize_t]
+                    for window in windows:
+                        assert ctypes.windll.user32.PostMessageW(window, 0x0010, 0, 0), 'Could not close SoundGeo window'
+                else:
+                    process.terminate()
+            process.wait(timeout=30)
+            if sys.platform == 'win32':
+                assert process.returncode == 0, 'Portable app did not exit cleanly'
+            print(desktop_log.read_text(encoding='utf-8', errors='replace'))
+checks.append('desktop-visible-window')
 platform = 'windows-x64' if sys.platform == 'win32' else 'linux-x64'
 extra = []
 if sys.platform == 'win32':

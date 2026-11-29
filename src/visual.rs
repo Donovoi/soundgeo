@@ -116,7 +116,7 @@ fn run_file(command: &mut Command, dir: &Path, control: &Control) -> Result<Path
     Ok(out)
 }
 
-fn run(command: &mut Command, dir: &Path, control: &Control) -> Result<String> {
+pub(crate) fn run(command: &mut Command, dir: &Path, control: &Control) -> Result<String> {
     let out = run_file(command, dir, control)?;
     let mut text = String::new();
     File::open(out)?
@@ -286,7 +286,7 @@ fn match_places(
     Ok(places)
 }
 
-fn probe_video(options: &Options, control: &Control) -> Result<(f64, f64, usize)> {
+pub(crate) fn probe_video(options: &Options, control: &Control) -> Result<(f64, f64, usize)> {
     control.check()?;
     if !options.media.is_file() {
         bail!("Select a local video file");
@@ -444,7 +444,17 @@ fn analyze_probed(
                         "-i",
                     ])
                     .arg(&media)
-                    .args(["-frames:v", "1", "-vf", &filter])
+                    .args([
+                        "-map",
+                        "0:v:0",
+                        "-an",
+                        "-sn",
+                        "-dn",
+                        "-frames:v",
+                        "1",
+                        "-vf",
+                        &filter,
+                    ])
                     .arg(&image),
                 dir.path(),
                 control,

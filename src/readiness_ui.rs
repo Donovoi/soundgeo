@@ -113,6 +113,7 @@ impl App {
             && self.readiness.complete(&self.job)
             && (self.readiness.problem(&self.job).is_none()
                 || self.visual_enabled
+                || self.scene.options.enabled
                 || self.speech.options.enabled)
     }
 
@@ -308,6 +309,9 @@ mod tests {
         assert!(!app.busy());
         assert!(!cache.exists());
         app.visual_enabled = true;
+        assert!(app.can_analyze());
+        app.visual_enabled = false;
+        app.scene.options.enabled = true;
         assert!(app.can_analyze());
     }
 }

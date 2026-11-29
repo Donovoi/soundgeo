@@ -10,6 +10,8 @@ use std::{
 mod activity_ui;
 #[path = "readiness_ui.rs"]
 mod readiness_ui;
+#[path = "scene_ui.rs"]
+mod scene_ui;
 #[path = "speech_ui.rs"]
 mod speech_ui;
 use activity_ui::{Activity, State as StageState};
@@ -38,6 +40,8 @@ enum MediaFeedback {
 }
 
 enum Message {
+    SceneReport(Box<soundgeo::scene::Report>, String, PathBuf, bool),
+    SceneError(String, bool),
     RecordingInfo(String, soundgeo::audio_check::MediaInfo),
     RecordingChecked(
         String,
@@ -65,6 +69,7 @@ enum Message {
     Error(String),
 }
 pub struct App {
+    scene: scene_ui::State,
     readiness: readiness_ui::State,
     speech: speech_ui::State,
     job: Job,
@@ -117,6 +122,7 @@ impl App {
     }
     fn initial(report: Option<Report>) -> Self {
         Self {
+            scene: scene_ui::State::default(),
             readiness: readiness_ui::State::default(),
             speech: speech_ui::State::default(),
             job: Job {
@@ -222,6 +228,10 @@ impl App {
     }
     pub fn with_speech(mut self, report: Option<soundgeo::speech::Report>) -> Self {
         self.speech.report = report;
+        self
+    }
+    pub fn with_scene(mut self, report: Option<soundgeo::scene::Report>) -> Self {
+        self.scene.report = report;
         self
     }
     fn url_controls(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
@@ -379,7 +389,11 @@ impl App {
             .problem(&job)
             .or(clock_error)
             .or_else(|| job.validate().err().map(|e| e.to_string()));
-        if !self.speech.options.enabled && !self.visual_enabled && geo_error.is_some() {
+        if !self.speech.options.enabled
+            && !self.visual_enabled
+            && !self.scene.options.enabled
+            && geo_error.is_some()
+        {
             self.activity = None;
             self.status = "Analysis needs attention before it can start".into();
             self.error = geo_error;
@@ -389,6 +403,10 @@ impl App {
         let checked = self.readiness.prepared(&job);
         let prepared = self.speech.current_prepared(&job);
         let video = self.visual_enabled.then(|| self.video_options());
+        let scene = (self.scene.options.enabled && !self.scene.current(&job))
+            .then(|| self.scene.options.clone());
+        let scene_key = self.scene.key(&job);
+        self.scene.error = None;
         let country = self.visual_country.clone();
         let cache = self.visual_cache.clone();
         self.visual_report = None;
@@ -399,6 +417,9 @@ impl App {
         self.selected = 0;
         self.status = "Starting analysis".into();
         let mut stages = Vec::new();
+        if scene.is_some() {
+            stages.push("Geographic clues");
+        }
         if video.is_some() {
             stages.push("Video clues");
         }
@@ -410,6 +431,10 @@ impl App {
             let progress = |m: &str, p: f32| {
                 let _ = tx.send(Message::Progress(m.into(), p));
             };
+            if let Some(options) = scene {
+                scene_ui::analyze(&tx, &job, &options, scene_key, &control, false);
+            }
+            if let Err(error) = control.check() { let _ = tx.send(Message::Error(error.to_string())); return; }
             if let Some(options) = video {
                 let _ = tx.send(Message::Stage("Video clues"));
                 read_video_clues(&tx, &options, &country, &cache, &control, false);
@@ -485,6 +510,39 @@ impl App {
                 activity.updated = std::time::Instant::now();
             }
             match message {
+                Message::SceneReport(report, key, media, terminal) => {
+                    self.scene.accept(*report, key, media);
+                    if let Some(activity) = &mut self.activity {
+                        activity.stage("Geographic clues", StageState::Complete);
+                    }
+                    if terminal {
+                        self.status = "Geographic clues ready. Review the frames and suggested regions before choosing an area.".into();
+                        self.progress = 1.;
+                        self.receiver = None;
+                    }
+                }
+                Message::SceneError(error, terminal) => {
+                    self.scene.error = Some(error);
+                    if let Some(activity) = &mut self.activity {
+                        activity.stage(
+                            "Geographic clues",
+                            if self.control.check().is_err() {
+                                StageState::Stopped
+                            } else {
+                                StageState::Attention
+                            },
+                        );
+                    }
+                    if terminal {
+                        self.status = if self.control.check().is_err() {
+                            "Cancelled"
+                        } else {
+                            "Geographic clues need attention"
+                        }
+                        .into();
+                        self.receiver = None;
+                    }
+                }
                 Message::RecordingInfo(key, info) => {
                     if key == readiness_ui::key(&self.job) {
                         self.readiness.info = Some(info);
@@ -661,6 +719,7 @@ impl App {
                         "No location found: insufficient evidence"
                     };
                     let optional_attention = self.visual_error.is_some()
+                        || self.scene.error.is_some()
                         || self.speech_error.is_some()
                         || (self.speech.options.enabled
                             && self.speech.report.as_ref().is_some_and(|r| {
@@ -1033,6 +1092,7 @@ impl App {
                     read_video_clues(&tx, &options, &country, &cache, &control, true);
                 });
             }
+            self.scene_controls(ui, ctx);
             ui.collapsing("Advanced video settings", |ui| {
                 ui.label("The Windows download includes the OCR tools. Override paths only if needed.");
                 file_field_help(ui, &mut self.visual_options.gazetteer, "Choose GeoNames .txt…", &["txt"],
@@ -1074,6 +1134,7 @@ impl App {
         }
     }
     fn results(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
+        self.scene_results(ui, ctx);
         if let Some(error) = &self.speech_error {
             ui.heading("Speech needs attention");
             ui.colored_label(Color32::from_rgb(255, 181, 134), error);
@@ -1135,7 +1196,12 @@ impl App {
             }
         }
         let Some(report) = &self.report else {
-            if self.busy() || self.error.is_some() || self.speech.report.is_some() {
+            if self.busy()
+                || self.error.is_some()
+                || self.speech.report.is_some()
+                || self.scene.report.is_some()
+                || self.scene.error.is_some()
+            {
                 return;
             }
             ui.add_space(65.);
@@ -1193,6 +1259,16 @@ impl App {
             "Completed analysis for: {}",
             report.media.display()
         ));
+        if let Some(prior) = &report.job.visual_prior {
+            ui.label(
+                RichText::new(format!(
+                    "Visual-assisted search: reviewed area for {} ({}).",
+                    prior.place_name,
+                    prior.scope()
+                ))
+                .strong(),
+            );
+        }
         if report.media != self.job.media || report.job.analysis_method != self.job.analysis_method
         {
             ui.colored_label(Color32::from_rgb(255, 181, 134), "These saved results use a previous recording or method. The requirements panel above applies to your current selection.");
@@ -2037,5 +2113,51 @@ mod video_workflow_tests {
                 ("Location search", StageState::NotRun)
             ]
         );
+    }
+    #[test]
+    fn visual_suggestions_do_not_apply_a_search_area_or_change_the_clock() {
+        let mut app = App::initial(None);
+        app.clock = "2026-09-08T10:00:00Z".into();
+        let before = serde_json::to_value(&app.job).unwrap();
+        let bounds = serde_json::to_value(app.bounds).unwrap();
+        let report = soundgeo::scene::Report {
+            method: "local_visual_reasoning".into(),
+            status: "suggestions_for_review".into(),
+            media_sha256: "a".repeat(64),
+            created_utc: String::new(),
+            models: vec![],
+            runtime_sha256: String::new(),
+            prompt_sha256: String::new(),
+            chat_template_sha256: String::new(),
+            inference: None,
+            withheld_suggestions: vec![],
+            network_disabled: true,
+            frames: vec![],
+            interpretation: soundgeo::scene::Interpretation {
+                clues: vec![],
+                hypotheses: vec![],
+                limitations: "Test message routing".into(),
+            },
+            places: vec![],
+            gazetteer_sha256: None,
+            gazetteer_source: None,
+            warnings: vec![],
+        };
+        let (tx, rx) = mpsc::channel();
+        app.receiver = Some(rx);
+        tx.send(Message::SceneReport(
+            Box::new(report),
+            app.scene.key(&app.job),
+            app.job.media.clone(),
+            true,
+        ))
+        .unwrap();
+        app.poll();
+        assert_eq!(serde_json::to_value(&app.job).unwrap(), before);
+        assert_eq!(serde_json::to_value(app.bounds).unwrap(), bounds);
+        assert_eq!(app.clock, "2026-09-08T10:00:00Z");
+        assert!(!app.use_bounds && app.scene.current(&app.job) && !app.busy());
+        app.job.media = "different.mp4".into();
+        assert!(!app.scene.current(&app.job));
     }
 }

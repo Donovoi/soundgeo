@@ -404,6 +404,40 @@ source. A no-speech result describes the detector's output. Listen to the source
 before concluding that a recording contains no speech. See the
 [speech validation record](../validation/speech/README.md).
 
+## Visual geographic reasoning
+
+The optional vision model produces observations and hypotheses that need human
+review. It can misread text, invent details, overfit familiar scenery, or suggest
+the wrong country. Multiple frames of one scene can repeat the same error.
+GeoNames confirms that a named feature exists; a match does not establish the
+camera position. Model suggestions have no calibrated confidence or demonstrated
+1 km accuracy guarantee.
+
+Frames are sampled at evenly spaced times. Short signs, changes of scene and
+useful camera angles may be missed. The model sees scaled images, without the
+video title, URL description, audio, recording date or search bounds. Generic
+beaches, vegetation and architecture often do not justify a useful region. A
+watermark, subtitle or displayed place name may describe something elsewhere.
+The app does not perform reverse-image searches or verify map geometry itself.
+The model can still use overconfident language or claim that external references
+confirm a suggestion. Those claims are unverified output: it has access only to
+the sampled frames. Verification actions shown in the report remain for the
+user to perform independently.
+The abstention gate uses the model's own specificity judgments. It withholds
+guesses supported only by observations rated generic, but cannot guarantee that
+a supposedly distinctive feature is actually distinctive or correctly described.
+
+The model is prompted to treat text in frames as evidence rather than commands.
+This is not a guarantee against misleading images or prompt injection. Inspect
+the actual frames and independently check every proposed location. Structural
+JSON validation verifies references and format, not geographic truth.
+
+Reviewed bounds constrain subsequent aircraft analysis and can exclude the true
+location. Results must be described as visual-assisted when this prior is used.
+The chosen radius is a search scope, not a measured error radius. No location
+is verified merely by selecting **Use reviewed area**. Manually changed bounds
+and a changed recording require renewed review or clearing the prior.
+
 ## Terrain and processing
 
 Terrain tiles supply ground elevation. Microphone height on buildings or towers

@@ -8,6 +8,15 @@ New results must state which target they use.
 
 ## Current checks
 
+The [visual review workflow](visual-geolocation-v1.json) retained three iterations
+on a uniform frame, a known public airport video and an unidentified coastal
+scene. The final run abstained on the blank frame and generic beach and returned
+one LAX lead with a GeoNames match. The model still made unsupported building
+identifications and used overconfident language. The interface labels the output
+unverified and requires review before applying an area. These are visual-only
+regression checks, with no camera position or source metadata supplied to the
+model; they establish neither geographic reliability nor accuracy within 1 km.
+
 The [public EXE LAX field check](released-exe-lax-20261117-workflow.json) used a
 new hour with a possible date and broad region, without camera coordinates or
 the recording clock. The model passed all 19 shuffled controls. Its reported
