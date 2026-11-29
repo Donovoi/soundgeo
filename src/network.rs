@@ -381,8 +381,17 @@ fn fetch_aria(
     control.check()?;
     let output_tail = crate::subprocess::tail(&out);
     let error_tail = crate::subprocess::tail(&err);
+    // A mixed batch can contain both TLS failures and an HTTP denial.
+    // Do not switch clients for that batch, even if another file had a TLS error.
+    let diagnostics = [output_tail.as_str(), error_tail.as_str()];
+    let http_failure = diagnostics.iter().any(|text| {
+        text.contains("The response status is not successful")
+            || text.contains("Authorization failed")
+            || text.contains("HTTP error")
+    });
     let tls_failure = result.as_ref().is_ok_and(|status| !status.success())
-        && [output_tail.as_str(), error_tail.as_str()]
+        && !http_failure
+        && diagnostics
             .iter()
             .any(|text| text.contains("SSL/TLS handshake failure"));
     let mut integrity_failure = false;
@@ -545,27 +554,33 @@ mod tests {
 
     #[test]
     fn aria_http_failure_does_not_switch_downloaders() {
-        let dir = tempfile::tempdir().unwrap();
-        let tool = failing_aria(dir.path(), "HTTP error 403 Forbidden");
-        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
-        listener.set_nonblocking(true).unwrap();
-        let url = format!("http://{}/archive", listener.local_addr().unwrap());
-        let path = dir.path().join("archive.part");
-        let error = fetch_accelerated(
-            &[Transfer {
-                url: &url,
-                path: &path,
-                size: 10,
-                digest: None,
-            }],
-            &tool,
-            &Control::default(),
-            &|_, _| {},
-        )
-        .unwrap_err();
-        assert!(error.to_string().contains("403 Forbidden"));
-        assert!(matches!(listener.accept(),Err(e) if e.kind()==std::io::ErrorKind::WouldBlock));
-        assert!(!path.exists());
+        for message in [
+            "HTTP error 403 Forbidden",
+            "The response status is not successful. status=403",
+            "SSL/TLS handshake failure. The response status is not successful. status=403",
+        ] {
+            let dir = tempfile::tempdir().unwrap();
+            let tool = failing_aria(dir.path(), message);
+            let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+            listener.set_nonblocking(true).unwrap();
+            let url = format!("http://{}/archive", listener.local_addr().unwrap());
+            let path = dir.path().join("archive.part");
+            let error = fetch_accelerated(
+                &[Transfer {
+                    url: &url,
+                    path: &path,
+                    size: 10,
+                    digest: None,
+                }],
+                &tool,
+                &Control::default(),
+                &|_, _| {},
+            )
+            .unwrap_err();
+            assert!(error.to_string().contains("403"));
+            assert!(matches!(listener.accept(),Err(e) if e.kind()==std::io::ErrorKind::WouldBlock));
+            assert!(!path.exists());
+        }
     }
 
     #[test]
