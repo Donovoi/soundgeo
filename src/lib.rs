@@ -19,6 +19,7 @@ mod network;
 pub mod portable;
 mod proposal_checkpoint;
 pub mod sample_archive;
+pub mod scene;
 pub mod search;
 pub mod speech;
 mod subprocess;
@@ -62,6 +63,9 @@ pub struct Job {
     /// Maximum shared media-clock rate error; zero fixes UTC/media seconds 1:1.
     pub max_clock_drift_ppm: f64,
     pub bounds: Option<geo::Bounds>,
+    /// Explicitly reviewed visual prior; never set by model output alone.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub visual_prior: Option<scene::ReviewedArea>,
     pub ground_m: f64,
     pub ground_datum: geo::ElevationDatum,
     pub smooth_tracks: bool,
@@ -98,6 +102,7 @@ impl Default for Job {
             time_tolerance_s: 60.,
             max_clock_drift_ppm: 5000.,
             bounds: None,
+            visual_prior: None,
             ground_m: 0.,
             ground_datum: Default::default(),
             smooth_tracks: true,
@@ -121,6 +126,9 @@ impl Default for Job {
 }
 impl Job {
     pub fn validate(&self) -> Result<()> {
+        if let Some(prior) = &self.visual_prior {
+            prior.validate(self.bounds)?;
+        }
         if self.analysis_method == AnalysisMethod::PassageTiming && self.bounds.is_none() {
             bail!(
                 "Passage timing needs a search area. Set its south, north, west and east bounds."
@@ -344,6 +352,16 @@ fn analyze_with_check(
     let control = &control.with_offline(effective.offline);
     let job = &effective;
     job.validate()?;
+    if let Some(prior) = &job.visual_prior {
+        progress(
+            "Verifying the recording used for the reviewed visual area",
+            0.01,
+        );
+        anyhow::ensure!(
+            visual::hash_file(&job.media, control)? == prior.media_sha256,
+            "The recording changed since visual review. Clear the visual area or review this recording again."
+        );
+    }
     if let Some(checked) = checked {
         progress("Verifying the recording and reusing its audio check", 0.02);
         checked.verify(job, control)?;
@@ -424,6 +442,9 @@ pub(crate) fn analyze_observations(
         media: job.media.clone(), job: job.clone(), duration_s, track_count: 0, events,
         candidates: vec![], doppler_competition: doppler_assessment::Competition::from_candidates(&[]), doppler_assessment: None, warnings: vec!["Experimental: candidate rankings are not calibrated location probabilities or a verified fix.".into()],
         search_grid_m: job.grid_m, search_method:String::new(),hypotheses:0,created_utc: chrono::Utc::now().to_rfc3339(),reference_sources:vec![],terrain_sources:vec![],timing:None,date_search:None,doppler_partitions:vec![] };
+    if let Some(prior) = &job.visual_prior {
+        report.warnings.push(format!("Visual-assisted search: a user reviewed the area for {} ({}). Results are conditional on this visual prior and are separate from audio-only validation. The area is a search scope, not a measured location error.", prior.place_name, prior.scope()));
+    }
     if let Some(peaks) = &timing_peaks
         && (peaks.len() < audio_check::TIMING_MIN_SOUNDS
             || duration_s < audio_check::TIMING_MIN_SECONDS)

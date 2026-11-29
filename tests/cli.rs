@@ -7,6 +7,17 @@ fn cli() -> Command {
 }
 
 #[test]
+fn geographic_clue_cli_rejects_invalid_limits_and_malformed_saved_reports() {
+    for args in [["--frames","0"],["--frames","7"],["--threads","0"],["--threads","17"]] {
+        let result=cli().args(["scene-clues","--input","missing.mp4","--output","-","--offline"]).args(args).output().unwrap();
+        assert_eq!(result.status.code(),Some(2)); assert!(result.stdout.is_empty());
+    }
+    let dir=tempfile::tempdir().unwrap();let path=dir.path().join("broken.json");std::fs::write(&path,"{}").unwrap();
+    let result=cli().arg("view-scene").arg(path).output().unwrap();
+    assert_eq!(result.status.code(),Some(1));assert!(String::from_utf8_lossy(&result.stderr).contains("missing field"));
+}
+
+#[test]
 fn optional_video_commands_keep_offline_and_argument_guards() {
     let dir = tempfile::tempdir().unwrap();
     let result = cli()

@@ -22,6 +22,26 @@ struct Args {
 }
 #[derive(Subcommand)]
 enum Commands {
+    /// Inspect geographic clues in video frames locally; suggestions require review.
+    SceneClues {
+        #[arg(long)]
+        input: PathBuf,
+        #[arg(long, default_value="3", value_parser=clap::value_parser!(u8).range(1..=6))]
+        frames: u8,
+        #[arg(long, default_value="2", value_parser=clap::value_parser!(u8).range(1..=16))]
+        threads: u8,
+        #[arg(long)]
+        cache: Option<PathBuf>,
+        #[arg(long)]
+        gazetteer: Option<PathBuf>,
+        #[arg(long, default_value = "ALL")]
+        country: String,
+        #[arg(long)]
+        ffmpeg: Option<PathBuf>,
+        /// New JSON report including the sampled frames. Existing files are preserved.
+        #[arg(long)]
+        output: PathBuf,
+    },
     /// Transcribe locally and translate into English using verified open-source models.
     Transcribe {
         #[arg(long, required_unless_present = "url", conflicts_with = "url")]
@@ -251,6 +271,8 @@ enum Commands {
     View { report: PathBuf },
     /// Review a saved speech report in the desktop app without running models.
     ViewSpeech { report: PathBuf },
+    /// Inspect saved frame evidence without running the model or applying an area.
+    ViewScene { report: PathBuf },
 }
 pub fn entry(desktop_default: bool) -> std::process::ExitCode {
     let args = Args::parse();
@@ -292,6 +314,36 @@ fn run(args: Args) -> Result<u8> {
         }
     };
     match args.command {
+        Some(Commands::SceneClues {
+            input,
+            frames,
+            threads,
+            cache,
+            gazetteer,
+            country,
+            ffmpeg,
+            output,
+        }) => {
+            anyhow::ensure!(
+                output.as_os_str() == "-" || !output.exists(),
+                "The visual report already exists; choose a new path"
+            );
+            let mut options = soundgeo::scene::Options {
+                enabled: true,
+                frames: usize::from(frames),
+                threads: usize::from(threads),
+                country,
+                gazetteer: gazetteer.unwrap_or_default(),
+                ..Default::default()
+            };
+            if let Some(cache) = cache {
+                options.cache = cache;
+            }
+            let report =
+                soundgeo::scene::analyze(&input, ffmpeg.as_deref(), &options, &control, &progress)?
+                    .context("Visual analysis was disabled")?;
+            soundgeo::scene::write_report(&report, &output, &input)?;
+        }
         Some(Commands::Transcribe {
             input,
             url,
@@ -709,9 +761,10 @@ fn run(args: Args) -> Result<u8> {
             }
         }
         command => {
-            let (report, speech_report) = match command {
+            let (report, speech_report, scene_report) = match command {
                 Some(Commands::View { report }) => (
                     Some(serde_json::from_reader(std::fs::File::open(report)?)?),
+                    None,
                     None,
                 ),
                 Some(Commands::ViewSpeech { report }) => {
@@ -722,9 +775,19 @@ fn run(args: Args) -> Result<u8> {
                     let speech: soundgeo::speech::Report =
                         serde_json::from_reader(std::fs::File::open(report)?)?;
                     speech.validate()?;
-                    (None, Some(speech))
+                    (None, Some(speech), None)
                 }
-                _ => (None, None),
+                Some(Commands::ViewScene { report }) => {
+                    anyhow::ensure!(
+                        report.metadata()?.len() <= 64 * 1024 * 1024,
+                        "Visual report exceeds 64 MiB"
+                    );
+                    let scene: soundgeo::scene::Report =
+                        serde_json::from_reader(std::fs::File::open(report)?)?;
+                    scene.validate()?;
+                    (None, None, Some(scene))
+                }
+                _ => (None, None, None),
             };
             let options = eframe::NativeOptions {
                 viewport: eframe::egui::ViewportBuilder::default()
@@ -737,7 +800,9 @@ fn run(args: Args) -> Result<u8> {
                 options,
                 Box::new(move |cc| {
                     Ok(Box::new(
-                        ui::App::new(cc, report).with_speech(speech_report),
+                        ui::App::new(cc, report)
+                            .with_speech(speech_report)
+                            .with_scene(scene_report),
                     ))
                 }),
             )

@@ -44,7 +44,9 @@ pub(crate) fn command(family: &str, name: &str) -> Result<(Command, PathBuf)> {
                     .find(|p| p.is_file())
             })
             .with_context(|| {
-                format!("Missing bundled speech helper {name}. Use the complete SoundGeo release.")
+                format!(
+                    "Missing bundled local AI helper {name}. Use the complete SoundGeo release."
+                )
             })?
             .canonicalize()?
     };
@@ -91,7 +93,7 @@ pub(crate) fn capture(
         subprocess::tail(&stderr)
     );
     control.check()?;
-    std::fs::read_to_string(stdout).context("The speech helper returned invalid UTF-8")
+    std::fs::read_to_string(stdout).context("The local AI helper returned invalid UTF-8")
 }
 
 pub(crate) fn decode(

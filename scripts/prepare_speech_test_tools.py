@@ -13,7 +13,7 @@ with zipfile.ZipFile(root / 'speech-tools-build/speech-tools.zip') as archive:
 if os.name != 'nt':
     for directory in [target, target / 'deps']:
         for helper in (directory / 'speech-tools').glob('*/*'):
-            if helper.name in ('whisper-cli', 'transcribe-cli', 'llama-completion'):
+            if helper.name in ('whisper-cli', 'transcribe-cli', 'llama-completion', 'llama-mtmd-cli'):
                 helper.chmod(0o755)
 fonts = str(target / 'assets/speech-fonts')
 if 'GITHUB_ENV' in os.environ:

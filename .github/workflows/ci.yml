@@ -97,7 +97,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: speech-tools-build/*.zip
-          key: speech-tools-v1-${{ runner.os }}-${{ hashFiles('scripts/build_speech_tools.py', 'scripts/speech-tools-lock.json', 'scripts/speech-fonts-lock.json', 'scripts/speech-utf8.manifest', 'scripts/speech-patches/**', 'src/speech/models.json', 'docs/third-party/speech/**', 'scripts/pe_dependencies.py') }}
+          key: speech-tools-v1-${{ runner.os }}-${{ hashFiles('scripts/build_speech_tools.py', 'scripts/speech-tools-lock.json', 'scripts/speech-fonts-lock.json', 'scripts/speech-utf8.manifest', 'scripts/speech-patches/**', 'src/speech/models.json', 'src/scene/models.json', 'docs/third-party/speech/**', 'docs/third-party/vision/**', 'scripts/pe_dependencies.py') }}
       - name: Build native local speech runtime
         if: steps.speech-cache.outputs.cache-hit != 'true'
         env:
@@ -108,7 +108,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: speech-tools-build/*.zip
-          key: speech-tools-v1-${{ runner.os }}-${{ hashFiles('scripts/build_speech_tools.py', 'scripts/speech-tools-lock.json', 'scripts/speech-fonts-lock.json', 'scripts/speech-utf8.manifest', 'scripts/speech-patches/**', 'src/speech/models.json', 'docs/third-party/speech/**', 'scripts/pe_dependencies.py') }}
+          key: speech-tools-v1-${{ runner.os }}-${{ hashFiles('scripts/build_speech_tools.py', 'scripts/speech-tools-lock.json', 'scripts/speech-fonts-lock.json', 'scripts/speech-utf8.manifest', 'scripts/speech-patches/**', 'src/speech/models.json', 'src/scene/models.json', 'docs/third-party/speech/**', 'docs/third-party/vision/**', 'scripts/pe_dependencies.py') }}
       - name: Prepare speech runtime and fonts for VM tests
         run: python scripts/prepare_speech_test_tools.py
       - run: cargo fmt --all -- --check
@@ -160,6 +160,7 @@ jobs:
             release-check/*.mkv
             release-check/*.ps1
             release-check/speech-check/*.json
+            release-check/scene-check/*.json
       - name: Preserve Windows runtime build logs
         if: failure() && runner.os == 'Windows'
         uses: actions/upload-artifact@v4

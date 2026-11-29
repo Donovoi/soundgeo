@@ -189,7 +189,8 @@ def build(entry, bundle, sources):
         manifest = (ROOT / 'scripts/speech-utf8.manifest').as_posix()
         arguments += [f'-DCMAKE_EXE_LINKER_FLAGS=/MANIFEST:EMBED /MANIFESTINPUT:"{manifest}"']
     execute(arguments, WORK / 'logs' / (entry['name'] + '-configure.log'))
-    targets = [] if entry['name'] == 'transcribe' else ['--target', entry['executable']]
+    names = [entry['executable'], *entry.get('additional_executables', [])]
+    targets = [] if entry['name'] == 'transcribe' else ['--target', *names]
     execute(['cmake', '--build', str(build_dir), '--config', 'Release', '--parallel', '2', *targets],
             WORK / 'logs' / (entry['name'] + '-build.log'))
     if entry['name'] == 'transcribe':
@@ -197,23 +198,24 @@ def build(entry, bundle, sources):
                 WORK / 'logs/transcribe-tests.log', 600)
     destination = bundle / 'speech-tools' / entry['name']
     destination.mkdir(parents=True)
-    executable = entry['executable'] + ('.exe' if WINDOWS else '')
+    executables = [name + ('.exe' if WINDOWS else '') for name in names]
     for path in sorted(build_dir.rglob('*')):
         if not path.is_file() or 'CMakeFiles' in path.parts:
             continue
-        if path.name == executable or path.suffix.lower() == '.dll' or re.search(r'\.so(?:\.[0-9]+)*$', path.name):
+        if path.name in executables or path.suffix.lower() == '.dll' or re.search(r'\.so(?:\.[0-9]+)*$', path.name):
             target = destination / path.name
             if target.exists() and sha(target) != sha(path):
                 raise RuntimeError('Conflicting native library: ' + path.name)
             shutil.copy2(path, target)
-    if not (destination / executable).is_file():
+    if not all((destination / executable).is_file() for executable in executables):
         raise RuntimeError('Native helper executable was not built')
     if WINDOWS:
         from pe_dependencies import audit
         bundle_windows_runtime(build_dir, destination, bundle / 'speech-notices/windows-runtime' / entry['name'])
         (destination / 'PE-IMPORTS.json').write_text(json.dumps(audit(destination), indent=2) + '\n')
     environment = dict(os.environ, LD_LIBRARY_PATH=str(destination))
-    execute([str(destination / executable), '--help'], WORK / 'logs' / (entry['name'] + '-help.log'), 60, environment)
+    for executable in executables:
+        execute([str(destination / executable), '--help'], WORK / 'logs' / (executable + '-help.log'), 60, environment)
     if entry['name'] == 'llama' and os.environ.get('SOUNDGEO_SPEECH_BUILD_PROBE') == '1':
         probe_translator(destination)
     licenses(source, bundle / 'speech-notices' / entry['name'])
@@ -245,10 +247,12 @@ def main():
     for entry in entries:
         build(entry, bundle, sources)
     shutil.copytree(ROOT / 'docs/third-party/speech', bundle / 'speech-notices/models')
+    shutil.copytree(ROOT / 'docs/third-party/vision', bundle / 'speech-notices/vision')
     shutil.copytree(ROOT / 'scripts/speech-patches', sources / 'soundgeo-patches')
     for name in ('build_speech_tools.py', 'pe_dependencies.py', 'speech-tools-lock.json', 'speech-fonts-lock.json', 'speech-utf8.manifest'):
         shutil.copy2(ROOT / 'scripts' / name, sources / name)
     shutil.copy2(ROOT / 'src/speech/models.json', sources / 'models.json')
+    shutil.copy2(ROOT / 'src/scene/models.json', sources / 'vision-models.json')
     # Exercise actual model loading, not merely --help: this catches a shared
     # backend initialization failure that upstream API smoke tests missed.
     silence = WORK / 'silence with spaces.wav'

@@ -141,7 +141,7 @@ def main():
         stream.extractall(folder)
     if sys.platform != 'win32':
         for helper in (folder / 'speech-tools').glob('*/*'):
-            if helper.name in ('whisper-cli', 'transcribe-cli', 'llama-completion'):
+            if helper.name in ('whisper-cli', 'transcribe-cli', 'llama-completion', 'llama-mtmd-cli'):
                 helper.chmod(0o755)
         shutil.copy2(ROOT / 'speech-tools-build/speech-tools-sources.zip', folder / 'speech-tools-sources.zip')
     shutil.copytree(ROOT / 'docs', folder / 'docs')

@@ -42,7 +42,7 @@ def verify(cli, folder, destination, run):
             audit(family)
     else:
         for helper in (folder / 'speech-tools').glob('*/*'):
-            if helper.name in ('whisper-cli', 'transcribe-cli', 'llama-completion'):
+            if helper.name in ('whisper-cli', 'transcribe-cli', 'llama-completion', 'llama-mtmd-cli'):
                 helper.chmod(0o755)
     # A clean offline cache must handle silence without any large model download.
     silence = directory / 'silence.wav'

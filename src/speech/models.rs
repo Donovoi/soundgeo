@@ -34,11 +34,11 @@ impl ModelFile {
         };
         ensure!(
             hex(&self.sha256, 64) && hex(&self.revision, 40),
-            "Invalid speech model hash or revision"
+            "Invalid model hash or revision"
         );
         ensure!(
             self.size > 0 && self.size <= 16 * 1024 * 1024 * 1024,
-            "Invalid speech model size"
+            "Invalid model size"
         );
         ensure!(
             !self.filename.is_empty()
@@ -48,7 +48,7 @@ impl ModelFile {
                     .all(|b| b.is_ascii_alphanumeric() || b"-_.".contains(&b))
                 && self.filename != "."
                 && self.filename != "..",
-            "Invalid speech model filename"
+            "Invalid model filename"
         );
         let url = reqwest::Url::parse(&self.url)?;
         ensure!(
@@ -61,7 +61,7 @@ impl ModelFile {
                 && url.fragment().is_none()
                 && url.path().contains(&format!("/resolve/{}/", self.revision))
                 && url.path().ends_with(&format!("/{}", self.filename)),
-            "Speech models require a pinned HTTPS publisher URL"
+            "Models require a pinned HTTPS publisher URL"
         );
         Ok(())
     }
@@ -96,7 +96,7 @@ impl ModelFile {
             }
         }
         let path = self.cache_path(cache)?;
-        let parent = path.parent().context("Missing speech model cache parent")?;
+        let parent = path.parent().context("Missing model cache parent")?;
         std::fs::create_dir_all(parent)?;
         let lock = OpenOptions::new()
             .create(true)
@@ -105,7 +105,7 @@ impl ModelFile {
             .write(true)
             .open(parent.join("download.lock"))?;
         lock.try_lock().context(
-            "This speech model is in use by another download. Wait for it to finish, then retry.",
+            "This model is in use by another download. Wait for it to finish, then retry.",
         )?;
         progress(
             &format!("Checking {} ({:.0} MB)", self.name, self.size as f64 / 1e6),
