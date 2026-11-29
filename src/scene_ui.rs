@@ -197,6 +197,7 @@ impl App {
             );
             if ui.button("Clear visual area").help("Remove the reviewed visual prior and turn off its search bounds. The visual report remains available. Choose a new search area before running a method that requires bounds.").clicked() {
                 self.job.visual_prior = None; self.job.bounds = None; self.use_bounds = false;
+                self.status = "Visual area cleared. Choose a search area before starting a location method that requires bounds.".into();
             }
         }
         ui.label(RichText::new("Existing visual evidence is reused by Analyze recording until the recording or visual inputs change. Use Inspect frames only to repeat it.").small().color(MUTED));
