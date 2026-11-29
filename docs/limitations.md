@@ -158,6 +158,18 @@ reference in two 360p Lake Hood clips. The reports also contained a broad
 metro-area clue. Seven low-resolution files returned no place matches. This
 evaluates visible-name matching. The audio result for Lake Hood remains unresolved.
 
+A new [Clutter's Park visual-and-audio test](../validation/combined-visual-audio-20261122.json)
+used a reviewed 50 km airport area and a possible date without the camera position
+or recording clock. Released alpha.7 failed to save its visual report. A separately
+labelled manual recovery returned insufficient timing evidence, with a top raw
+guess 2,932.26 m from the reference and 13 of 19 shuffled controls scoring better.
+Its Doppler attempt remained unfinished after 90 minutes. Complete flight downloads
+and sufficient detected sounds did not establish a location. The visual review
+knew the reference source, and the airport was familiar from earlier tests.
+The fixed alpha.8 candidate completed the reviewed visual workflow and automatic
+flight downloads, but returned the same insufficient timing evidence. Its offline
+replay matched exactly. This test did not meet the 1 km target.
+
 The [validation record](../validation/README.md) preserves the original 250 m
 plans, failed tests, older wrong Doppler results, source records, and build checks.
 

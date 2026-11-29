@@ -1,0 +1,1128 @@
+{
+  "schema_version": 1,
+  "status": "complete",
+  "source_video": "https://www.youtube.com/watch?v=EdUxDh3iPX4",
+  "public_camera_site": "Clutter's Park / Imperial Hill, El Segundo",
+  "scope": "New public recording and filming site, familiar airport. Visual-assisted, possible date supplied. Camera coordinates, recording clock, source title and description withheld from app. Reviewer knows benchmark reference; not double-blind.",
+  "plan": {
+    "status": "frozen_before_app_results",
+    "video": "https://www.youtube.com/watch?v=EdUxDh3iPX4",
+    "section_seconds": [
+      180,
+      3780
+    ],
+    "possible_date": "2026-11-22",
+    "release": "v0.4.0-alpha.7",
+    "exe_sha256": "3772efdb01ce2e61b7006cfa23c04cc0b351fde8a6b26ef6e5eac161c1cf9684",
+    "reference_site": "Clutter's Park public viewpoint, El Segundo",
+    "reference_allowance_m": 200,
+    "reference_position_supplied_to_app": false,
+    "recording_clock_supplied_to_app": false,
+    "title_or_description_supplied_to_model": false,
+    "visual_frames": 3,
+    "visual_search_radius_km": 50,
+    "visual_review_rule": "Only accept a locality/landmark supported by visible distinctive evidence; no bounds from benchmark coordinates. Use default 50 km radius from app GeoNames match. Abstention is a valid failed location outcome.",
+    "primary_method": "passage_timing",
+    "secondary_method": "doppler if audio check meets minimum",
+    "acceptance": "Native candidates_found screened region center distance plus fixed 200 m reference allowance <=1000 m. Report raw top candidate, competing candidates and ambiguity separately. Do not tune thresholds to this video.",
+    "scope": "New public recording and public camera site; familiar airport. Visual-assisted, date supplied, recording clock and camera position withheld.",
+    "reference_sources": [
+      "https://www.youtube.com/watch?v=EdUxDh3iPX4",
+      "https://airportlivestreams.com/video/01m824fnxcbc2bmed7ktcncrvp",
+      "https://locator.lacounty.gov/parks/Location/3185358/clutters-park"
+    ],
+    "redistribute_media": false
+  },
+  "reference": {
+    "frozen_before_app_results": true,
+    "site": "Clutter's Park public viewpoint",
+    "latitude": 33.9309337,
+    "longitude": -118.4115371,
+    "allowance_m": 200,
+    "basis": "Publisher identifies Clutter's Park. City and county identify its address. OpenStreetMap park polygon supplies the reference center; the fixed allowance exceeds the park's half-length and allows for an unsurveyed microphone.",
+    "sources": [
+      "https://www.youtube.com/watch?v=EdUxDh3iPX4",
+      "https://www.elsegundorecparks.gov/Home/Components/FacilityDirectory/FacilityDirectory/917/59438",
+      "https://locator.lacounty.gov/parks/Location/3185358/clutters-park",
+      "https://www.openstreetmap.org/way/1017461745"
+    ],
+    "osm_bounds": [
+      33.9309207,
+      33.9309644,
+      -118.4125978,
+      -118.4104763
+    ],
+    "supplied_to_app": false,
+    "limit": "Public viewing area, not a surveyed camera coordinate. Any camera-site change invalidates a single-location interpretation."
+  },
+  "grid_plan_addendum": {
+    "written_before_visual_or_aircraft_results": true,
+    "reason": "Source inspection shows the default 50 km radius bounding box requires more than the 50000 points allowed at 300 m spacing. The release detects this in search preparation, after obtaining flight data.",
+    "initial_attempt": "Use the frozen 50 km reviewed radius with default 300 m timing grid, retain the actual error and download behavior.",
+    "fallback_if_grid_budget_rejected": "Use 500 m grid spacing over exactly the same reviewed 50 km area. Keep point limit, sound detector, timing width, flight distance, control screens, media and date unchanged. This stays within the point budget without using the reference position or narrowing the geographic scope.",
+    "classification": "A declared configuration fallback. Report it separately from the default-settings failure.",
+    "fix_scope": "Reject invalid timing options and oversized grids before any archive downloads; show actionable grid guidance in the UI. Preserve explicit region and spacing choices."
+  },
+  "media_sha256": "0e645eb9b90f7210a6ae9a84c3a1bfa4bacbde80fec916f15fe1a1841589e5ed",
+  "recording_interval_s": [
+    180,
+    3780
+  ],
+  "media_redistributed": false,
+  "cases": [
+    {
+      "id": "released-visual-v1",
+      "exe_sha256": "3772efdb01ce2e61b7006cfa23c04cc0b351fde8a6b26ef6e5eac161c1cf9684",
+      "source_commit": "ea2c524ba85de85a7ed709a500a1850c4ea4997a",
+      "vm": "GitHub Windows",
+      "workflow_run": 46246284789,
+      "outcome": "Invalid visual evidence limits; no saved report or aircraft analysis",
+      "audio_doppler_curves": 12,
+      "audio_timing_peaks": 121,
+      "runs": [
+        {
+          "stage": "version",
+          "exit_code": 0,
+          "elapsed_s": 30.354565699999966
+        },
+        {
+          "stage": "extract",
+          "exit_code": 0,
+          "elapsed_s": 30.00304040000003
+        },
+        {
+          "stage": "audio-check",
+          "exit_code": 0,
+          "elapsed_s": 60.00385280000006
+        },
+        {
+          "stage": "scene-clues",
+          "exit_code": 1,
+          "elapsed_s": 750.0162871
+        }
+      ]
+    },
+    {
+      "id": "released-visual-diagnostic-v2",
+      "workflow_run": 46247920232,
+      "outcome": "Same EXE/input reproduced empty limitations. Generation schema allowed empty string; parser rejected it. Diagnostic harness success is not app success.",
+      "raw_generated_json_sha256": "d800f4451bb96110dcee65031c6d4eddb1f4de7474719f31b23210156e1fd200"
+    },
+    {
+      "id": "native-candidate-v1",
+      "source_commit": "4cd3e838b092ef51792cfab173f55d91037e0a0e",
+      "source_tree": "6e36bedf5af7f7ff2efa97207a9693d84ef369c3",
+      "exe_sha256": "5cf210bd074a56da15f2d794d557a0d1a44db6d22f7fa7db7b7ef47016afb639",
+      "vm": "Native Linux WSL filesystem",
+      "outcome": "Valid suggestions_for_review report; worldwide place catalog provided from existing verified cache",
+      "elapsed_s": 533.151509438,
+      "report_sha256": "1c0705bed31a4304b055bd9b818f26b4ddc1c5a731a69cfc5e149cfe5e37d3ac",
+      "hypotheses": [
+        "Los Angeles International Airport",
+        "John Wayne Airport",
+        "Long Beach Airport"
+      ],
+      "frames_pixel_equal_released_windows": [
+        {
+          "frame": 1,
+          "shape_equal": true,
+          "pixels_equal": true,
+          "maximum_channel_difference": 0,
+          "mean_absolute_channel_difference": 0.0
+        },
+        {
+          "frame": 2,
+          "shape_equal": true,
+          "pixels_equal": true,
+          "maximum_channel_difference": 0,
+          "mean_absolute_channel_difference": 0.0
+        },
+        {
+          "frame": 3,
+          "shape_equal": true,
+          "pixels_equal": true,
+          "maximum_channel_difference": 0,
+          "mean_absolute_channel_difference": 0.0
+        }
+      ],
+      "qualification": "All 339 Rust tests/source audit, fmt, Clippy, doctests and release bins passed.",
+      "limits": "Unsupported alternatives and an unverified coastline claim remain model limitations. No camera position result."
+    },
+    {
+      "id": "windows-candidate-v1",
+      "source_commit": "a78497c656aa73bb2be3782792da08fcaa78b6df",
+      "source_tree": "458e2fce16f2766097af62d30a7cb606fdb54678",
+      "exe_sha256": "f66b6eb5f54945fc9b30e5b12889e186fdca2937e74be74b50496ebf7024e127",
+      "workflow_run": 46252485550,
+      "vm": "GitHub Windows",
+      "outcome": "Visual evidence retained, place lookup failed. No mapped areas or combined aircraft run.",
+      "failure": "aria2 SSL/TLS handshake failure (80090326) downloading GeoNames allCountries.zip",
+      "report_sha256": "d0d72f3ae17b2f4d7a7f994bb3f3e69a761b7ffd6e21e9d02038125cd81f3f1f",
+      "runs": [
+        {
+          "stage": "version",
+          "exit_code": 0,
+          "elapsed_s": 30.3342959
+        },
+        {
+          "stage": "extract",
+          "exit_code": 0,
+          "elapsed_s": 30.002880800000014
+        },
+        {
+          "stage": "audio-check",
+          "exit_code": 0,
+          "elapsed_s": 60.00326060000003
+        },
+        {
+          "stage": "scene-clues",
+          "exit_code": 0,
+          "elapsed_s": 660.01257
+        }
+      ],
+      "qualification": "Earlier candidate passed all 339 Rust tests and Windows/Linux package checks before live public-site field test exposed TLS failure."
+    },
+    {
+      "id": "released-manual-recovery-v1",
+      "workflow_run": 46250096596,
+      "vm": "GitHub Windows",
+      "outcome": "Primary timing returned insufficient_evidence; secondary Doppler reached the 90-minute harness limit without a report.",
+      "scope": "Explicitly labelled manual recovery from raw visual suggestions after released visual report failed. Same 50 km bounds around reviewed GeoNames LAX feature, no fabricated valid visual report. Reference camera coordinates and clock withheld.",
+      "artifact_id": 15309284611,
+      "artifact_sha256": "18fb96759af5cf2f98c4ef8b69aeff1a17a9fdaa55281fe2f43276c0dbfcce88",
+      "report_sha256": "1cca3b2c29ce8735a67fbe7be3738fd7f9dbbbc1882c2b3fae7cb3a3866a3c27",
+      "runs": [
+        {
+          "stage": "version",
+          "exit_code": 0,
+          "elapsed_s": 30.012087000000008
+        },
+        {
+          "stage": "default-grid-analysis",
+          "exit_code": 1,
+          "elapsed_s": 1500.0258397
+        },
+        {
+          "stage": "supported-grid-analysis",
+          "exit_code": 3,
+          "elapsed_s": 90.00398369999994
+        },
+        {
+          "stage": "audio-check",
+          "exit_code": 0,
+          "elapsed_s": 60.00318100000004
+        }
+      ],
+      "evaluation": {
+        "report_sha256": "1cca3b2c29ce8735a67fbe7be3738fd7f9dbbbc1882c2b3fae7cb3a3866a3c27",
+        "native_status": "insufficient_evidence",
+        "method": "passage_timing",
+        "reference_supplied_to_app": false,
+        "reference_allowance_m": 200,
+        "warnings": [
+          "Experimental: candidate rankings are not calibrated location probabilities or a verified fix.",
+          "LAX public airport data covers its local radar area. Altitudes are converted from MSL to WGS84 using EGM96; their original sensor/pressure provenance is unknown. Recorded coverage does not establish that every flight is present.",
+          "Passage timing includes 132 short flight segments with 3 to 7 recorded positions. Positions are not added and gaps are not extended.",
+          "222 flight segments have unknown aircraft type. Load the type catalog or use propeller-only mode to exclude unclassified aircraft.",
+          "Flight positions use a centered 10-second local linear fit to reduce quantization noise. Track endpoints, gaps and timestamps are preserved; curved/accelerating motion may still incur model error.",
+          "Missing/void terrain used the configured fallback height of 0 m (Egm96). Candidate heights are WGS84 ellipsoid heights.",
+          "The leading score did not exceed every shuffled-sound control. No reliable timing signal was established.",
+          "Passage timing uses nearby aircraft, a fixed media clock rate and a timing width of 1 seconds. Speech, missing flights, changing sound power and nonstationary noise can invalidate this model. See the limitations document for result interpretation."
+        ],
+        "screen": "insufficient_evidence",
+        "explanation": "The leading score did not exceed every shuffled-sound control. No reliable timing signal was established.",
+        "screened_region": null,
+        "candidate_count": 256,
+        "raw_candidates": [
+          {
+            "latitude": 33.95369559211341,
+            "longitude": -118.39548679386166,
+            "offset_utc": 1795321353.4295347,
+            "log_likelihood_ratio": 9.841849888979368,
+            "distance_m": 2932.2629420609724,
+            "matched_pair_count": 13
+          },
+          {
+            "latitude": 33.88210780258755,
+            "longitude": -118.2606547324784,
+            "offset_utc": 1795378270.3533516,
+            "log_likelihood_ratio": 9.737681525894436,
+            "distance_m": 14945.348425821288,
+            "matched_pair_count": 9
+          },
+          {
+            "latitude": 33.935798644731946,
+            "longitude": -118.384700228951,
+            "offset_utc": 1795362602.106367,
+            "log_likelihood_ratio": 9.693011198418384,
+            "distance_m": 2534.2977491140036,
+            "matched_pair_count": 24
+          },
+          {
+            "latitude": 34.08792269747442,
+            "longitude": -118.0341368693545,
+            "offset_utc": 1795376301.1838467,
+            "log_likelihood_ratio": 9.11938155122737,
+            "distance_m": 38920.894189572864,
+            "matched_pair_count": 10
+          },
+          {
+            "latitude": 33.78814882883484,
+            "longitude": -118.12042938863979,
+            "offset_utc": 1795388359.1721451,
+            "log_likelihood_ratio": 8.899209356385972,
+            "distance_m": 31218.747676143794,
+            "matched_pair_count": 8
+          },
+          {
+            "latitude": 34.07002575009295,
+            "longitude": -118.04492343426516,
+            "offset_utc": 1795306302.4563282,
+            "log_likelihood_ratio": 8.842892722811833,
+            "distance_m": 37166.85180337897,
+            "matched_pair_count": 11
+          },
+          {
+            "latitude": 33.94922135526805,
+            "longitude": -118.39009351140633,
+            "offset_utc": 1795321348.0888805,
+            "log_likelihood_ratio": 8.750996065423697,
+            "distance_m": 2836.9419020059113,
+            "matched_pair_count": 13
+          },
+          {
+            "latitude": 33.95369559211341,
+            "longitude": -118.39009351140633,
+            "offset_utc": 1795321346.2798994,
+            "log_likelihood_ratio": 8.436531584503514,
+            "distance_m": 3212.309120049775,
+            "matched_pair_count": 13
+          },
+          {
+            "latitude": 33.935798644731946,
+            "longitude": -118.37930694649567,
+            "offset_utc": 1795362594.1613822,
+            "log_likelihood_ratio": 8.401228733540112,
+            "distance_m": 3022.2652354180336,
+            "matched_pair_count": 18
+          },
+          {
+            "latitude": 33.79262306568021,
+            "longitude": -118.11503610618446,
+            "offset_utc": 1795388359.092507,
+            "log_likelihood_ratio": 8.373329317570128,
+            "distance_m": 31401.288224277112,
+            "matched_pair_count": 8
+          },
+          {
+            "latitude": 33.94474711842268,
+            "longitude": -118.44941961841498,
+            "offset_utc": 1795362878.932149,
+            "log_likelihood_ratio": 8.354468514815096,
+            "distance_m": 3817.391960245465,
+            "matched_pair_count": 12
+          },
+          {
+            "latitude": 33.774726118298744,
+            "longitude": -118.1042495412738,
+            "offset_utc": 1795369499.2507544,
+            "log_likelihood_ratio": 8.313204619081489,
+            "distance_m": 33270.21482336047,
+            "matched_pair_count": 8
+          },
+          {
+            "latitude": 33.95369559211341,
+            "longitude": -118.417059923683,
+            "offset_utc": 1795359347.6022522,
+            "log_likelihood_ratio": 8.299340331909894,
+            "distance_m": 2581.7729113030255,
+            "matched_pair_count": 9
+          },
+          {
+            "latitude": 33.82394272359778,
+            "longitude": -118.12582267109512,
+            "offset_utc": 1795376090.8573067,
+            "log_likelihood_ratio": 8.28494459872556,
+            "distance_m": 28935.30602245399,
+            "matched_pair_count": 7
+          },
+          {
+            "latitude": 33.95369559211341,
+            "longitude": -118.39009351140633,
+            "offset_utc": 1795322053.7246466,
+            "log_likelihood_ratio": 8.233567635626542,
+            "distance_m": 3212.309120049775,
+            "matched_pair_count": 12
+          },
+          {
+            "latitude": 34.217675565990056,
+            "longitude": -118.49256587805763,
+            "offset_utc": 1795385061.2082984,
+            "log_likelihood_ratio": 8.222949791508007,
+            "distance_m": 32746.02388485409,
+            "matched_pair_count": 18
+          },
+          {
+            "latitude": 33.94922135526805,
+            "longitude": -118.39009351140633,
+            "offset_utc": 1795322055.531053,
+            "log_likelihood_ratio": 8.182838650585607,
+            "distance_m": 2836.9419020059113,
+            "matched_pair_count": 12
+          },
+          {
+            "latitude": 34.23109827652616,
+            "longitude": -118.49256587805763,
+            "offset_utc": 1795366547.258162,
+            "log_likelihood_ratio": 8.166858343075946,
+            "distance_m": 34200.84404316601,
+            "matched_pair_count": 12
+          },
+          {
+            "latitude": 33.935798644731946,
+            "longitude": -118.39548679386166,
+            "offset_utc": 1795363568.9308307,
+            "log_likelihood_ratio": 8.13740533097592,
+            "distance_m": 1576.4724789332151,
+            "matched_pair_count": 21
+          },
+          {
+            "latitude": 34.00291219741245,
+            "longitude": -118.46559946578097,
+            "offset_utc": 1795377160.4537957,
+            "log_likelihood_ratio": 8.133158772653958,
+            "distance_m": 9429.48445366871,
+            "matched_pair_count": 7
+          }
+        ],
+        "criterion": "Native candidates_found and screened region center distance plus fixed 200 m allowance <=1000 m; a nearby raw candidate or ambiguous status does not pass.",
+        "passes_frozen_1km_rule": false
+      },
+      "flight_manifest": {
+        "format": 1,
+        "date": "2026-11-22",
+        "provider": "webtrak_lax",
+        "complete": true,
+        "chunks": 2880,
+        "rows": 956967,
+        "offline_chunks": 0,
+        "csv_sha256": "d9441f0ea80bf60c6b25e4667ee789d10a1ed2d8e93c3b9604d4af0e6cae56a8",
+        "source": "https://webtrak-us02.emsbk.com/WebTrak/lax4/data/",
+        "altitude": "Field 18 MSL metres + EGM96 N; original sensor/pressure provenance unknown"
+      },
+      "flight_cache_files": 5765,
+      "flight_cache_bytes": 385049625,
+      "control_count": 19,
+      "controls_at_least_as_good": 13,
+      "maximum_control_score": 12.301104859449087,
+      "grid_points": 40804,
+      "eligible_grid_points": 3418,
+      "flight_segments": 5632,
+      "secondary_doppler": {
+        "outcome": "90-minute harness timeout; no completed report",
+        "last_progress": "Flight proposal batch 3/36, anchor 8/8, track 577/5500, 3,875,884 hypotheses",
+        "app_crash": false,
+        "limits": "Runtime limit is a harness budget, not proof that the app cannot eventually finish. No position estimate was accepted."
+      },
+      "default_grid": "Published EXE downloaded full day before reporting oversized 300 m grid. The qualified fix rejects this before download.",
+      "retention": "The released-run report, logs, input media, manifest and CSV hash are retained. Its ephemeral Windows flight cache and unfinished Doppler proposal checkpoints were not exported. The new combined run exports its flight cache separately before replay."
+    },
+    {
+      "id": "windows-candidate-v2",
+      "source_commit": "9340fd6aec856789c16bcd4b2d64b3b838a15fb6",
+      "source_tree": "7d62232e83f260dd113b961b4e18dff1fee3f1b8",
+      "exe_sha256": "55a3f37ec5f2e8306d82eb80400b7c6c643f0ffd4c12fd6240eeb7f702e33fa8",
+      "workflow_run": 46260084225,
+      "artifact_id": 15310146566,
+      "artifact_sha256": "9e2cfb41553de9f29fed00d39c2c4e7dac2befb84713de74ce652201ebbeaa5b",
+      "vm": "GitHub Windows",
+      "outcome": "Valid visual report, successful automatic GeoNames download after announced TLS fallback, three mapped airport suggestions.",
+      "runs": [
+        {
+          "stage": "version",
+          "exit_code": 0,
+          "elapsed_s": 4.525210699999974
+        },
+        {
+          "stage": "audio-check",
+          "exit_code": 0,
+          "elapsed_s": 50.07935949999998
+        },
+        {
+          "stage": "scene-clues",
+          "exit_code": 0,
+          "elapsed_s": 707.0944733
+        }
+      ],
+      "report_sha256": "3083007bee6e77d5d15ff5cd3d218a6ae12cdb73a754316ecba96073c2cbaa3a",
+      "gazetteer_source": {
+        "url": "https://download.geonames.org/export/dump/allCountries.zip",
+        "attribution": "GeoNames",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "archive_sha256": "d16d8b8fc2fab44f654657c614a9a87ee38d0fe5eb7e288f8873372db5ea9996",
+        "text_sha256": "8b580cf80eda5d9352c6a7cacf4f411d6d0595df9d57fa00c0935626fc0a2731"
+      },
+      "hypotheses": [
+        "Los Angeles International Airport",
+        "John F. Kennedy International Airport",
+        "San Francisco International Airport"
+      ],
+      "limitations": "The sampled frames do not show enough unique geographic landmarks or specific text identifiers to definitively distinguish between multiple major US airports. The presence of generic airline liveries and standard industrial infrastructure limits the precision of the location identification without external verification.",
+      "review": {
+        "reviewed": true,
+        "reviewed_utc": "2026-11-29T12:20:06.046971+00:00",
+        "scene_sha256": "3083007bee6e77d5d15ff5cd3d218a6ae12cdb73a754316ecba96073c2cbaa3a",
+        "selected_place_index": 0,
+        "geoname_id": 5368418,
+        "flight_provider": "webtrak_lax",
+        "radius_km": 50,
+        "scope": "Review of the actual qualified Windows scene report and its three captured frames. Broad visual lead for aircraft testing; reviewer knows evaluator reference, so this is not double-blind.",
+        "observations": [
+          "Frame 2 clearly shows UNITED signage on the large hangar.",
+          "Frame 1 shows a curved terminal roof and white ramp tower, with hills and buildings beyond.",
+          "Frame 3 shows fuel tanks and hangars beneath hills."
+        ],
+        "reason": "LAX is a plausible broad lead from the combined hangar, terminal and terrain clues. LAWA describes the curved West Gates roof and ramp tower, and United documents its LAX maintenance complex.",
+        "review_limits": [
+          "Airline liveries, United signage and fuel tanks alone do not distinguish an airport.",
+          "The model's dense-skyline and unique-fuel-tank claims are not accepted as independent confirmation.",
+          "SFO remains a generic alternative with hills; the JFK suggestion does not explain the prominent hills.",
+          "No new satellite, street-view or external photograph match is claimed. The prior LAWA photo request was unavailable.",
+          "The reviewed GeoNames coordinate is the airport feature. No camera position, source title, description or recording clock is supplied."
+        ],
+        "supporting_sources": [
+          "https://www.lawa.org/news-releases/2021/news-release-022",
+          "https://ir.united.com/news-releases/news-release-details/new-maintenance-complex-deepens-united-airlines-commitment-los/"
+        ],
+        "frame_sha256": [
+          "de846fb136f86f1142a91382e1697aa9bc0568d4ec607f808369d89aa06c0fb2",
+          "958aaaa0a21fab09dc58cd4522ccdbdab19aed4f01cba463d0991a6c3edeb96f",
+          "d9e3e80ed5a1054a8dc5095f398e997f24923e47addfe85d644aa4511b611943"
+        ],
+        "gazetteer_sha256": "8b580cf80eda5d9352c6a7cacf4f411d6d0595df9d57fa00c0935626fc0a2731",
+        "grid_plan": "Default 300 m preflight must reject the oversized grid before downloads. Then use the predeclared 500 m spacing over the identical 50 km area without raising the budget.",
+        "bounds_identical_to_released_manual_recovery": true
+      },
+      "frame_sha256": [
+        "de846fb136f86f1142a91382e1697aa9bc0568d4ec607f808369d89aa06c0fb2",
+        "958aaaa0a21fab09dc58cd4522ccdbdab19aed4f01cba463d0991a6c3edeb96f",
+        "d9e3e80ed5a1054a8dc5095f398e997f24923e47addfe85d644aa4511b611943"
+      ],
+      "progress": [
+        "The fast downloader could not connect securely. Retrying with the built-in downloader; completed files will be reused.",
+        "Extracting GeoNames place data",
+        "Verifying prepared GeoNames data",
+        "GeoNames data ready for offline use",
+        "Visual evidence ready. Review suggested regions before using a search area."
+      ],
+      "flight_cache_empty_after_visual": true,
+      "desktop_result": "Actual EXE opened saved report; requirements and review-first warnings visible. Saved-report viewer does not apply an area without matching live input."
+    },
+    {
+      "id": "windows-candidate-combined-v2",
+      "workflow_run": 46261814979,
+      "harness_commit": "419fdbad8122bd264078100ee51cb8e69388aeef",
+      "artifact_id": 15311442359,
+      "artifact_sha256": "2f9c4ed881abfcf4c4b69f84915bf279d14a2998d37158737fbd4f6160546851",
+      "checkpoint_artifact_id": 15310894909,
+      "checkpoint_artifact_sha256": "8a3882b290773f96685274c7c4f8ae1c9e65b54b98f171e5577f71ab2f868b10",
+      "vm": "GitHub Windows",
+      "source_commit": "9340fd6aec856789c16bcd4b2d64b3b838a15fb6",
+      "source_tree": "7d62232e83f260dd113b961b4e18dff1fee3f1b8",
+      "exe_sha256": "55a3f37ec5f2e8306d82eb80400b7c6c643f0ffd4c12fd6240eeb7f702e33fa8",
+      "outcome": "Completed visual-assisted timing and offline replay; insufficient evidence, no accepted location within 1 km.",
+      "workflow": "Qualified candidate EXE command-line scene report reviewed before separate candidate EXE analyze command. Desktop report viewers inspected; no claim of a single GUI click completing both stages.",
+      "visual_prior": {
+        "media_sha256": "0e645eb9b90f7210a6ae9a84c3a1bfa4bacbde80fec916f15fe1a1841589e5ed",
+        "model_id": "qwen35-vision",
+        "prompt_sha256": "8ce5b2df458575ed01a21ba7a9b1bbb35cd37ef2b0e4cf9bf298138054f82389",
+        "place_name": "Los Angeles International Airport",
+        "geoname_id": 5368418,
+        "radius_km": 50.0,
+        "evidence_sha256": "3083007bee6e77d5d15ff5cd3d218a6ae12cdb73a754316ecba96073c2cbaa3a",
+        "bounds": {
+          "south": 33.492849197040634,
+          "north": 34.39217080295936,
+          "west": -118.95099488676075,
+          "east": -117.86694511323924
+        },
+        "reviewed_utc": "2026-11-29T12:20:06.046971+00:00"
+      },
+      "runs": [
+        {
+          "stage": "default-grid-analysis",
+          "exit_code": 1,
+          "elapsed_s": 4.0736621000000355
+        },
+        {
+          "stage": "supported-grid-analysis",
+          "exit_code": 3,
+          "elapsed_s": 1562.8609621
+        },
+        {
+          "stage": "cached-offline-analysis",
+          "exit_code": 3,
+          "elapsed_s": 76.61312199999998
+        }
+      ],
+      "early_grid_rejection": {
+        "required_points": 112225,
+        "spacing_m": 300,
+        "limit": 50000,
+        "elapsed_s": 4.0736621000000355,
+        "flight_cache_empty_after": true,
+        "message": "Error: Passage timing needs 112225 grid points at 300 m spacing, above the 50000 point limit. Choose a smaller search area or coarser grid spacing in Advanced audio & search. The area and spacing have not been changed."
+      },
+      "flight_manifest": {
+        "format": 1,
+        "date": "2026-11-22",
+        "provider": "webtrak_lax",
+        "complete": true,
+        "chunks": 2880,
+        "rows": 956967,
+        "offline_chunks": 0,
+        "csv_sha256": "19b965dc935ebc8651c2e409d1c460271488b01b9248c84952d6bcc13e13107c",
+        "source": "https://webtrak-us02.emsbk.com/WebTrak/lax4/data/",
+        "altitude": "Field 18 MSL metres + EGM96 N; original sensor/pressure provenance unknown"
+      },
+      "flight_cache": {
+        "files": 5765,
+        "bytes": 385049577
+      },
+      "flight_download_progress_sample": [
+        " 34% 2026-11-22: LAX replay: 0/2880 chunks",
+        " 34% 2026-11-22: LAX replay: 480/2880 chunks",
+        " 35% 2026-11-22: LAX replay: 960/2880 chunks",
+        " 35% 2026-11-22: LAX replay: 1440/2880 chunks",
+        " 35% 2026-11-22: LAX replay: 1920/2880 chunks",
+        " 36% 2026-11-22: LAX replay: 2400/2880 chunks",
+        " 36% 2026-11-22: LAX full day saved: 956967 positions, 0 chunks not marked online"
+      ],
+      "offline_replay": {
+        "job_offline_flag": true,
+        "timing_and_candidates_exactly_equal": true
+      },
+      "evaluation": {
+        "report_sha256": "68653f7dd5dda50ae6d21bdcf928f1baffb5798585c4e626906f10b6cb52cccb",
+        "native_status": "insufficient_evidence",
+        "method": "passage_timing",
+        "reference_supplied_to_app": false,
+        "reference_allowance_m": 200,
+        "warnings": [
+          "Experimental: candidate rankings are not calibrated location probabilities or a verified fix.",
+          "Visual-assisted search: a user reviewed the area for Los Angeles International Airport (50 km search radius). Results are conditional on this visual prior and are separate from audio-only validation. The area is a search scope, not a measured location error.",
+          "LAX public airport data covers its local radar area. Altitudes are converted from MSL to WGS84 using EGM96; their original sensor/pressure provenance is unknown. Recorded coverage does not establish that every flight is present.",
+          "Passage timing includes 132 short flight segments with 3 to 7 recorded positions. Positions are not added and gaps are not extended.",
+          "222 flight segments have unknown aircraft type. Load the type catalog or use propeller-only mode to exclude unclassified aircraft.",
+          "Flight positions use a centered 10-second local linear fit to reduce quantization noise. Track endpoints, gaps and timestamps are preserved; curved/accelerating motion may still incur model error.",
+          "Missing/void terrain used the configured fallback height of 0 m (Egm96). Candidate heights are WGS84 ellipsoid heights.",
+          "The leading score did not exceed every shuffled-sound control. No reliable timing signal was established.",
+          "Passage timing uses nearby aircraft, a fixed media clock rate and a timing width of 1 seconds. Speech, missing flights, changing sound power and nonstationary noise can invalidate this model. See the limitations document for result interpretation."
+        ],
+        "screen": "insufficient_evidence",
+        "explanation": "The leading score did not exceed every shuffled-sound control. No reliable timing signal was established.",
+        "screened_region": null,
+        "candidate_count": 256,
+        "raw_candidates": [
+          {
+            "latitude": 33.95369559211341,
+            "longitude": -118.39548679386166,
+            "offset_utc": 1795321353.4295347,
+            "log_likelihood_ratio": 9.841849888979368,
+            "distance_m": 2932.2629420609724,
+            "matched_pair_count": 13
+          },
+          {
+            "latitude": 33.88210780258755,
+            "longitude": -118.2606547324784,
+            "offset_utc": 1795378270.3533516,
+            "log_likelihood_ratio": 9.737681525894436,
+            "distance_m": 14945.348425821288,
+            "matched_pair_count": 9
+          },
+          {
+            "latitude": 33.935798644731946,
+            "longitude": -118.384700228951,
+            "offset_utc": 1795362602.106367,
+            "log_likelihood_ratio": 9.693011198418384,
+            "distance_m": 2534.2977491140036,
+            "matched_pair_count": 24
+          },
+          {
+            "latitude": 34.08792269747442,
+            "longitude": -118.0341368693545,
+            "offset_utc": 1795376301.1838467,
+            "log_likelihood_ratio": 9.11938155122737,
+            "distance_m": 38920.894189572864,
+            "matched_pair_count": 10
+          },
+          {
+            "latitude": 33.78814882883484,
+            "longitude": -118.12042938863979,
+            "offset_utc": 1795388359.1721451,
+            "log_likelihood_ratio": 8.899209356385972,
+            "distance_m": 31218.747676143794,
+            "matched_pair_count": 8
+          },
+          {
+            "latitude": 34.07002575009295,
+            "longitude": -118.04492343426516,
+            "offset_utc": 1795306302.4563282,
+            "log_likelihood_ratio": 8.842892722811833,
+            "distance_m": 37166.85180337897,
+            "matched_pair_count": 11
+          },
+          {
+            "latitude": 33.94922135526805,
+            "longitude": -118.39009351140633,
+            "offset_utc": 1795321348.0888805,
+            "log_likelihood_ratio": 8.750996065423697,
+            "distance_m": 2836.9419020059113,
+            "matched_pair_count": 13
+          },
+          {
+            "latitude": 33.95369559211341,
+            "longitude": -118.39009351140633,
+            "offset_utc": 1795321346.2798994,
+            "log_likelihood_ratio": 8.436531584503514,
+            "distance_m": 3212.309120049775,
+            "matched_pair_count": 13
+          },
+          {
+            "latitude": 33.935798644731946,
+            "longitude": -118.37930694649567,
+            "offset_utc": 1795362594.1613822,
+            "log_likelihood_ratio": 8.401228733540112,
+            "distance_m": 3022.2652354180336,
+            "matched_pair_count": 18
+          },
+          {
+            "latitude": 33.79262306568021,
+            "longitude": -118.11503610618446,
+            "offset_utc": 1795388359.092507,
+            "log_likelihood_ratio": 8.373329317570128,
+            "distance_m": 31401.288224277112,
+            "matched_pair_count": 8
+          },
+          {
+            "latitude": 33.94474711842268,
+            "longitude": -118.44941961841498,
+            "offset_utc": 1795362878.932149,
+            "log_likelihood_ratio": 8.354468514815096,
+            "distance_m": 3817.391960245465,
+            "matched_pair_count": 12
+          },
+          {
+            "latitude": 33.774726118298744,
+            "longitude": -118.1042495412738,
+            "offset_utc": 1795369499.2507544,
+            "log_likelihood_ratio": 8.313204619081489,
+            "distance_m": 33270.21482336047,
+            "matched_pair_count": 8
+          },
+          {
+            "latitude": 33.95369559211341,
+            "longitude": -118.417059923683,
+            "offset_utc": 1795359347.6022522,
+            "log_likelihood_ratio": 8.299340331909894,
+            "distance_m": 2581.7729113030255,
+            "matched_pair_count": 9
+          },
+          {
+            "latitude": 33.82394272359778,
+            "longitude": -118.12582267109512,
+            "offset_utc": 1795376090.8573067,
+            "log_likelihood_ratio": 8.28494459872556,
+            "distance_m": 28935.30602245399,
+            "matched_pair_count": 7
+          },
+          {
+            "latitude": 33.95369559211341,
+            "longitude": -118.39009351140633,
+            "offset_utc": 1795322053.7246466,
+            "log_likelihood_ratio": 8.233567635626542,
+            "distance_m": 3212.309120049775,
+            "matched_pair_count": 12
+          },
+          {
+            "latitude": 34.217675565990056,
+            "longitude": -118.49256587805763,
+            "offset_utc": 1795385061.2082984,
+            "log_likelihood_ratio": 8.222949791508007,
+            "distance_m": 32746.02388485409,
+            "matched_pair_count": 18
+          },
+          {
+            "latitude": 33.94922135526805,
+            "longitude": -118.39009351140633,
+            "offset_utc": 1795322055.531053,
+            "log_likelihood_ratio": 8.182838650585607,
+            "distance_m": 2836.9419020059113,
+            "matched_pair_count": 12
+          },
+          {
+            "latitude": 34.23109827652616,
+            "longitude": -118.49256587805763,
+            "offset_utc": 1795366547.258162,
+            "log_likelihood_ratio": 8.166858343075946,
+            "distance_m": 34200.84404316601,
+            "matched_pair_count": 12
+          },
+          {
+            "latitude": 33.935798644731946,
+            "longitude": -118.39548679386166,
+            "offset_utc": 1795363568.9308307,
+            "log_likelihood_ratio": 8.13740533097592,
+            "distance_m": 1576.4724789332151,
+            "matched_pair_count": 21
+          },
+          {
+            "latitude": 34.00291219741245,
+            "longitude": -118.46559946578097,
+            "offset_utc": 1795377160.4537957,
+            "log_likelihood_ratio": 8.133158772653958,
+            "distance_m": 9429.48445366871,
+            "matched_pair_count": 7
+          }
+        ],
+        "criterion": "Native candidates_found and screened region center distance plus fixed 200 m allowance <=1000 m; a nearby raw candidate or ambiguous status does not pass.",
+        "passes_frozen_1km_rule": false
+      },
+      "controls_at_least_as_good": 13,
+      "control_count": 19,
+      "maximum_control_score": 12.301104859449087,
+      "timing_exactly_equal_released_manual_recovery": true,
+      "input_comparison_limit": "The two independent flight downloads have different CSV hashes. They contain the same row count and produce exactly equal timing results. The conversion diagnostic below finds no version-dependent CSV difference on the retained current raw cache; the earlier raw cache was not retained, so the original checksum difference remains unexplained.",
+      "desktop_review": {
+        "passed": true,
+        "screenshot_sha256": "b24d5c814af395a68e84cefd27dc191bc45cc77ce679bd3521ecac87e1b8bbe3",
+        "observed": [
+          "Reviewed 50 km LAX visual prior displayed.",
+          "Insufficient evidence displayed prominently.",
+          "Failed shuffled-control check explained.",
+          "Saved report distinguished from current input settings."
+        ]
+      },
+      "secondary_doppler": {
+        "rerun": false,
+        "reason": "The released attempt already reached the 90-minute harness limit. The candidate changes no Doppler search logic, and media, reviewed bounds and primary timing results are unchanged. The released unfinished secondary result remains the recorded limit; no completed candidate Doppler result or speedup is claimed."
+      },
+      "retention": "Candidate raw flight cache exported to GitHub Actions cache alpha8-combined-20261122-flight-v2 before offline replay and subsequently verified by the conversion diagnostic. Actions artifacts and caches expire; source records retain identifiers, hashes and outcomes."
+    },
+    {
+      "id": "windows-flight-conversion-v1",
+      "workflow_run": 46265490596,
+      "harness_commit": "d157d405e4cdf586b0d132376bb86bc7689d8674",
+      "artifact_id": 15312500623,
+      "artifact_sha256": "45af97a56eeaeb9340ef9fa947540ee9dfc925f1e851e313380f86a334809591",
+      "vm": "GitHub Windows",
+      "audit": {
+        "scope": "Same cached raw WebTrak chunks through two exact Windows EXEs. This is a conversion diagnostic, with no location inference. Original released-run raw chunks were not retained.",
+        "runs": [
+          {
+            "stage": "alpha7-version",
+            "exit_code": 0,
+            "elapsed_s": 4.473678799999988
+          },
+          {
+            "stage": "alpha7-proxy-control",
+            "exit_code": 1,
+            "elapsed_s": 28.229174999999998
+          },
+          {
+            "stage": "alpha7-cached-conversion",
+            "exit_code": 0,
+            "elapsed_s": 2.110378400000002
+          },
+          {
+            "stage": "alpha8-version",
+            "exit_code": 0,
+            "elapsed_s": 3.534906899999953
+          },
+          {
+            "stage": "alpha8-proxy-control",
+            "exit_code": 1,
+            "elapsed_s": 28.274183299999947
+          },
+          {
+            "stage": "alpha8-cached-conversion",
+            "exit_code": 0,
+            "elapsed_s": 2.1531294000000116
+          }
+        ],
+        "versions": {
+          "alpha7": {
+            "exe_sha256": "3772efdb01ce2e61b7006cfa23c04cc0b351fde8a6b26ef6e5eac161c1cf9684",
+            "csv_sha256": "19b965dc935ebc8651c2e409d1c460271488b01b9248c84952d6bcc13e13107c",
+            "csv_bytes": 97833621,
+            "rows": 956967,
+            "proxy_positive_control_requests": 24,
+            "conversion_proxy_requests": 0,
+            "matches_original_released_csv": false,
+            "matches_current_candidate_csv": true
+          },
+          "alpha8": {
+            "exe_sha256": "55a3f37ec5f2e8306d82eb80400b7c6c643f0ffd4c12fd6240eeb7f702e33fa8",
+            "csv_sha256": "19b965dc935ebc8651c2e409d1c460271488b01b9248c84952d6bcc13e13107c",
+            "csv_bytes": 97833621,
+            "rows": 956967,
+            "proxy_positive_control_requests": 24,
+            "conversion_proxy_requests": 0,
+            "matches_original_released_csv": false,
+            "matches_current_candidate_csv": true
+          }
+        },
+        "original_csv_sha256": "d9441f0ea80bf60c6b25e4667ee789d10a1ed2d8e93c3b9604d4af0e6cae56a8",
+        "source_manifest": {
+          "format": 1,
+          "date": "2026-11-22",
+          "provider": "webtrak_lax",
+          "complete": true,
+          "chunks": 2880,
+          "rows": 956967,
+          "offline_chunks": 0,
+          "csv_sha256": "19b965dc935ebc8651c2e409d1c460271488b01b9248c84952d6bcc13e13107c",
+          "source": "https://webtrak-us02.emsbk.com/WebTrak/lax4/data/",
+          "altitude": "Field 18 MSL metres + EGM96 N; original sensor/pressure provenance unknown"
+        },
+        "input_hash_manifest_sha256": "9e183170116f13df219094d3938896e05568b96396d95def77740899bcaa5246",
+        "differing_rows_between_versions": 0,
+        "differing_columns": {},
+        "maximum_numeric_difference": {},
+        "first_differences": [],
+        "cached_input_hashes_unchanged": true,
+        "status": "diagnostic_complete"
+      },
+      "interpretation": "No CSV conversion regression observed on identical current cached inputs. Both versions reproduce the current candidate CSV exactly. This does not recover or explain the earlier independent download hash."
+    }
+  ],
+  "fixes": [
+    "Require nonempty generated report fields and give specific limitations errors.",
+    "Validate timing grid before decoding or flight downloads; show actionable desktop warning.",
+    "Retry aria2 TLS handshake failures with verified built-in HTTPS client; preserve HTTP/integrity errors, cancellation, offline mode and completed-file reuse.",
+    "Distinguish unfinished place lookup from completed no-match lookup and show attention state above clues."
+  ],
+  "current_revision": {
+    "source_commit": "d83e410f7a24be69e192ce9124616af78c0daee4",
+    "source_tree": "7d62232e83f260dd113b961b4e18dff1fee3f1b8",
+    "ci_run": 46255576979,
+    "expected_tests": 345,
+    "qualification": "Native VM and both CI platforms passed all 345 Rust tests/source audit, fmt, Clippy, docs and release bins. Full Windows/Linux package checks passed.",
+    "native_exe_sha256": "447759233ec887098f154d7c01b77b859bef1b9b81c79fba8113b9b0090fecc3",
+    "native_gui": {
+      "checked_utc": "2026-11-29T11:32:21.483251+00:00",
+      "source_commit": "d83e410f7a24be69e192ce9124616af78c0daee4",
+      "source_tree": "7d62232e83f260dd113b961b4e18dff1fee3f1b8",
+      "executable_sha256": "447759233ec887098f154d7c01b77b859bef1b9b81c79fba8113b9b0090fecc3",
+      "report_sha256": "d0d72f3ae17b2f4d7a7f994bb3f3e69a761b7ffd6e21e9d02038125cd81f3f1f",
+      "passed": true,
+      "checks": [
+        "Actual frozen candidate displays prominent unfinished lookup warning above visual clues.",
+        "Explains retained clues and unavailable mapped areas, with retry/prepared-file guidance.",
+        "Download details expand to original TLS failure; hover tooltip explains failed lookup does not establish absence.",
+        "Isolated X11 display verified; no Wayland variables; no flight search or inference rerun."
+      ],
+      "screenshots": {
+        "details-expanded.png": "2801c751398121556c31cb798edfc98aa7c8b6f4a16f244e85d1f365cc3cd941",
+        "initial.png": "f8f5ebb0536b46b31ba16333478525debf970fe1ec7845f2f1990522fe436bcc",
+        "details-tooltip.png": "297be80efe6f2a0a1164fd78d94db3ca0020ad95ac03952ce005ba18cb254c05"
+      }
+    },
+    "native_filesystem": "Working checkout, Cargo target, recording, model cache and evidence verified on Linux ext4.",
+    "ci_build_commit": "9340fd6aec856789c16bcd4b2d64b3b838a15fb6",
+    "windows_receipt": {
+      "version": "0.4.0-alpha.8",
+      "source_commit": "9340fd6aec856789c16bcd4b2d64b3b838a15fb6",
+      "source_tree": "7d62232e83f260dd113b961b4e18dff1fee3f1b8",
+      "target": "x86_64-pc-windows-msvc",
+      "archive": "soundgeo-0.4.0-alpha.8-windows-x64.exe",
+      "archive_sha256": "55a3f37ec5f2e8306d82eb80400b7c6c643f0ffd4c12fd6240eeb7f702e33fa8",
+      "file_hashes_verified": true,
+      "checks": [
+        "single-exe-extraction-without-external-tools",
+        "windows-inbox-or-bundled-dlls-only",
+        "preserve-existing-extraction",
+        "damaged-download-rejected",
+        "version",
+        "help",
+        "url-list-multiple-clips",
+        "url-requires-clip-selection",
+        "url-selected-video-and-audio",
+        "url-gallery-dl-intake",
+        "url-browser-impersonation",
+        "url-parallel-ranged-transfer",
+        "url-offline-cache-reuse",
+        "url-offline-corruption-rejected",
+        "url-local-scheme-rejected",
+        "url-missing-offline-cache",
+        "bundled-url-intake-and-parallel-downloads",
+        "speech-silence-offline",
+        "speech-missing-offline-model",
+        "speech-prepare-en",
+        "speech-offline-en",
+        "speech-preserve-en",
+        "speech-prepare-fr",
+        "speech-offline-fr",
+        "speech-preserve-fr",
+        "speech-prepare-bn",
+        "speech-offline-bn",
+        "speech-preserve-bn",
+        "speech-prepare-ur",
+        "speech-offline-ur",
+        "speech-preserve-ur",
+        "speech-prepare-quality",
+        "speech-quality-offline",
+        "bundled-local-speech-and-translation",
+        "scene-missing-offline-model",
+        "scene-real-model",
+        "scene-cached-offline",
+        "scene-preserve-report",
+        "bundled-local-visual-reasoning",
+        "audio-intake",
+        "preserve-report",
+        "demo",
+        "analyze-demo",
+        "synthetic-location-and-clock",
+        "bundled-video-ocr",
+        "simultaneous-portable-launches",
+        "desktop-visible-window-view-speech",
+        "desktop-visible-window-view-scene",
+        "desktop-visible-window",
+        "stable-runtime-path-for-resumable-searches",
+        "modified-runtime-rejected",
+        "unlisted-runtime-file-rejected",
+        "verified-cache-reused"
+      ],
+      "desktop_renderer": "Bundled Mesa 26.3.1 llvmpipe in Windows VM",
+      "additional_assets": [
+        {
+          "name": "soundgeo-0.4.0-alpha.8-windows-runtime-sources.zip",
+          "sha256": "03c0d55fc4dffa4eaf6b04b8f780447149f5b7b884747a5f9f935d1af8f9a8cd"
+        }
+      ],
+      "scope": "Package checks with synthetic/silent inputs and four held-out read-speech recordings; no geolocation field-accuracy claim",
+      "passed": true
+    },
+    "linux_receipt": {
+      "version": "0.4.0-alpha.8",
+      "source_commit": "9340fd6aec856789c16bcd4b2d64b3b838a15fb6",
+      "source_tree": "7d62232e83f260dd113b961b4e18dff1fee3f1b8",
+      "target": "x86_64-unknown-linux-gnu",
+      "archive": "soundgeo-0.4.0-alpha.8-linux-x64.zip",
+      "archive_sha256": "4f38c08a255267d277b01509eeaa735f13f549ee0e70162ea745941392f1376d",
+      "file_hashes_verified": true,
+      "checks": [
+        "version",
+        "help",
+        "url-list-multiple-clips",
+        "url-requires-clip-selection",
+        "url-selected-video-and-audio",
+        "url-gallery-dl-intake",
+        "url-browser-impersonation",
+        "url-parallel-ranged-transfer",
+        "url-offline-cache-reuse",
+        "url-offline-corruption-rejected",
+        "url-local-scheme-rejected",
+        "url-missing-offline-cache",
+        "bundled-url-intake-and-parallel-downloads",
+        "speech-silence-offline",
+        "speech-missing-offline-model",
+        "speech-prepare-en",
+        "speech-offline-en",
+        "speech-preserve-en",
+        "speech-prepare-fr",
+        "speech-offline-fr",
+        "speech-preserve-fr",
+        "speech-prepare-bn",
+        "speech-offline-bn",
+        "speech-preserve-bn",
+        "speech-prepare-ur",
+        "speech-offline-ur",
+        "speech-preserve-ur",
+        "speech-prepare-quality",
+        "speech-quality-offline",
+        "bundled-local-speech-and-translation",
+        "scene-missing-offline-model",
+        "scene-real-model",
+        "scene-cached-offline",
+        "scene-preserve-report",
+        "bundled-local-visual-reasoning",
+        "audio-intake",
+        "preserve-report",
+        "demo",
+        "analyze-demo",
+        "synthetic-location-and-clock",
+        "desktop-visible-window-view-speech",
+        "desktop-visible-window-view-scene",
+        "desktop-visible-window"
+      ],
+      "desktop_renderer": "System OpenGL in Linux Xvfb VM",
+      "additional_assets": [],
+      "scope": "Package checks with synthetic/silent inputs and four held-out read-speech recordings; no geolocation field-accuracy claim",
+      "passed": true
+    },
+    "windows_visual_repeat_run": 46260084225,
+    "package_log_archives": {
+      "windows": {
+        "artifact_id": 15309457519,
+        "sha256": "a4fe5a898569aa321520f408beb538642ba8dea6a3d0fe12e1a4be070f8b4e68",
+        "test_source_audit": "All 345 test names match; no failures or exclusions."
+      },
+      "linux": {
+        "artifact_id": 15309475830,
+        "sha256": "3b3060886e3fe29e1cf1ee88b03d9d09e8be9f7618feac5a359d9455a8929033",
+        "test_source_audit": "All 345 test names match; no failures or exclusions."
+      }
+    },
+    "combined_primary_run": 46261814979,
+    "field_checks": "Valid visual report; reviewed area; actual GeoNames TLS fallback; early grid rejection; complete automatic flight download; exact offline replay; clear insufficient-evidence desktop result. No 1 km accuracy pass.",
+    "release_scope": "Field-tested candidate binaries are frozen at the listed commit and hashes. Subsequent documentation-only commits and release packaging receive separate CI qualification; their package receipts identify final binaries."
+  },
+  "one_km_result": {
+    "passed": false,
+    "native_status": "insufficient_evidence",
+    "leading_raw_distance_m": 2932.2629420609724,
+    "accepted_location": null,
+    "scope": "Primary visual-assisted passage-timing test; released Doppler secondary unfinished at the 90-minute harness limit."
+  },
+  "date_basis": "Source live release metadata gives 2026-11-22 UTC; only that possible date was supplied. Release clock and upload/title/location metadata were withheld from the app.",
+  "qualification_history": [
+    {
+      "attempt": "native-v1",
+      "outcome": "Stopped to move active WSL work onto native Linux storage; no complete qualification claimed."
+    },
+    {
+      "attempt": "native-v2",
+      "outcome": "Stopped during linking when the released visual-report defect was confirmed; superseded source."
+    },
+    {
+      "attempt": "native-v3",
+      "outcome": "339 tests passed, but source-name audit failed because the three new timing tests were not yet in the local Git index. No complete qualification claimed."
+    },
+    {
+      "attempt": "native-v4",
+      "outcome": "After staging the unchanged source, all 339 tests, the exact source-name audit and all required checks passed."
+    },
+    {
+      "attempt": "native-v5",
+      "outcome": "Formatting and Clippy passed; stopped during test compilation to add the mixed TLS/HTTP guard. Superseded, not a complete pass."
+    },
+    {
+      "attempt": "native-v6",
+      "outcome": "Final code passed all 345 tests, exact source-name audit, formatting, Clippy, documentation tests and release builds."
+    },
+    {
+      "attempt": "native-gui-v1",
+      "outcome": "Initial display environment inherited WAYLAND_DISPLAY; no SoundGeo window appeared on the isolated Xvfb display. App process was immediately terminated. Rerun explicitly removes Wayland variables and forces X11. No GUI validation claimed for v1."
+    },
+    {
+      "attempt": "native-gui-v2",
+      "outcome": "Actual earlier candidate showed and cleared the grid warning on verified isolated X11. No location accuracy claim."
+    },
+    {
+      "attempt": "native-gui-v3",
+      "outcome": "Final frozen code showed the prominent incomplete-lookup warning, original error details and tooltip on verified isolated X11."
+    }
+  ],
+  "timing_measurement": "The released visual/manual wrappers and first Windows candidate wrapper polled every 30 seconds, so their stage durations include polling delay. Do not treat their version/extraction timings as startup benchmarks. The later Windows visual/primary wrappers poll every 0.25 seconds and record wall-clock elapsed time."
+}

@@ -8,6 +8,33 @@ New results must state which target they use.
 
 ## Current checks
 
+The [combined visual and audio check](combined-visual-audio-20261122.json) used a
+new public hour from Clutter's Park, with the camera position, recording clock,
+title and description withheld. A reviewed visual lead supplied a 50 km area
+around the GeoNames LAX feature. The released alpha.7 visual report failed on
+an empty limitations field. Its separately labelled manual recovery downloaded
+all 2,880 flight chunks before rejecting the default grid. The predeclared
+500 m grid over the same area returned insufficient evidence: 13 of 19 shuffled
+controls beat the observed score, and the top unaccepted guess was 2,932.26 m
+from the site reference. Doppler remained unfinished at the 90-minute test limit.
+
+The alpha.8 candidate retained valid visual evidence and completed the real
+GeoNames download after announcing a secure-connection fallback. Its mapped
+LAX lead was reviewed before a separate combined aircraft check. The oversized
+grid stopped in 4.07 seconds with no flight cache created. The supported grid
+downloaded all 2,880 chunks, reported progress and returned the same insufficient
+timing evidence. Offline replay reproduced its timing results and candidates
+exactly. The desktop displayed the reviewed visual area and explained the failed
+shuffled-control check.
+
+The two independent flight downloads had different CSV hashes. A separate Windows
+diagnostic rebuilt the current raw cache with both exact EXEs and obtained
+byte-identical CSVs. The earlier raw cache was not retained, so the original hash
+difference remains unexplained. Unsupported visual assertions and alternatives
+remain visible. All 345 Rust tests and their
+source-name audit passed in the local Linux VM and hosted Windows/Linux VMs,
+along with complete package checks. This adds no general accuracy estimate.
+
 The [visual review workflow](visual-geolocation-v1.json) retained three iterations
 on a uniform frame, a known public airport video and an unidentified coastal
 scene. The final run abstained on the blank frame and generic beach and returned

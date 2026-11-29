@@ -31,6 +31,8 @@ SoundGeo is in development. The current location target is within 1 km.
 See [limitations](docs/limitations.md) for input coverage and model constraints.
 The [validation record](validation/README.md) contains test results, sources, and build checks,
 including a [public Windows EXE field and download check](validation/released-exe-lax-20261117-workflow.json).
+A [combined visual and audio check](validation/combined-visual-audio-20261122.json)
+records a new public viewpoint, released-version failures and corrected workflow checks.
 
 ## Requirements
 
