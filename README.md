@@ -115,6 +115,8 @@ The program checks downloaded files and uses valid files again.
 A large archive uses parallel, resumable aria2 transfers. Concurrency adjusts to
 available bandwidth, with up to 16 files at once. Small authenticated flight
 requests and terrain tiles also download concurrently.
+If the fast downloader cannot establish a secure connection, SoundGeo explains
+that it is retrying with its built-in downloader and keeps verification enabled.
 A split archive must be complete before the app marks it ready.
 When online, it can upgrade a saved ADSB.lol staging archive to a production
 archive. It keeps the previous files until the replacement is verified.
