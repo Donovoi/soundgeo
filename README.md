@@ -243,7 +243,8 @@ data only**. Leave the dates blank to search the prepared cache.
 Open **Video clues (optional)** and tick **Inspect geographic clues in frames**
 to include local visual reasoning in **Analyze recording**. Use **Inspect frames
 only** to start without flight data. The first run downloads about 6.6 GB of
-verified model files; later runs reuse them. No frames are uploaded and no API
+verified model files; later runs reuse them. Allow about 12 GB of free RAM for
+visual inference. No frames are uploaded and no API
 key is needed. Progress and elapsed time appear while the background task runs.
 
 SoundGeo examines signs, writing systems, roads, infrastructure, architecture,

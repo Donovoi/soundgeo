@@ -28,8 +28,15 @@ pub struct Hypothesis {
     pub scale: Scale,
     pub clue_ids: Vec<usize>,
     pub reason: String,
+    #[serde(rename = "uncertainty", alias = "against")]
     pub against: String,
+    #[serde(rename = "verification", alias = "checks")]
     pub checks: Vec<String>,
+}
+impl Hypothesis {
+    pub fn repeats_support_as_uncertainty(&self) -> bool {
+        normalize(&self.reason) == normalize(&self.against)
+    }
 }
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -53,19 +60,19 @@ const CATEGORIES: &[&str] = &[
 pub(super) fn schema(frames: usize) -> serde_json::Value {
     let text = json!({"type":"string","maxLength":400});
     json!({"type":"object","additionalProperties":false,"required":["clues","hypotheses","limitations"],"properties":{
-        "clues":{"type":"array","maxItems":12,"items":{"type":"object","additionalProperties":false,
+        "clues":{"type":"array","maxItems":8,"items":{"type":"object","additionalProperties":false,
             "required":["id","category","description","frames"],"properties":{
                 "id":{"type":"integer","minimum":1,"maximum":12},
                 "category":{"type":"string","enum":CATEGORIES},"description":text,
                 "frames":{"type":"array","minItems":1,"maxItems":frames,"items":{"type":"integer","enum":(1..=frames).collect::<Vec<_>>()}}
             }}},
         "hypotheses":{"type":"array","maxItems":3,"items":{"type":"object","additionalProperties":false,
-            "required":["place","country_code","scale","clue_ids","reason","against","checks"],"properties":{
+            "required":["place","country_code","scale","clue_ids","reason","uncertainty","verification"],"properties":{
                 "place":{"type":"string","maxLength":120},"country_code":{"type":"string","maxLength":2},
                 "scale":{"type":"string","enum":["country","region","locality","landmark"]},
                 "clue_ids":{"type":"array","minItems":1,"maxItems":12,"items":{"type":"integer","minimum":1,"maximum":12}},
-                "reason":text,"against":text,
-                "checks":{"type":"array","minItems":1,"maxItems":4,"items":text}
+                "reason":text,"uncertainty":text,
+                "verification":{"type":"array","minItems":1,"maxItems":4,"items":text}
             }}},
         "limitations":text
     }})
@@ -133,16 +140,82 @@ pub(super) fn parse(text: &str, frames: usize) -> Result<Interpretation> {
     Ok(report)
 }
 
+/// Merge exact repeated observations and hypotheses without inventing evidence.
+/// Validate references before calling this so invalid IDs cannot be repaired silently.
+pub(super) fn deduplicate(report: &mut Interpretation) -> (usize, usize) {
+    use std::collections::BTreeMap;
+    let (original_clues, original_hypotheses) = (report.clues.len(), report.hypotheses.len());
+    let mut aliases = BTreeMap::new();
+    let mut keys = BTreeMap::new();
+    let mut clues: Vec<Clue> = Vec::new();
+    for clue in std::mem::take(&mut report.clues) {
+        let key = (clue.category.clone(), normalize(&clue.description));
+        if let Some(&index) = keys.get(&key) {
+            let existing: &mut Clue = &mut clues[index];
+            aliases.insert(clue.id, existing.id);
+            existing.frames.extend(clue.frames);
+            existing.frames.sort_unstable();
+            existing.frames.dedup();
+        } else {
+            aliases.insert(clue.id, clue.id);
+            keys.insert(key, clues.len());
+            clues.push(clue);
+        }
+    }
+    report.clues = clues;
+    let mut keys = BTreeMap::new();
+    let mut hypotheses: Vec<Hypothesis> = Vec::new();
+    for mut hypothesis in std::mem::take(&mut report.hypotheses) {
+        hypothesis.clue_ids = hypothesis.clue_ids.iter().map(|id| aliases[id]).collect();
+        hypothesis.clue_ids.sort_unstable();
+        hypothesis.clue_ids.dedup();
+        let key = format!(
+            "{:?}|{}|{}|{}|{}|{:?}",
+            hypothesis.scale,
+            normalize(&hypothesis.place),
+            hypothesis.country_code,
+            normalize(&hypothesis.reason),
+            normalize(&hypothesis.against),
+            hypothesis
+                .checks
+                .iter()
+                .map(|s| normalize(s))
+                .collect::<BTreeSet<_>>()
+        );
+        if let Some(&index) = keys.get(&key) {
+            let existing: &mut Hypothesis = &mut hypotheses[index];
+            existing.clue_ids.extend(hypothesis.clue_ids);
+            existing.clue_ids.sort_unstable();
+            existing.clue_ids.dedup();
+        } else {
+            keys.insert(key, hypotheses.len());
+            hypotheses.push(hypothesis);
+        }
+    }
+    report.hypotheses = hypotheses;
+    (
+        original_clues - report.clues.len(),
+        original_hypotheses - report.hypotheses.len(),
+    )
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct PlaceMatch {
     pub hypothesis: usize,
     pub geoname_id: u64,
     pub name: String,
     pub country: String,
+    #[serde(default)]
+    pub feature_class: String,
     pub feature_code: String,
     pub latitude: f64,
     pub longitude: f64,
     pub source_url: String,
+}
+impl PlaceMatch {
+    pub fn supports_radius(&self) -> bool {
+        matches!(self.feature_class.as_str(), "P" | "S" | "T")
+    }
 }
 fn normalize(s: &str) -> String {
     s.chars()
@@ -196,6 +269,7 @@ pub(super) fn match_places(
                 geoname_id: id,
                 name: fields[1].into(),
                 country: fields[8].into(),
+                feature_class: fields[6].into(),
                 feature_code: fields[7].into(),
                 latitude,
                 longitude,
@@ -237,7 +311,7 @@ impl ReviewedArea {
             .get(place.hypothesis)
             .context("Missing hypothesis")?;
         ensure!(
-            matches!(h.scale, Scale::Locality | Scale::Landmark),
+            matches!(h.scale, Scale::Locality | Scale::Landmark) && place.supports_radius(),
             "Country and region hypotheses need manually chosen map bounds; their center is not a search area"
         );
         ensure!(
@@ -344,6 +418,7 @@ mod tests {
             runtime_sha256: "b".repeat(64),
             prompt_sha256: "c".repeat(64),
             chat_template_sha256: "d".repeat(64),
+            inference: None,
             network_disabled: true,
             frames: vec![],
             interpretation,
@@ -352,6 +427,7 @@ mod tests {
                 geoname_id: 1,
                 name: "Oxford".into(),
                 country: "GB".into(),
+                feature_class: "P".into(),
                 feature_code: "PPL".into(),
                 latitude: 51.75,
                 longitude: -1.25,
@@ -385,6 +461,10 @@ mod tests {
     fn broad_suggestion_requires_reviewed_manual_bounds_not_country_center() {
         let mut report = report();
         report.interpretation.hypotheses[0].scale = Scale::Country;
+        assert!(ReviewedArea::from_match(&report, 0, 50.).is_err());
+        report.interpretation.hypotheses[0].scale = Scale::Locality;
+        report.places[0].feature_class = "A".into();
+        report.places[0].feature_code = "PCLI".into();
         assert!(ReviewedArea::from_match(&report, 0, 50.).is_err());
         let bounds = Bounds {
             south: 50.,
@@ -449,6 +529,25 @@ mod tests {
             )
             .is_ok()
         );
+    }
+    #[test]
+    fn repeated_evidence_is_merged_and_hypothesis_references_are_preserved() {
+        let mut input = example();
+        let mut duplicate = input["clues"][0].clone();
+        duplicate["id"] = json!(2);
+        duplicate["frames"] = json!([2]);
+        input["clues"].as_array_mut().unwrap().push(duplicate);
+        input["hypotheses"][0]["clue_ids"] = json!([1, 2]);
+        let duplicate = input["hypotheses"][0].clone();
+        input["hypotheses"].as_array_mut().unwrap().push(duplicate);
+        let mut parsed = parse(&input.to_string(), 2).unwrap();
+        assert_eq!(deduplicate(&mut parsed), (1, 1));
+        assert_eq!(parsed.clues.len(), 1);
+        assert_eq!(parsed.clues[0].frames, [1, 2]);
+        assert_eq!(parsed.hypotheses[0].clue_ids, [1]);
+        assert!(parse(&serde_json::to_string(&parsed).unwrap(), 2).is_ok());
+        parsed.hypotheses[0].against = parsed.hypotheses[0].reason.clone();
+        assert!(parsed.hypotheses[0].repeats_support_as_uncertainty());
     }
     #[test]
     fn lookup_retains_homonyms_and_uses_country_not_model_coordinates() {

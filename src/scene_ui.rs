@@ -93,7 +93,7 @@ impl App {
         ui.separator();
         ui.checkbox(&mut self.scene.options.enabled, "Inspect geographic clues in frames")
             .help("Analyze recording also examines sampled frames locally for signs, road design, landmarks and landscape. Suggestions require your review before they can change the aircraft search area. This uses an open-source vision model; no API key or frame upload.");
-        ui.label("First use downloads about 6.6 GB of model files. Local processing can take several minutes. Review suggestions before using an area.");
+        ui.label("First use downloads about 6.6 GB of model files. Allow about 12 GB of free RAM and several minutes of processing. Review suggestions before using an area.");
         ui.add(egui::Slider::new(&mut self.scene.options.frames, 1..=6).text("Frames to inspect"))
             .help("Sample this many evenly spaced frames in chronological order. More frames take longer and use more memory. Brief signs and scene changes can be missed; inspect the shown evidence.");
         if ui.button("Inspect frames only").help("Run or repeat visual reasoning without flight data, speech or aircraft analysis. Downloads verified models on first use. The results appear as suggestions to review; nothing changes your search area automatically.").clicked() {
@@ -136,7 +136,9 @@ impl App {
         };
         ui.heading("Geographic clues — review first");
         ui.label("Model observations and place suggestions need independent checking. A matching place name does not establish the camera location.");
-        if !current {
+        if self.scene.key.is_none() {
+            ui.label("Saved evidence report. To use a suggested area, select the recording and run Inspect frames only again.");
+        } else if !current {
             ui.colored_label(egui::Color32::LIGHT_YELLOW, "These results use different recording or visual settings. Inspect frames again before applying an area.");
         }
         ui.collapsing("Sampled frames and timestamps", |ui| {
@@ -179,7 +181,11 @@ impl App {
                 "Supporting clues {:?}: {}",
                 hypothesis.clue_ids, hypothesis.reason
             ));
-            ui.label(format!("What could make it wrong: {}", hypothesis.against));
+            if hypothesis.repeats_support_as_uncertainty() {
+                ui.colored_label(egui::Color32::LIGHT_YELLOW, "The model repeated its supporting reasons instead of assessing uncertainty. Check contradictory evidence independently.");
+            } else {
+                ui.label(format!("What could make it wrong: {}", hypothesis.against));
+            }
             for check in &hypothesis.checks {
                 ui.label(format!("Check: {check}"));
             }
@@ -203,10 +209,12 @@ impl App {
             {
                 ui.hyperlink_to(format!("{} · {} · {} · {:.4}, {:.4}",place.name,place.country,place.feature_code,place.latitude,place.longitude), &place.source_url)
                     .help("Open this GeoNames feature. Coordinates come from the place database. Names may refer to several places; review each match and nearby map geometry.");
-                if matches!(
-                    hypothesis.scale,
-                    scene::Scale::Locality | scene::Scale::Landmark
-                ) {
+                if place.supports_radius()
+                    && matches!(
+                        hypothesis.scale,
+                        scene::Scale::Locality | scene::Scale::Landmark
+                    )
+                {
                     ui.push_id(index, |ui| {
                         ui.add(egui::Slider::new(&mut self.scene.radius_km, 1. ..=250.).text("Search radius (km)"))
                             .help("Choose the area to search around the mapped feature after review. This is a search scope, not an accuracy estimate or a claim that the camera is within this radius.");

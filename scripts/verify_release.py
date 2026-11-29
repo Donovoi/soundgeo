@@ -76,7 +76,7 @@ if sys.platform != 'win32':
 
 
 def run(name, args, expected=0, timeout=240):
-    result = subprocess.run([str(cli), *map(str, args)], cwd=destination, capture_output=True, text=True, timeout=timeout)
+    result = subprocess.run([str(cli), *map(str, args)], cwd=destination, capture_output=True, text=True, encoding='utf-8', timeout=timeout)
     (destination / (name + '.log')).write_text(result.stdout + result.stderr, encoding='utf-8')
     assert result.returncode == expected, (name, result.returncode, result.stderr)
     checks.append(name)

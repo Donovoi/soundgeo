@@ -8,7 +8,8 @@ is in `src/scene/models.json`. Downloads use SoundGeo's existing resumable model
 cache and parallel downloader when available.
 
 The Q4_K_M language model and F16 visual encoder occupy 6,598,688,544 bytes
-combined. Processing defaults to two CPU threads. Allow several minutes for a
+combined. Allow about 12 GB of free RAM. Processing defaults to two CPU threads.
+Allow several minutes for a
 run; time and memory use depend on frame count and hardware. Choose a different
 cache folder before downloading if the system drive has insufficient space.
 The helper executable and its libraries belong in the application bundle;
@@ -28,7 +29,8 @@ the large model files remain separate downloads.
    object add context but are not independent clues.
 5. Choose an area only after review. GeoNames supplies named-feature coordinates.
    Homonymous places remain separate matches. A locality or landmark can supply
-   the center of a user-chosen search radius. Country and region suggestions
+   the center of a user-chosen search radius. GeoNames administrative features
+   cannot supply that center even if the model labels them as a locality. Country and region suggestions
    require manually selected bounds. The model cannot supply coordinates.
 6. Select **Analyze recording** for the aircraft search. Existing visual evidence
    is reused when its inputs are unchanged. The date, recording clock and audio
@@ -48,11 +50,15 @@ lookup warning.
 Each observation cites numbered frames. Hypotheses cite those observations and
 include possible contradictions and independent verification steps. The parser
 rejects unknown fields, nonexistent frame references, unsupported clue references,
-invented coordinate fields and incomplete JSON. These structural checks do not
+invented coordinate fields and incomplete JSON. Exact repeated observations are
+merged with their frame references; exact repeated hypotheses are merged after
+remapping their supporting clues. The report records when this happened.
+If uncertainty merely repeats a supporting reason, the app flags it for review.
+These structural checks do not
 establish that the model's observations or geographic conclusions are correct.
 
 The JSON report embeds bounded PNG frames and records their hashes, media hash,
-model revisions, runtime hash, prompt and chat-template hashes, place-data source,
+model revisions, runtime hash, prompt and chat-template hashes, inference settings, place-data source,
 warnings and network setting. Save it with **Save geographic clue report…**.
 Exports preserve existing files and the recording.
 Use `soundgeo-cli view-scene geographic-clues.json` to inspect a saved report
@@ -65,6 +71,17 @@ the search as visual-assisted. Changing those bounds invalidates the prior until
 it is cleared or reviewed again. The recording hash is checked before aircraft
 analysis. Keep visual-assisted accuracy measurements separate from audio-only
 benchmarks. See [limitations](limitations.md#visual-geographic-reasoning).
+
+## Local inference settings
+
+The model runs without thinking output using the publisher's general-purpose
+non-thinking sampling values: temperature 0.7, top-p 0.8, top-k 20, min-p 0,
+presence penalty 1.5 and repetition penalty 1.0. The last 1,024 tokens are used
+for the presence penalty. SoundGeo records seed 42, a 4,096-token output limit,
+768 image tokens per frame and a context budget that grows with frame count.
+A fixed seed helps repeat a run on the same runtime; different machines or
+backends may produce different results. Older reports leave these settings
+unspecified rather than filling in current defaults.
 
 ## Method sources
 

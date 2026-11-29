@@ -2130,6 +2130,7 @@ mod video_workflow_tests {
             runtime_sha256: String::new(),
             prompt_sha256: String::new(),
             chat_template_sha256: String::new(),
+            inference: None,
             network_disabled: true,
             frames: vec![],
             interpretation: soundgeo::scene::Interpretation {

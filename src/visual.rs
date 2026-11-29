@@ -444,7 +444,17 @@ fn analyze_probed(
                         "-i",
                     ])
                     .arg(&media)
-                    .args(["-frames:v", "1", "-vf", &filter])
+                    .args([
+                        "-map",
+                        "0:v:0",
+                        "-an",
+                        "-sn",
+                        "-dn",
+                        "-frames:v",
+                        "1",
+                        "-vf",
+                        &filter,
+                    ])
                     .arg(&image),
                 dir.path(),
                 control,

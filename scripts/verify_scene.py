@@ -24,7 +24,7 @@ def verify(folder, destination, run):
     ffmpeg = folder / ('ffmpeg' + suffix) if sys.platform == 'win32' else Path('ffmpeg')
     subprocess.run([str(ffmpeg), '-v', 'error', '-loop', '1', '-i', str(image),
                     '-t', '2', '-r', '1', '-c:v', 'ffv1', '-threads', '2', str(video)], check=True, timeout=60)
-    cache = directory / 'Model cache with spaces'
+    cache = directory / '模型 cache with spaces'
     arguments = ['scene-clues', '--input', video, '--frames', '1', '--cache', cache]
     missing = directory / 'missing.json'
     run('scene-missing-offline-model', ['--offline', *arguments, '--output', missing], 1)

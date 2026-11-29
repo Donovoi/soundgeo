@@ -76,6 +76,62 @@ impl Frame {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct InferenceSettings {
+    pub seed: u32,
+    pub temperature: f32,
+    pub top_p: f32,
+    pub top_k: usize,
+    pub min_p: f32,
+    pub presence_penalty: f32,
+    pub repeat_penalty: f32,
+    pub repeat_last_n: usize,
+    pub context_tokens: usize,
+    pub max_output_tokens: usize,
+    pub image_max_tokens: usize,
+    pub threads: usize,
+    pub thinking: bool,
+}
+impl InferenceSettings {
+    fn for_frames(frames: usize, threads: usize) -> Self {
+        Self {
+            seed: 42,
+            temperature: 0.7,
+            top_p: 0.8,
+            top_k: 20,
+            min_p: 0.,
+            presence_penalty: 1.5,
+            repeat_penalty: 1.,
+            repeat_last_n: 1024,
+            context_tokens: (4096 + 1024 + 768 * frames).div_ceil(1024) * 1024,
+            max_output_tokens: 4096,
+            image_max_tokens: 768,
+            threads,
+            thinking: false,
+        }
+    }
+    fn arguments(&self) -> Vec<String> {
+        [
+            ("--seed", self.seed.to_string()),
+            ("--temp", self.temperature.to_string()),
+            ("--top-p", self.top_p.to_string()),
+            ("--top-k", self.top_k.to_string()),
+            ("--min-p", self.min_p.to_string()),
+            ("--presence-penalty", self.presence_penalty.to_string()),
+            ("--repeat-penalty", self.repeat_penalty.to_string()),
+            ("--repeat-last-n", self.repeat_last_n.to_string()),
+            ("-c", self.context_tokens.to_string()),
+            ("-n", self.max_output_tokens.to_string()),
+            ("--image-max-tokens", self.image_max_tokens.to_string()),
+            ("-t", self.threads.to_string()),
+            ("-tb", self.threads.to_string()),
+        ]
+        .into_iter()
+        .flat_map(|(flag, value)| [flag.to_owned(), value])
+        .collect()
+    }
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Report {
     pub method: String,
     pub status: String,
@@ -86,6 +142,9 @@ pub struct Report {
     pub prompt_sha256: String,
     pub chat_template_sha256: String,
     pub network_disabled: bool,
+    /// Older reports did not record sampler settings; never guess their values.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub inference: Option<InferenceSettings>,
     pub frames: Vec<Frame>,
     pub interpretation: Interpretation,
     pub places: Vec<PlaceMatch>,
@@ -194,33 +253,7 @@ pub fn analyze(
             i as f32 / count as f32,
         );
         let path = temporary.path().join(format!("frame-{}.png", i + 1));
-        visual::run(
-            audio::quiet_command(&ffmpeg)
-                .args([
-                    "-nostdin",
-                    "-v",
-                    "error",
-                    "-protocol_whitelist",
-                    "file,pipe",
-                    "-seek_timestamp",
-                    "1",
-                    "-ss",
-                ])
-                .arg((start + offset).to_string())
-                .arg("-i")
-                .arg(&canonical)
-                .args([
-                    "-frames:v",
-                    "1",
-                    "-vf",
-                    "scale=w=1280:h=960:force_original_aspect_ratio=decrease",
-                    "-threads",
-                    "2",
-                ])
-                .arg(&path),
-            temporary.path(),
-            control,
-        )?;
+        extract_frame(&canonical, &ffmpeg, start + offset, &path, control)?;
         let bytes = std::fs::read(&path).context("No frame was available at the sampled time")?;
         ensure!(
             !bytes.is_empty() && bytes.len() <= 6 * 1024 * 1024,
@@ -239,6 +272,7 @@ pub fn analyze(
         include_str!("scene/prompt.txt")
     );
     let schema = evidence::schema(count).to_string();
+    let settings = InferenceSettings::for_frames(count, options.threads);
     inference
         .arg("-m")
         .arg(model)
@@ -251,22 +285,9 @@ pub fn analyze(
             "--jinja",
             "--chat-template",
             include_str!("scene/chat.jinja"),
-            "--temp",
-            "0",
-            "--seed",
-            "42",
-            "-c",
-            "8192",
-            "-n",
-            "2048",
-            "--image-max-tokens",
-            "768",
             "--no-warmup",
         ])
-        .arg("-t")
-        .arg(options.threads.to_string())
-        .arg("-tb")
-        .arg(options.threads.to_string())
+        .args(settings.arguments())
         .arg("--json-schema")
         .arg(schema)
         .arg("-p")
@@ -283,12 +304,23 @@ pub fn analyze(
         Duration::from_secs(3600),
         || Ok(()),
     )?;
-    let interpretation = evidence::parse(&output, count)?;
+    let mut interpretation = evidence::parse(&output, count)?;
+    let (duplicate_clues, duplicate_hypotheses) = evidence::deduplicate(&mut interpretation);
     let mut warnings = vec![
         "Visual descriptions and geographic suggestions are model output and need human review. They are not verified facts, probabilities or a 1 km location result.".into(),
         "Frames are sampled at evenly spaced times. Brief clues and edits can be missed. Repeated views are not independent evidence.".into(),
         "GeoNames matches establish that a named feature exists, not that the camera was there. Review alternatives, map geometry and contradictory clues.".into(),
         "No video frames are uploaded. Optional model and place-data downloads use the network; inference runs locally. No aircraft search, date or bounds are set automatically.".into()];
+    if duplicate_clues + duplicate_hypotheses > 0 {
+        warnings.push(format!("Merged {duplicate_clues} repeated observations and {duplicate_hypotheses} repeated suggestions. Repetition is not additional evidence."));
+    }
+    if interpretation
+        .hypotheses
+        .iter()
+        .any(Hypothesis::repeats_support_as_uncertainty)
+    {
+        warnings.push("The model repeated support as uncertainty for a suggestion. It did not provide independent counterevidence; review that suggestion especially carefully.".into());
+    }
     let mut places = Vec::new();
     let mut gazetteer_sha256 = None;
     let mut gazetteer_source = None;
@@ -344,6 +376,7 @@ pub fn analyze(
         prompt_sha256: format!("{:x}", Sha256::digest(prompt.as_bytes())),
         chat_template_sha256: format!("{:x}", Sha256::digest(include_bytes!("scene/chat.jinja"))),
         network_disabled: control.offline,
+        inference: Some(settings),
         frames,
         interpretation,
         places,
@@ -356,6 +389,48 @@ pub fn analyze(
         1.,
     );
     Ok(Some(report))
+}
+
+fn extract_frame(
+    media: &Path,
+    ffmpeg: &Path,
+    timestamp: f64,
+    destination: &Path,
+    control: &Control,
+) -> Result<()> {
+    visual::run(
+        audio::quiet_command(ffmpeg)
+            .args([
+                "-nostdin",
+                "-v",
+                "error",
+                "-protocol_whitelist",
+                "file,pipe",
+                "-seek_timestamp",
+                "1",
+                "-ss",
+            ])
+            .arg(timestamp.to_string())
+            .arg("-i")
+            .arg(media)
+            .args([
+                "-map",
+                "0:v:0",
+                "-an",
+                "-sn",
+                "-dn",
+                "-frames:v",
+                "1",
+                "-vf",
+                "scale=w=1280:h=960:force_original_aspect_ratio=decrease",
+                "-threads",
+                "2",
+            ])
+            .arg(destination),
+        destination.parent().context("Missing frame folder")?,
+        control,
+    )?;
+    Ok(())
 }
 
 pub fn write_report(report: &Report, output: &Path, media: &Path) -> Result<()> {
@@ -381,6 +456,71 @@ pub fn write_report(report: &Report, output: &Path, media: &Path) -> Result<()> 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn inference_reserves_output_space_for_all_supported_frame_counts() {
+        for frames in 1..=6 {
+            let settings = InferenceSettings::for_frames(frames, 2);
+            assert!(
+                settings.context_tokens
+                    >= settings.image_max_tokens * frames + settings.max_output_tokens + 1024
+            );
+            assert!(settings.context_tokens <= 10240);
+            assert_eq!(settings.context_tokens % 1024, 0);
+            let args = settings.arguments();
+            assert!(
+                args.windows(2)
+                    .any(|pair| pair == ["--presence-penalty", "1.5"])
+            );
+            assert!(args.windows(2).any(|pair| pair == ["--temp", "0.7"]));
+        }
+    }
+    #[test]
+    fn frame_extraction_uses_the_probed_stream_even_when_another_is_larger() {
+        let dir = tempfile::tempdir().unwrap();
+        let media = dir.path().join("two-streams.mkv");
+        let image = dir.path().join("sample.png");
+        let ffmpeg = audio::ffmpeg_path(&Job::default());
+        let control = Control::default();
+        visual::run(
+            audio::quiet_command(&ffmpeg)
+                .args([
+                    "-nostdin",
+                    "-v",
+                    "error",
+                    "-f",
+                    "lavfi",
+                    "-i",
+                    "color=c=red:s=16x16:r=1:d=2",
+                    "-f",
+                    "lavfi",
+                    "-i",
+                    "color=c=blue:s=32x32:r=1:d=2",
+                    "-map",
+                    "0:v",
+                    "-map",
+                    "1:v",
+                    "-c:v",
+                    "ffv1",
+                    "-threads",
+                    "2",
+                ])
+                .arg(&media),
+            dir.path(),
+            &control,
+        )
+        .unwrap();
+        extract_frame(&media, &ffmpeg, 0.5, &image, &control).unwrap();
+        let decoded = image::ImageReader::open(image)
+            .unwrap()
+            .decode()
+            .unwrap()
+            .to_rgb8();
+        let pixel = decoded.get_pixel(0, 0);
+        assert!(
+            pixel[0] > 200 && pixel[2] < 10,
+            "Expected the first red stream, got {pixel:?}"
+        );
+    }
     #[test]
     fn frame_evidence_rejects_changed_bytes_and_excessive_dimensions() {
         let make = |width| {
