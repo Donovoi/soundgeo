@@ -8,14 +8,14 @@ OUT = ROOT/'combined-evidence'
 CACHE.mkdir(exist_ok=True)
 OUT.mkdir(exist_ok=False)
 EXE = ROOT/'candidate-release/soundgeo-0.4.0-alpha.8-windows-x64.exe'
-EXPECTED = 'f66b6eb5f54945fc9b30e5b12889e186fdca2937e74be74b50496ebf7024e127'
+EXPECTED = '55a3f37ec5f2e8306d82eb80400b7c6c643f0ffd4c12fd6240eeb7f702e33fa8'
 MEDIA = CACHE/'recording.mkv'
 MEDIA_SHA = '0e645eb9b90f7210a6ae9a84c3a1bfa4bacbde80fec916f15fe1a1841589e5ed'
 PROFILE = CACHE/'Isolated Profile'
 PROFILE.mkdir(exist_ok=True)
 os.environ['LOCALAPPDATA'] = str(PROFILE)
 os.environ['PATH'] = str(Path(os.environ['SystemRoot'])/'System32')
-PROOF = {'release':'v0.4.0-alpha.8 CI candidate, not yet published','source_commit':'a78497c656aa73bb2be3782792da08fcaa78b6df',
+PROOF = {'release':'v0.4.0-alpha.8 CI candidate, not yet published','source_commit':'9340fd6aec856789c16bcd4b2d64b3b838a15fb6',
          'exe_sha256':EXPECTED,'media_sha256':MEDIA_SHA,'execution':'GitHub Windows VM',
          'platform':platform.platform(),'camera_coordinates_supplied':False,'recording_clock_supplied':False,
          'possible_date':'2026-11-22','frames':3,'runs':[]}
@@ -33,22 +33,27 @@ def download(url,path):
 
 def run(name,args,timeout=300,allowed=(0,)):
     start=time.monotonic()
+    next_heartbeat=start
     print('Starting '+name,flush=True)
-    with (OUT/(name+'.log')).open('x',encoding='utf-8') as log:
+    logfile=OUT/(name+'.log')
+    with logfile.open('x',encoding='utf-8') as log:
         process=subprocess.Popen([str(x) for x in args],stdout=log,stderr=subprocess.STDOUT)
         try:
             while process.poll() is None:
-                elapsed=time.monotonic()-start
+                now=time.monotonic()
+                elapsed=now-start
                 if elapsed>timeout:raise TimeoutError(name+' exceeded its recorded limit')
-                print(json.dumps({'stage':name,'elapsed_s':round(elapsed),'log_bytes':log.tell()}),flush=True)
-                time.sleep(30)
+                if now>=next_heartbeat:
+                    print(json.dumps({'stage':name,'elapsed_s':round(elapsed),'log_bytes':logfile.stat().st_size}),flush=True)
+                    next_heartbeat=now+30
+                time.sleep(0.25)
             code=process.returncode
         except BaseException:
             subprocess.run(['taskkill','/PID',str(process.pid),'/T','/F'],capture_output=True)
             raise
     PROOF['runs'].append({'stage':name,'exit_code':code,'elapsed_s':time.monotonic()-start})
     save()
-    if code not in allowed:raise RuntimeError(name+' failed; preserved log: '+(OUT/(name+'.log')).read_text(encoding='utf-8',errors='replace')[-4000:])
+    if code not in allowed:raise RuntimeError(name+' failed; preserved log: '+logfile.read_text(encoding='utf-8',errors='replace')[-4000:])
 
 def view_scene(path):
     # Use the real released desktop's report viewer. No inference rerun or altered report.
@@ -67,15 +72,14 @@ def main():
     assert EXE.exists(), 'Qualified candidate artifact missing'
     assert sha(EXE)==EXPECTED
     run('version',[EXE,'--version'])
-    extracted=ROOT/'Extracted Public Release'
-    run('extract',[EXE,'--portable-extract',extracted])
-    product,=extracted.iterdir()
-    build=json.loads((product/'BUILD.json').read_text(encoding='utf-8'))
-    assert build['source_commit']==PROOF['source_commit']
-    assert build['source_tree']=='458e2fce16f2766097af62d30a7cb606fdb54678'
-    PROOF['bundled_build']=build
-    PROOF['candidate_ci_run']=46249396129
-    PROOF['candidate_artifact_id']=15306463324
+    receipt=json.loads((ROOT/'candidate-release/validation-windows-x64.json').read_text(encoding='utf-8'))
+    assert receipt['archive_sha256']==EXPECTED and receipt['source_commit']==PROOF['source_commit']
+    assert receipt['source_tree']=='7d62232e83f260dd113b961b4e18dff1fee3f1b8' and receipt['passed']
+    PROOF['qualification_receipt']=receipt
+    import shutil
+    PROOF['disk_before_scene']=shutil.disk_usage(ROOT)._asdict()
+    PROOF['candidate_ci_run']=46255576979
+    PROOF['candidate_artifact_id']=15308983670
     assert MEDIA.exists(), 'Exact frozen media cache required'
     assert sha(MEDIA)==MEDIA_SHA and MEDIA.stat().st_size==139913535
     PROOF['media_bytes']=MEDIA.stat().st_size
@@ -88,8 +92,13 @@ def main():
         data=base64.b64decode(frame['png_base64'])
         assert hashlib.sha256(data).hexdigest()==frame['sha256']
         (OUT/('frame-'+str(frame['number'])+'.png')).write_bytes(data)
+    PROOF['disk_after_scene']=shutil.disk_usage(ROOT)._asdict()
     PROOF['scene_status']=report['status']
-    PROOF['status']='awaiting_visual_review_before_aircraft_search'
+    PROOF['mapped_areas_available']=bool(report['places'])
+    PROOF['place_lookup_incomplete']=bool(report['interpretation']['hypotheses']) and not report['places'] and report.get('gazetteer_sha256') is None
+    PROOF['status']=('awaiting_visual_review_before_aircraft_search' if PROOF['mapped_areas_available'] else
+                     'visual_clues_retained_but_place_lookup_incomplete' if PROOF['place_lookup_incomplete'] else
+                     'visual_stage_complete_without_mapped_area')
     PROOF['flight_cache_empty']=not (PROFILE/'SoundGeo/flight-data').exists()
     save()
     view_scene(OUT/'scene.json')

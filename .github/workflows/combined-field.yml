@@ -27,7 +27,7 @@ jobs:
         with:
           name: release-Windows
           path: candidate-release
-          run-id: 46249396129
+          run-id: 46255576979
           github-token: ${{ github.token }}
       - name: Test the qualified alpha.8 candidate before visual review
         run: python scripts/combined_field.py
@@ -39,6 +39,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: alpha8-candidate-visual-evidence
+          name: alpha8-candidate-visual-v2-evidence
           path: combined-evidence
           retention-days: 14
