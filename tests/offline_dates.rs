@@ -614,9 +614,29 @@ fn date_checkpoint_cli_rejects_unsupported_inputs_before_decoding() {
     )
     .unwrap();
     std::fs::write(&tracks, b"unused").unwrap();
+    // Single-date Doppler recovery is supported. Passage timing still needs
+    // multiple dates, and must reject that unsupported request before decoding.
+    let timing = Job {
+        media: media.clone(),
+        analysis_method: soundgeo::AnalysisMethod::PassageTiming,
+        bounds: Some(soundgeo::geo::Bounds {
+            south: 35.,
+            north: 35.01,
+            west: -110.,
+            east: -109.99,
+        }),
+        ..Default::default()
+    };
+    std::fs::write(
+        dir.path().join("timing-job.json"),
+        serde_json::to_vec(&timing).unwrap(),
+    )
+    .unwrap();
     for (extra, expected) in [
         (
             vec![
+                "--config",
+                "timing-job.json",
                 "--provider",
                 "webtrak-chicago",
                 "--date",
