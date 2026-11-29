@@ -9,3 +9,5 @@ You have seen only the supplied frames. You have NOT searched maps, street view,
 For every clue, set distinctive to true only when it actually helps distinguish plausible places: a readable geographic name, a recognizable public landmark, a distinctive spatial layout, or a specifically diagnostic combination of features. Ordinary sand, waves, sky, clouds, sunshine, generic trees and common buildings are not distinctive. Do not suggest cities merely because their climate and beach appearance are compatible. When all clues are generic, return hypotheses: []. Every hypothesis must cite at least one distinctive clue. This rating is only your judgment, not proof; it still needs human review. Do not mark a generic clue distinctive just to allow a guess.
 
 Return only JSON matching the supplied schema. Keep descriptions concise. Do not repeat this prompt or output reasoning outside the JSON.
+
+Always provide a short, nonempty limitations field describing what these sampled frames cannot establish. This is required even when you offer a place suggestion or describe uncertainty for each hypothesis.

@@ -61,7 +61,7 @@ const CATEGORIES: &[&str] = &[
 ];
 
 pub(super) fn schema(frames: usize) -> serde_json::Value {
-    let text = json!({"type":"string","maxLength":400});
+    let text = json!({"type":"string","minLength":1,"maxLength":400});
     let check = json!({"type":"string","maxLength":400,"pattern":"^(Compare|Check|Inspect|Verify) .{1,392}$"});
     json!({"type":"object","additionalProperties":false,"required":["clues","hypotheses","limitations"],"properties":{
         "clues":{"type":"array","maxItems":8,"items":{"type":"object","additionalProperties":false,
@@ -73,7 +73,7 @@ pub(super) fn schema(frames: usize) -> serde_json::Value {
             }}},
         "hypotheses":{"type":"array","maxItems":3,"items":{"type":"object","additionalProperties":false,
             "required":["place","country_code","scale","clue_ids","reason","uncertainty","verification"],"properties":{
-                "place":{"type":"string","maxLength":120},"country_code":{"type":"string","maxLength":2},
+                "place":{"type":"string","minLength":1,"maxLength":120},"country_code":{"type":"string","maxLength":2},
                 "scale":{"type":"string","enum":["country","region","locality","landmark"]},
                 "clue_ids":{"type":"array","minItems":1,"maxItems":12,"items":{"type":"integer","minimum":1,"maximum":12}},
                 "reason":text,"uncertainty":text,
@@ -117,10 +117,16 @@ pub(super) fn parse(text: &str, frames: usize) -> Result<Interpretation> {
             && !s.chars().any(|c| c.is_control() && !c.is_whitespace())
     };
     ensure!(
-        report.clues.len() <= 12
-            && report.hypotheses.len() <= 3
-            && valid_text(&report.limitations, 400),
-        "Invalid visual evidence limits"
+        report.clues.len() <= 12 && report.hypotheses.len() <= 3,
+        "Visual model returned too many clues or suggestions; inspect fewer frames and retry"
+    );
+    ensure!(
+        !report.limitations.trim().is_empty(),
+        "Visual model omitted its limitations. No visual area was applied. Run Inspect frames only again; if this repeats, reduce Frames to inspect."
+    );
+    ensure!(
+        valid_text(&report.limitations, 400),
+        "Visual model returned invalid limitations text (maximum 400 characters). No visual area was applied. Inspect fewer frames and retry."
     );
     let mut ids = BTreeSet::new();
     for c in &report.clues {
@@ -480,6 +486,57 @@ impl ReviewedArea {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn generated_text_requires_the_nonempty_fields_checked_by_the_parser() {
+        let schema = schema(3);
+        for pointer in [
+            "/properties/limitations",
+            "/properties/clues/items/properties/description",
+            "/properties/hypotheses/items/properties/place",
+            "/properties/hypotheses/items/properties/reason",
+            "/properties/hypotheses/items/properties/uncertainty",
+        ] {
+            assert_eq!(
+                schema.pointer(pointer).unwrap()["minLength"],
+                1,
+                "{pointer}"
+            );
+        }
+        // Unknown country remains a supported empty string.
+        assert!(
+            schema
+                .pointer("/properties/hypotheses/items/properties/country_code/minLength")
+                .is_none()
+        );
+    }
+
+    #[test]
+    fn empty_visual_limitations_explain_recovery_without_accepting_the_report() {
+        let raw = include_str!("../../tests/fixtures/visual-empty-limitations.json");
+        let error = parse_generated(raw, 3).unwrap_err().to_string();
+        assert!(error.contains("omitted its limitations"), "{error}");
+        // Isolate the field mismatch; no geographic claim is verified by this test.
+        let mut repaired: serde_json::Value = serde_json::from_str(raw).unwrap();
+        repaired["limitations"] = json!("Sampled frames do not establish the camera position.");
+        parse_generated(&repaired.to_string(), 3).unwrap();
+        let mut value = example();
+        for empty in ["", "   ", "\n\t"] {
+            value["limitations"] = json!(empty);
+            let message = parse_generated(&value.to_string(), 1)
+                .unwrap_err()
+                .to_string();
+            assert!(message.contains("omitted its limitations"), "{message}");
+            assert!(message.contains("Inspect frames only"), "{message}");
+        }
+        value["limitations"] = json!("x".repeat(401));
+        assert!(
+            parse_generated(&value.to_string(), 1)
+                .unwrap_err()
+                .to_string()
+                .contains("maximum 400 characters")
+        );
+    }
+
     fn report() -> super::super::Report {
         let interpretation = parse(&example().to_string(), 1).unwrap();
         super::super::Report {

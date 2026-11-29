@@ -203,6 +203,9 @@ impl Job {
         }
         if let Some(b) = self.bounds {
             b.validate()?;
+            if self.analysis_method == AnalysisMethod::PassageTiming {
+                self.timing_options.validate(b)?;
+            }
         }
         if self.download_terrain {
             let bounds = self

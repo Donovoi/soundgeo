@@ -39,6 +39,11 @@ the large model files remain separate downloads.
    is reused when its inputs are unchanged. The date, recording clock and audio
    evidence requirements still apply. Missing flight data downloads under the
    normal online settings when a valid search needs it.
+   For passage timing, the selected area must also fit its grid budget. A warning
+   appears beside Analyze when it does not. Choose a smaller reviewed radius or
+   coarser grid spacing in **Advanced audio & search** before starting the aircraft
+   search. Invalid grids stop before flight downloads; optional clue stages can
+   still run.
 
 The combined workflow examines frames, reads optional OCR, transcribes optional
 speech, and runs the aircraft search in order. Until a suggestion is reviewed,

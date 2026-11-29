@@ -5,7 +5,7 @@ use super::{
 };
 use crate::{
     Control, Job, Progress,
-    geo::{Point, Terrain},
+    geo::{Bounds, Point, Terrain},
     model::Track,
 };
 use anyhow::{Context, Result, ensure};
@@ -30,6 +30,32 @@ impl Default for Options {
             timing_sigma_s: 1.,
             retained_candidates: 256,
         }
+    }
+}
+
+impl Options {
+    /// Reject configurations before decoding audio or downloading flight data.
+    pub fn validate(&self, bounds: Bounds) -> Result<()> {
+        bounds.validate()?;
+        ensure!(
+            self.timing_sigma_s.is_finite()
+                && (0.5..=10.).contains(&self.timing_sigma_s)
+                && self.grid_m.is_finite()
+                && (50. ..=1000.).contains(&self.grid_m)
+                && (100..=50000).contains(&self.maximum_grid_points)
+                && (1..=1024).contains(&self.retained_candidates)
+                && self.maximum_passage_distance_m.is_finite()
+                && (100. ..=5000.).contains(&self.maximum_passage_distance_m),
+            "Invalid passage-timing search options"
+        );
+        let points = bounds.grid_point_count(self.grid_m);
+        ensure!(
+            points <= self.maximum_grid_points,
+            "Passage timing needs {points} grid points at {:.0} m spacing, above the {} point limit. Choose a smaller search area or coarser grid spacing in Advanced audio & search. The area and spacing have not been changed.",
+            self.grid_m,
+            self.maximum_grid_points
+        );
+        Ok(())
     }
 }
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -131,18 +157,7 @@ impl<'a> PreparedSearch<'a> {
     ) -> Result<Self> {
         control.check()?;
         let bounds = job.bounds.context("Passage timing needs search bounds")?;
-        bounds.validate()?;
-        ensure!(
-            options.timing_sigma_s.is_finite()
-                && (0.5..=10.).contains(&options.timing_sigma_s)
-                && options.grid_m.is_finite()
-                && (50. ..=1000.).contains(&options.grid_m)
-                && (100..=50000).contains(&options.maximum_grid_points)
-                && (1..=1024).contains(&options.retained_candidates)
-                && options.maximum_passage_distance_m.is_finite()
-                && (100. ..=5000.).contains(&options.maximum_passage_distance_m),
-            "Invalid passage-timing search options"
-        );
+        options.validate(bounds)?;
         let (mut points, spacing) = bounds.grid(options.grid_m, options.maximum_grid_points);
         ensure!(
             spacing <= options.grid_m * (1. + 1e-12),
@@ -796,7 +811,7 @@ mod tests {
             )
             .unwrap_err()
             .to_string()
-            .contains("budget")
+            .contains("point limit")
         );
         assert!(
             locate(

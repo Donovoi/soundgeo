@@ -10,6 +10,9 @@ cases and failed results visible. Do not require recordings made for the app.
 Run local builds and tests inside a virtual machine. Keep automated work headless
 and limit CPU, memory, and I/O use so the host remains usable. GUI testing needs
 a VM desktop; do not launch or automate the host desktop for testing.
+Within WSL, prefer the native Linux filesystem for working checkouts, scripts,
+caches, logs and test artifacts. Use Windows-mounted folders only for deliberate
+imports or final exports when needed.
 
 Use one Cargo target directory per checkout. Do not share `CARGO_TARGET_DIR`
 between worktrees. A shared directory previously reused test artifacts from

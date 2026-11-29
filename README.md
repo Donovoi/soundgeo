@@ -365,6 +365,12 @@ Reports preserve diagnostic results from failed checks.
 In the desktop app, select **Flight passage timing** under **Sound matching method**.
 Set a search area before you start. The default method for older jobs remains **Doppler curves**.
 
+The search area must fit the timing grid budget. SoundGeo checks this before
+downloading flight data. If the area is too large, reduce it or choose coarser
+**Grid spacing (m)** under **Advanced audio & search**. For example, a 50 km
+visual search radius fits the default 50,000-point budget at 500 m spacing;
+the default 300 m spacing needs a smaller area. The app preserves your choices.
+
 The timing search uses aircraft within 500 m of each candidate position by default.
 To include more distant aircraft, add this setting to the job file:
 

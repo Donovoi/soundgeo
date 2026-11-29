@@ -972,6 +972,11 @@ impl App {
             let can_analyze = self.can_analyze();
             if !input_checked { ui.label("The recording check must finish before combined analysis can start."); }
             else if self.readiness.problem(&self.job).is_some() { ui.label("Location input minimums are not met. Checked video or speech options can still run; flight data will not download for this search."); }
+            if self.job.analysis_method == soundgeo::AnalysisMethod::PassageTiming && self.use_bounds
+                && let Err(error) = self.job.timing_options.validate(self.bounds) {
+                ui.colored_label(egui::Color32::LIGHT_YELLOW, format!("Aircraft search needs attention: {error}"));
+                ui.label("Fix these settings before the aircraft search. Flight data will not download for an invalid grid; checked video and speech options can still run.");
+            }
             if ui.add_enabled(can_analyze, egui::Button::new(RichText::new("Analyze recording").strong().color(Color32::from_rgb(9,26,30))).fill(ACCENT).min_size(Vec2::new(ui.available_width(),42.))).help("After the automatic recording check, run the selected analysis and optional video/speech stages. Eligible location searches reuse cached flight data and download missing data when automatic downloads are enabled. Below-minimum recordings can run checked optional stages only.").clicked(){self.run(ctx);}
             if ui.add_sized([ui.available_width(),34.],egui::Button::new("Try a synthetic demo")).help("Create and select a small generated recording with matching flight tracks. Then click Analyze recording to try a known synthetic example.").clicked(){self.load_demo(ctx);}
         });

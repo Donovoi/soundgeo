@@ -131,6 +131,26 @@ impl Bounds {
             && p.lon >= self.west - lon_margin
             && p.lon <= self.east + lon_margin
     }
+    fn grid_dimensions(self, spacing: f64) -> (usize, usize) {
+        let lat_m = 111_320.;
+        let lon_m = lat_m
+            * ((self.south + self.north) * 0.5)
+                .to_radians()
+                .cos()
+                .max(0.05);
+        let height = (self.north - self.south) * lat_m;
+        let width = (self.east - self.west) * lon_m;
+        (
+            ((width / spacing).ceil() as usize).saturating_add(1),
+            ((height / spacing).ceil() as usize).saturating_add(1),
+        )
+    }
+    /// Count an explicitly spaced grid without allocating search points.
+    /// Callers validate the bounds and positive spacing first.
+    pub fn grid_point_count(self, spacing: f64) -> usize {
+        let (nx, ny) = self.grid_dimensions(spacing);
+        nx.saturating_mul(ny)
+    }
     pub fn grid(self, requested: f64, limit: usize) -> (Vec<Point>, f64) {
         let lat_m = 111_320.;
         let lon_m = lat_m
@@ -142,8 +162,7 @@ impl Bounds {
         let width = (self.east - self.west) * lon_m;
         let mut spacing = requested.max((width * height / limit as f64).sqrt());
         loop {
-            let ny = (height / spacing).ceil() as usize + 1;
-            let nx = (width / spacing).ceil() as usize + 1;
+            let (nx, ny) = self.grid_dimensions(spacing);
             if nx.saturating_mul(ny) <= limit {
                 let points = (0..ny)
                     .flat_map(|y| {
