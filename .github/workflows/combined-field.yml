@@ -1,4 +1,4 @@
-name: Flight CSV conversion diagnostic
+name: Export preserved flight inputs for VM investigation
 on:
   push:
     branches: [codex/alpha7-combined-field-v1]
@@ -8,11 +8,7 @@ permissions:
 jobs:
   field:
     runs-on: windows-latest
-    timeout-minutes: 35
-    env:
-      OMP_NUM_THREADS: '2'
-      OMP_THREAD_LIMIT: '2'
-      RAYON_NUM_THREADS: '2'
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,17 +18,13 @@ jobs:
         with:
           path: combined-cache/flight-candidate-v2
           key: alpha8-combined-20261122-flight-v2
-      - uses: actions/download-artifact@v4
-        with:
-          name: release-Windows
-          path: candidate-release
-          run-id: 46255576979
-          github-token: ${{ github.token }}
-      - name: Compare both EXEs on identical cached source chunks
+          fail-on-cache-miss: true
+      - name: Verify and export original cached flight inputs
         run: python scripts/combined_field.py
       - uses: actions/upload-artifact@v4
-        if: always()
         with:
-          name: alpha7-alpha8-flight-conversion-audit
-          path: conversion-evidence
-          retention-days: 14
+          name: alpha8-preserved-flight-inputs-20261122
+          path: flight-export
+          retention-days: 30
+          compression-level: 6
+          if-no-files-found: error
