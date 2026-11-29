@@ -11,6 +11,9 @@ pub struct Clue {
     pub category: String,
     pub description: String,
     pub frames: Vec<usize>,
+    /// A model judgment, not verified geographic specificity. Older reports lack it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub distinctive: Option<bool>,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -59,10 +62,12 @@ const CATEGORIES: &[&str] = &[
 
 pub(super) fn schema(frames: usize) -> serde_json::Value {
     let text = json!({"type":"string","maxLength":400});
+    let check = json!({"type":"string","maxLength":400,"pattern":"^(Compare|Check|Inspect|Verify) .{1,392}$"});
     json!({"type":"object","additionalProperties":false,"required":["clues","hypotheses","limitations"],"properties":{
         "clues":{"type":"array","maxItems":8,"items":{"type":"object","additionalProperties":false,
-            "required":["id","category","description","frames"],"properties":{
+            "required":["id","category","description","frames","distinctive"],"properties":{
                 "id":{"type":"integer","minimum":1,"maximum":12},
+                "distinctive":{"type":"boolean"},
                 "category":{"type":"string","enum":CATEGORIES},"description":text,
                 "frames":{"type":"array","minItems":1,"maxItems":frames,"items":{"type":"integer","enum":(1..=frames).collect::<Vec<_>>()}}
             }}},
@@ -72,10 +77,31 @@ pub(super) fn schema(frames: usize) -> serde_json::Value {
                 "scale":{"type":"string","enum":["country","region","locality","landmark"]},
                 "clue_ids":{"type":"array","minItems":1,"maxItems":12,"items":{"type":"integer","minimum":1,"maximum":12}},
                 "reason":text,"uncertainty":text,
-                "verification":{"type":"array","minItems":1,"maxItems":4,"items":text}
+                "verification":{"type":"array","minItems":1,"maxItems":4,"items":check}
             }}},
         "limitations":text
     }})
+}
+
+pub(super) fn parse_generated(text: &str, frames: usize) -> Result<Interpretation> {
+    let report = parse(text, frames)?;
+    ensure!(
+        report.clues.iter().all(|c| c.distinctive.is_some()),
+        "Visual model omitted geographic specificity judgments"
+    );
+    ensure!(
+        report
+            .hypotheses
+            .iter()
+            .flat_map(|h| &h.checks)
+            .all(|check| ["Compare ", "Check ", "Inspect ", "Verify "]
+                .iter()
+                .any(|prefix| check
+                    .strip_prefix(prefix)
+                    .is_some_and(|action| !action.trim().is_empty()))),
+        "Visual model did not return verification actions. No external checks were performed; inspect fewer frames and retry."
+    );
+    Ok(report)
 }
 
 pub(super) fn parse(text: &str, frames: usize) -> Result<Interpretation> {
@@ -156,6 +182,10 @@ pub(super) fn deduplicate(report: &mut Interpretation) -> (usize, usize) {
             existing.frames.extend(clue.frames);
             existing.frames.sort_unstable();
             existing.frames.dedup();
+            existing.distinctive = existing
+                .distinctive
+                .zip(clue.distinctive)
+                .map(|(a, b)| a && b);
         } else {
             aliases.insert(clue.id, clue.id);
             keys.insert(key, clues.len());
@@ -199,6 +229,22 @@ pub(super) fn deduplicate(report: &mut Interpretation) -> (usize, usize) {
     )
 }
 
+/// Preserve unsupported guesses for inspection, but never map them or offer an
+/// area-application action. The model's specificity rating can itself be wrong.
+pub(super) fn withhold_unsupported(report: &mut Interpretation) -> Vec<Hypothesis> {
+    let anchors: BTreeSet<_> = report
+        .clues
+        .iter()
+        .filter(|clue| clue.distinctive == Some(true))
+        .map(|clue| clue.id)
+        .collect();
+    let (supported, withheld) = std::mem::take(&mut report.hypotheses)
+        .into_iter()
+        .partition(|hypothesis| hypothesis.clue_ids.iter().any(|id| anchors.contains(id)));
+    report.hypotheses = supported;
+    withheld
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct PlaceMatch {
     pub hypothesis: usize,
@@ -235,7 +281,16 @@ pub(super) fn match_places(
     let names: Vec<_> = report
         .hypotheses
         .iter()
-        .map(|h| normalize(&h.place))
+        .map(|h| {
+            let paired = h
+                .place
+                .trim()
+                .strip_suffix(')')
+                .and_then(|name| name.rsplit_once('('))
+                .map(|(name, alias)| (normalize(name), normalize(alias)))
+                .filter(|(name, alias)| !name.is_empty() && !alias.is_empty());
+            (normalize(&h.place), paired)
+        })
         .collect();
     let mut found = Vec::new();
     for line in reader.lines() {
@@ -244,13 +299,23 @@ pub(super) fn match_places(
         let fields: Vec<_> = line.split('\t').collect();
         ensure!(fields.len() >= 19, "Invalid GeoNames row");
         for (i, h) in report.hypotheses.iter().enumerate() {
-            if names[i].len() < 3 || (!h.country_code.is_empty() && fields[8] != h.country_code) {
+            if names[i].0.len() < 3 || (!h.country_code.is_empty() && fields[8] != h.country_code) {
                 continue;
             }
+            // A parenthesized alias is accepted only when BOTH parts name this
+            // same feature. Never discard a qualifier such as "(Texas)".
+            let (mut base_found, mut alias_found) = (false, false);
             if ![fields[1], fields[2]]
                 .into_iter()
                 .chain(fields[3].split(','))
-                .any(|n| normalize(n) == names[i])
+                .any(|n| {
+                    let name = normalize(n);
+                    if let Some((base, alias)) = &names[i].1 {
+                        base_found |= name == *base;
+                        alias_found |= name == *alias;
+                    }
+                    name == names[i].0 || (base_found && alias_found)
+                })
             {
                 continue;
             }
@@ -350,6 +415,14 @@ impl ReviewedArea {
             .hypotheses
             .get(hypothesis)
             .context("Missing hypothesis")?;
+        ensure!(
+            report
+                .interpretation
+                .clues
+                .iter()
+                .any(|clue| h.clue_ids.contains(&clue.id) && clue.distinctive != Some(false)),
+            "This suggestion has no distinctive supporting clue; inspect different frames or choose bounds independently without a visual prior"
+        );
         let evidence_sha256 = format!("{:x}", Sha256::digest(serde_json::to_vec(report)?));
         Ok(Self {
             media_sha256: report.media_sha256.clone(),
@@ -422,6 +495,7 @@ mod tests {
             network_disabled: true,
             frames: vec![],
             interpretation,
+            withheld_suggestions: vec![],
             places: vec![PlaceMatch {
                 hypothesis: 0,
                 geoname_id: 1,
@@ -499,7 +573,7 @@ mod tests {
         assert_eq!(std::fs::read_to_string(media).unwrap(), "original");
     }
     fn example() -> serde_json::Value {
-        json!({"clues":[{"id":1,"category":"text","description":"A public sign reads Oxford.","frames":[1]}],"hypotheses":[{"place":"Oxford","country_code":"GB","scale":"locality","clue_ids":[1],"reason":"Visible place name.","against":"The sign could refer to another place.","checks":["Compare the street layout with a map."]}],"limitations":"A place name alone does not locate the camera."})
+        json!({"clues":[{"id":1,"category":"text","description":"A public sign reads Oxford.","frames":[1],"distinctive":true}],"hypotheses":[{"place":"Oxford","country_code":"GB","scale":"locality","clue_ids":[1],"reason":"Visible place name.","against":"The sign could refer to another place.","checks":["Compare the street layout with a map."]}],"limitations":"A place name alone does not locate the camera."})
     }
     #[test]
     fn model_cannot_invent_frame_provenance_or_coordinates() {
@@ -531,11 +605,56 @@ mod tests {
         );
     }
     #[test]
+    fn new_generation_requires_future_checks_while_old_reports_remain_readable() {
+        let mut data = example();
+        assert!(parse_generated(&data.to_string(), 1).is_ok());
+        data["hypotheses"][0]["checks"] = json!(["Maps confirm this location."]);
+        assert!(parse_generated(&data.to_string(), 1).is_err());
+        assert!(parse(&data.to_string(), 1).is_ok());
+        data["hypotheses"][0]["checks"] = json!(["Compare "]);
+        assert!(parse_generated(&data.to_string(), 1).is_err());
+        let mut old = example();
+        old["clues"][0]
+            .as_object_mut()
+            .unwrap()
+            .remove("distinctive");
+        assert!(parse_generated(&old.to_string(), 1).is_err());
+        assert!(
+            parse(&old.to_string(), 1).unwrap().clues[0]
+                .distinctive
+                .is_none()
+        );
+    }
+    #[test]
+    fn generic_guesses_are_retained_separately_without_becoming_search_suggestions() {
+        let mut data = example();
+        data["clues"][0]["distinctive"] = json!(false);
+        let mut anchor = data["clues"][0].clone();
+        anchor["id"] = json!(2);
+        anchor["distinctive"] = json!(true);
+        data["clues"].as_array_mut().unwrap().push(anchor);
+        let mut supported = data["hypotheses"][0].clone();
+        supported["place"] = json!("A distinct public landmark");
+        supported["clue_ids"] = json!([2]);
+        data["hypotheses"].as_array_mut().unwrap().push(supported);
+        let mut parsed = parse_generated(&data.to_string(), 1).unwrap();
+        let withheld = withhold_unsupported(&mut parsed);
+        assert_eq!(withheld.len(), 1);
+        assert_eq!(withheld[0].place, "Oxford");
+        assert_eq!(parsed.clues.len(), 2);
+        assert_eq!(parsed.hypotheses.len(), 1);
+        assert_eq!(parsed.hypotheses[0].clue_ids, [2]);
+        parsed.clues[1].distinctive = Some(false);
+        assert_eq!(withhold_unsupported(&mut parsed).len(), 1);
+        assert!(parsed.hypotheses.is_empty());
+    }
+    #[test]
     fn repeated_evidence_is_merged_and_hypothesis_references_are_preserved() {
         let mut input = example();
         let mut duplicate = input["clues"][0].clone();
         duplicate["id"] = json!(2);
         duplicate["frames"] = json!([2]);
+        duplicate["distinctive"] = json!(false);
         input["clues"].as_array_mut().unwrap().push(duplicate);
         input["hypotheses"][0]["clue_ids"] = json!([1, 2]);
         let duplicate = input["hypotheses"][0].clone();
@@ -544,10 +663,12 @@ mod tests {
         assert_eq!(deduplicate(&mut parsed), (1, 1));
         assert_eq!(parsed.clues.len(), 1);
         assert_eq!(parsed.clues[0].frames, [1, 2]);
+        assert_eq!(parsed.clues[0].distinctive, Some(false));
         assert_eq!(parsed.hypotheses[0].clue_ids, [1]);
         assert!(parse(&serde_json::to_string(&parsed).unwrap(), 2).is_ok());
         parsed.hypotheses[0].against = parsed.hypotheses[0].reason.clone();
         assert!(parsed.hypotheses[0].repeats_support_as_uncertainty());
+        assert_eq!(withhold_unsupported(&mut parsed).len(), 1);
     }
     #[test]
     fn lookup_retains_homonyms_and_uses_country_not_model_coordinates() {
@@ -564,6 +685,28 @@ mod tests {
             [1, 3]
         );
         assert_eq!(matches[0].latitude, 51.7);
+    }
+    #[test]
+    fn parenthesized_names_require_both_aliases_on_the_same_feature() {
+        let mut report = parse(&example().to_string(), 1).unwrap();
+        report.hypotheses[0].place = "Los Angeles International Airport (LAX)".into();
+        report.hypotheses[0].country_code = "US".into();
+        let row = |id, name, aliases| {
+            format!(
+                "{id}\t{name}\t{name}\t{aliases}\t33.94\t-118.41\tS\tAIRP\tUS\t\t\t\t\t\t0\t0\t0\tUTC\t2026-01-01\n"
+            )
+        };
+        let data = row(1, "Los Angeles International Airport", "LAX,KLAX")
+            + &row(2, "Los Angeles International Airport", "OTHER")
+            + &row(3, "Another airport", "LAX");
+        let found = match_places(data.as_bytes(), &report, &Control::default()).unwrap();
+        assert_eq!(found.iter().map(|p| p.geoname_id).collect::<Vec<_>>(), [1]);
+        report.hypotheses[0].place = "Los Angeles International Airport (Texas)".into();
+        assert!(
+            match_places(data.as_bytes(), &report, &Control::default())
+                .unwrap()
+                .is_empty()
+        );
     }
     #[test]
     fn disabled_visual_reasoning_does_not_read_or_download() {

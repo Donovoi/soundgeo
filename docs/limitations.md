@@ -419,6 +419,13 @@ video title, URL description, audio, recording date or search bounds. Generic
 beaches, vegetation and architecture often do not justify a useful region. A
 watermark, subtitle or displayed place name may describe something elsewhere.
 The app does not perform reverse-image searches or verify map geometry itself.
+The model can still use overconfident language or claim that external references
+confirm a suggestion. Those claims are unverified output: it has access only to
+the sampled frames. Verification actions shown in the report remain for the
+user to perform independently.
+The abstention gate uses the model's own specificity judgments. It withholds
+guesses supported only by observations rated generic, but cannot guarantee that
+a supposedly distinctive feature is actually distinctive or correctly described.
 
 The model is prompted to treat text in frames as evidence rather than commands.
 This is not a guarantee against misleading images or prompt injection. Inspect

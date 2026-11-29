@@ -147,6 +147,8 @@ pub struct Report {
     pub inference: Option<InferenceSettings>,
     pub frames: Vec<Frame>,
     pub interpretation: Interpretation,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub withheld_suggestions: Vec<Hypothesis>,
     pub places: Vec<PlaceMatch>,
     pub gazetteer_sha256: Option<String>,
     pub gazetteer_source: Option<crate::visual_data::Source>,
@@ -159,10 +161,22 @@ impl Report {
             (1..=6).contains(&self.frames.len()),
             "Visual report needs 1 to 6 evidence frames"
         );
-        evidence::parse(
-            &serde_json::to_string(&self.interpretation)?,
-            self.frames.len(),
-        )?;
+        let mut all = self.interpretation.clone();
+        all.hypotheses
+            .extend(self.withheld_suggestions.iter().cloned());
+        evidence::parse(&serde_json::to_string(&all)?, self.frames.len())?;
+        if self
+            .interpretation
+            .clues
+            .iter()
+            .all(|clue| clue.distinctive.is_some())
+        {
+            let mut accepted = self.interpretation.clone();
+            ensure!(
+                evidence::withhold_unsupported(&mut accepted).is_empty(),
+                "Visual report offers a suggestion without a distinctive supporting clue"
+            );
+        }
         for (index, frame) in self.frames.iter().enumerate() {
             ensure!(
                 frame.number == index + 1 && frame.offset_s.is_finite() && frame.offset_s >= 0.,
@@ -304,15 +318,20 @@ pub fn analyze(
         Duration::from_secs(3600),
         || Ok(()),
     )?;
-    let mut interpretation = evidence::parse(&output, count)?;
+    let mut interpretation = evidence::parse_generated(&output, count)?;
     let (duplicate_clues, duplicate_hypotheses) = evidence::deduplicate(&mut interpretation);
+    let withheld_suggestions = evidence::withhold_unsupported(&mut interpretation);
     let mut warnings = vec![
         "Visual descriptions and geographic suggestions are model output and need human review. They are not verified facts, probabilities or a 1 km location result.".into(),
         "Frames are sampled at evenly spaced times. Brief clues and edits can be missed. Repeated views are not independent evidence.".into(),
         "GeoNames matches establish that a named feature exists, not that the camera was there. Review alternatives, map geometry and contradictory clues.".into(),
+        "The model has not searched maps, street view or external photographs. Any wording that claims confirmation is unverified model output. Verification suggestions are checks still to do, and the camera viewpoint remains unverified.".into(),
         "No video frames are uploaded. Optional model and place-data downloads use the network; inference runs locally. No aircraft search, date or bounds are set automatically.".into()];
     if duplicate_clues + duplicate_hypotheses > 0 {
         warnings.push(format!("Merged {duplicate_clues} repeated observations and {duplicate_hypotheses} repeated suggestions. Repetition is not additional evidence."));
+    }
+    if !withheld_suggestions.is_empty() {
+        warnings.push(format!("Withheld {} suggestions because none of their supporting observations was rated distinctive by the model. The original guesses remain in withheld_suggestions for inspection. Specificity ratings also need human review.", withheld_suggestions.len()));
     }
     if interpretation
         .hypotheses
@@ -379,6 +398,7 @@ pub fn analyze(
         inference: Some(settings),
         frames,
         interpretation,
+        withheld_suggestions,
         places,
         gazetteer_sha256,
         gazetteer_source,

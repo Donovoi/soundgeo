@@ -222,6 +222,7 @@ impl App {
         let text_preview = &mut self.scene.text_preview;
         ui.heading("Geographic clues — review first");
         ui.label("Model observations and place suggestions need independent checking. A matching place name does not establish the camera location.");
+        ui.label("SoundGeo has not checked external maps, street view or photographs. Treat claims of confirmation below as unverified model output.");
         if self.scene.key.is_none() {
             ui.label("Saved evidence report. To use a suggested area, select the recording and run Inspect frames only again.");
         } else if !current {
@@ -241,12 +242,17 @@ impl App {
             }
         }).header_response.help("Inspect exactly the frames given to the local model. Times are offsets into this recording, not a recording date or wall clock.");
         for clue in &report.interpretation.clues {
+            let specificity = match clue.distinctive {
+                Some(true) => " · model considers this distinctive",
+                Some(false) => " · generic clue",
+                None => "",
+            };
             text_preview.show(
                 ui,
                 ctx,
                 &format!(
-                    "Clue {} · {} · frames {:?}: {}",
-                    clue.id, clue.category, clue.frames, clue.description
+                    "Clue {} · {} · frames {:?}{}: {}",
+                    clue.id, clue.category, clue.frames, specificity, clue.description
                 ),
             );
         }
@@ -256,6 +262,14 @@ impl App {
             );
         }
         text_preview.show(ui, ctx, &report.interpretation.limitations);
+        if !report.withheld_suggestions.is_empty() {
+            ui.label("Some model guesses were withheld because they lack a distinctive supporting clue. They cannot set a search area.");
+            ui.collapsing("Withheld guesses — for inspection only", |ui| {
+                for hypothesis in &report.withheld_suggestions {
+                    text_preview.show(ui, ctx, &format!("Withheld: {}. Model explanation: {}. Model's stated uncertainty: {}", hypothesis.place, hypothesis.reason, hypothesis.against));
+                }
+            }).header_response.help("Show the original unsupported model guesses for audit. They are excluded from place lookup and cannot be applied to the aircraft search.");
+        }
         let mut selected = None;
         let mut manual = None;
         for (i, hypothesis) in report.interpretation.hypotheses.iter().enumerate() {
@@ -269,7 +283,7 @@ impl App {
                 ui,
                 ctx,
                 &format!(
-                    "Supporting clues {:?}: {}",
+                    "Model explanation · clues {:?}: {}",
                     hypothesis.clue_ids, hypothesis.reason
                 ),
             );
@@ -279,11 +293,16 @@ impl App {
                 text_preview.show(
                     ui,
                     ctx,
-                    &format!("What could make it wrong: {}", hypothesis.against),
+                    &format!("Model's stated uncertainty: {}", hypothesis.against),
                 );
             }
+            ui.label("Before applying an area, check the camera viewpoint, whether labels describe this view, and whether independent map geometry agrees.");
             for check in &hypothesis.checks {
-                text_preview.show(ui, ctx, &format!("Check: {check}"));
+                text_preview.show(
+                    ui,
+                    ctx,
+                    &format!("Independently check this model suggestion: {check}"),
+                );
             }
             let mut url = reqwest::Url::parse("https://www.openstreetmap.org/search").unwrap();
             url.query_pairs_mut()

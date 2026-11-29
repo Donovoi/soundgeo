@@ -28,7 +28,10 @@ the large model files remain separate downloads.
    direction, intersections and landmark placement. Repeated views of one
    object add context but are not independent clues.
 5. Choose an area only after review. GeoNames supplies named-feature coordinates.
-   Homonymous places remain separate matches. A locality or landmark can supply
+   Homonymous places remain separate matches. For a name such as
+   `Los Angeles International Airport (LAX)`, both parts must match names or
+   aliases on the same GeoNames feature; qualifiers are never simply discarded.
+   A locality or landmark can supply
    the center of a user-chosen search radius. GeoNames administrative features
    cannot supply that center even if the model labels them as a locality. Country and region suggestions
    require manually selected bounds. The model cannot supply coordinates.
@@ -54,6 +57,16 @@ invented coordinate fields and incomplete JSON. Exact repeated observations are
 merged with their frame references; exact repeated hypotheses are merged after
 remapping their supporting clues. The report records when this happened.
 If uncertainty merely repeats a supporting reason, the app flags it for review.
+New model output must phrase verification as actions still to do. The app has
+not opened external maps or photographs; the UI explicitly labels model claims
+as unverified, including when an older report asserts confirmation. Camera
+viewpoint, overlays and map geometry still require independent checking.
+Each new observation also records whether the model considers it geographically
+distinctive. Generic sand, waves and sky should lead to abstention. Suggestions
+that cite no observation rated distinctive are withheld from place lookup and
+area selection. Their original text remains in `withheld_suggestions` and an
+inspection-only panel. A distinctive rating is still a model judgment, not a
+verified geographic fact. Older reports leave that rating unspecified.
 These structural checks do not
 establish that the model's observations or geographic conclusions are correct.
 Quoted signs and place names use the bundled fonts for Chinese, Arabic and Indic
