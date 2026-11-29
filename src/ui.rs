@@ -432,7 +432,6 @@ impl App {
                 let _ = tx.send(Message::Progress(m.into(), p));
             };
             if let Some(options) = scene {
-                let _ = tx.send(Message::Stage("Geographic clues"));
                 scene_ui::analyze(&tx, &job, &options, scene_key, &control, false);
             }
             if let Err(error) = control.check() { let _ = tx.send(Message::Error(error.to_string())); return; }

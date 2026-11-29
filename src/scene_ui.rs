@@ -141,6 +141,7 @@ pub(super) fn analyze(
     control: &Control,
     terminal: bool,
 ) {
+    let _ = tx.send(Message::Stage("Geographic clues"));
     let result = scene::analyze(
         &job.media,
         job.ffmpeg.as_deref(),
