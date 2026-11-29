@@ -1,0 +1,38 @@
+name: Released EXE combined visual and audio field test
+on:
+  push:
+    branches: [codex/alpha7-combined-field-v1]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  field:
+    runs-on: windows-latest
+    timeout-minutes: 110
+    env:
+      OMP_NUM_THREADS: '2'
+      OMP_THREAD_LIMIT: '2'
+      RAYON_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - uses: actions/cache/restore@v4
+        id: cache
+        with:
+          path: combined-cache
+          key: alpha7-combined-EdUxDh3iPX4-v1
+      - name: Test the published EXE before reviewing a visual area
+        run: python scripts/combined_field.py
+      - uses: actions/cache/save@v4
+        if: always() && steps.cache.outputs.cache-hit != 'true'
+        with:
+          path: combined-cache
+          key: alpha7-combined-EdUxDh3iPX4-v1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: alpha7-combined-evidence
+          path: combined-evidence
+          retention-days: 14
