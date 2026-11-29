@@ -64,14 +64,15 @@ impl Checkpoints {
             .archive
             .as_ref()
             .context("Proposal checkpoints require a date batch")?;
-        ensure!(
-            !archive.date_from.is_empty(),
-            "Proposal checkpoints require a resolved date batch"
-        );
+        // A single cached date can be selected automatically. The complete
+        // source inventory below binds that resolved input even with no typed date.
         let date_key = date_checkpoint::digest(&serde_json::to_vec(&(
             &archive.date_from,
             &archive.date_to,
         ))?);
+        // Multi-date recovery creates the parent first; single-date recovery
+        // reaches this store directly and must be able to start a new folder.
+        std::fs::create_dir_all(parent)?;
         let root = parent.canonicalize()?.join(format!("proposals-{date_key}"));
         let mut roots = date_checkpoint::reference_roots(sources)?;
         roots.extend([std::env::current_exe()?, job.media.clone()]);

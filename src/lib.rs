@@ -381,8 +381,8 @@ fn analyze_with_check(
             .resolve_dates(control, &|_, _| {})?
             .0;
         anyhow::ensure!(
-            dates.len() > 1,
-            "Date checkpoints require at least two prepared dates; single-date analysis keeps its existing behavior without checkpoints"
+            dates.len() > 1 || job.analysis_method == AnalysisMethod::Doppler,
+            "Passage-timing date checkpoints require at least two prepared dates. Doppler proposal checkpoints also support a single date"
         );
         Some(dates)
     } else {
