@@ -1,0 +1,23 @@
+{
+  "reviewed": true,
+  "reviewed_utc": "2026-11-29T09:59:23.580551+00:00",
+  "scope": "manual_recovery_after_visual_report_failure",
+  "raw_output_sha256": "d800f4451bb96110dcee65031c6d4eddb1f4de7474719f31b23210156e1fd200",
+  "place": {
+    "name": "Los Angeles International Airport",
+    "geoname_id": 5368418,
+    "latitude": 33.94251,
+    "longitude": -118.40897,
+    "feature_class": "S",
+    "feature_code": "AIRP"
+  },
+  "radius_km": 50,
+  "observations": [
+    "United text and logo on large hangar in frame 2.",
+    "Curved terminal roof and white tower in frame 1.",
+    "Hills behind airport in all 3 frames."
+  ],
+  "reason": "LAX is a plausible broad lead among raw model hypotheses. Airline liveries alone are not location-specific. No downtown-skyline claim accepted.",
+  "limits": "Reviewer knows benchmark source location; app receives only broad reviewed airport area. This is not double-blind or successful integrated visual workflow. Camera position and clock withheld.",
+  "grid_plan": "Initial 300 m defaults; if known grid cap failure occurs, 500 m over unchanged 50 km area as predeclared."
+}

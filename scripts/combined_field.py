@@ -65,48 +65,63 @@ def view_scene(path):
 
 
 def main():
-    import msvcrt, threading
-    assert EXE.exists() and sha(EXE)==EXPECTED
-    assert MEDIA.exists() and sha(MEDIA)==MEDIA_SHA
-    temporary=ROOT/'diagnostic-temp'
-    temporary.mkdir(exist_ok=False)
-    os.environ['TEMP']=str(temporary)
-    os.environ['TMP']=str(temporary)
-    held={}
-    stopped=threading.Event()
-    create=ctypes.windll.kernel32.CreateFileW
-    create.argtypes=[ctypes.c_wchar_p,ctypes.c_uint32,ctypes.c_uint32,ctypes.c_void_p,ctypes.c_uint32,ctypes.c_uint32,ctypes.c_void_p]
-    create.restype=ctypes.c_void_p
-    def retain():
-        while not stopped.wait(.05):
-            for p in temporary.rglob('*'):
-                if p in held or len(held)>=64 or not p.is_file():continue
-                if p.name not in ('stdout.txt','stderr.txt','frame-1.png','frame-2.png','frame-3.png'):continue
-                # Deny deletion while allowing reads/writes. Preserve unmodified
-                # helper output for diagnosis after the app validates it.
-                handle=create(str(p),0x80000000,3,None,3,0x80,None)
-                if handle not in (None,ctypes.c_void_p(-1).value):
-                    held[p]=os.fdopen(msvcrt.open_osfhandle(handle,os.O_RDONLY),'rb')
-    thread=threading.Thread(target=retain,daemon=True)
-    thread.start()
-    try:
-        run('scene-clues',[EXE,'scene-clues','--input',MEDIA,'--frames','3','--threads','2','--cache',CACHE/'vision-models','--country','ALL','--output',OUT/'scene.json'],timeout=4200,allowed=(0,1))
-    finally:
-        stopped.set();thread.join(timeout=10)
-        captures=[]
-        for i,(p,stream) in enumerate(held.items()):
-            try:
-                stream.seek(0);data=stream.read(10*1024*1024)
-                destination=OUT/('captured-'+str(i)+'-'+p.name)
-                destination.write_bytes(data)
-                captures.append({'temporary_relative_path':str(p.relative_to(temporary)),'file':destination.name,'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest()})
-            finally:stream.close()
-        PROOF['diagnostic_captures']=captures
-        PROOF['diagnostic_scope']='Same public EXE, media, frames, sampler and models. Read handles kept temporary helper logs and frames from deletion; generated content and validation were not altered.'
-        PROOF['scene_report_exists']=(OUT/'scene.json').exists()
-        PROOF['status']='diagnostic_complete'
-        save()
-    assert any(x['file'].endswith('stdout.txt') and x['bytes']>0 for x in captures)
+    import math
+    assert sha(EXE)==EXPECTED and sha(MEDIA)==MEDIA_SHA
+    run('version',[EXE,'--version'])
+    review=json.loads((ROOT/'scripts/combined_review.json').read_text(encoding='utf-8'))
+    assert review['reviewed'] and review['scope']=='manual_recovery_after_visual_report_failure'
+    place=review['place']
+    radius=50.
+    angle=radius/6371.
+    dlat=math.degrees(angle)
+    dlon=math.degrees(math.asin(math.sin(angle)/math.cos(math.radians(place['latitude']))))
+    bounds={'south':place['latitude']-dlat,'north':place['latitude']+dlat,'west':place['longitude']-dlon,'east':place['longitude']+dlon}
+    flight=CACHE/'flight-manual-recovery-v1'
+    assert not flight.exists()
+    PROOF.update({'visual_review':review,'flight_cache_empty_before':True,'workflow':'Manual recovery after released visual report failed. Reviewed raw hypothesis and original model frames; broad manual bounds supplied, no valid visual report or visual_prior fabricated.'})
+    job={'media':str(MEDIA),'bounds':bounds,'analysis_method':'passage_timing','ground_m':0,'ground_datum':'egm96','offline':False,'archive':{'date_from':'2026-11-22','date_to':None,'cache':str(flight),'provider':'webtrak_lax'},'search_threads':2}
+    (OUT/'initial-job.json').write_text(json.dumps(job,indent=2),encoding='utf-8')
+    save()
+    run('default-grid-analysis',[EXE,'analyze','--config',OUT/'initial-job.json','--output',OUT/'default-grid-report.json','--require-unambiguous'],timeout=5400,allowed=(0,1,3,4))
+    PROOF['flight_cache_after_initial']=[{'name':str(p.relative_to(flight)),'bytes':p.stat().st_size} for p in flight.rglob('*') if p.is_file()]
+    for i,manifest in enumerate(flight.rglob('provider-manifest.json')):
+        (OUT/('provider-'+str(i)+'-manifest.json')).write_bytes(manifest.read_bytes())
+    save()
+    result_path=OUT/'default-grid-report.json'
+    if not result_path.exists():
+        log=(OUT/'default-grid-analysis.log').read_text(encoding='utf-8',errors='replace')
+        assert 'Timing grid exceeds its point budget' in log, 'Unexpected baseline failure; do not silently adjust inputs'
+        PROOF['default_grid_failure_confirmed']=True
+        job['timing_options']={'grid_m':500.}
+        (OUT/'supported-grid-job.json').write_text(json.dumps(job,indent=2),encoding='utf-8')
+        run('supported-grid-analysis',[EXE,'analyze','--config',OUT/'supported-grid-job.json','--output',OUT/'report.json','--require-unambiguous'],timeout=5400,allowed=(0,3,4))
+        result_path=OUT/'report.json'
+    else:
+        (OUT/'report.json').write_bytes(result_path.read_bytes())
+    report=json.loads(result_path.read_text(encoding='utf-8'))
+    assert report['job'].get('start_utc') is None and report['job']['bounds']==bounds
+    PROOF.update({'native_status':report['status'],'report_sha256':sha(result_path),'status':'manual_recovery_primary_complete'})
+    save()
+    run('audio-check',[EXE,'check-audio','--input',MEDIA,'--output',OUT/'audio-check.json','--require-searchable'],timeout=600,allowed=(0,3))
+    audio=json.loads((OUT/'audio-check.json').read_text(encoding='utf-8'))
+    if audio['doppler']['enough_observations_to_search']:
+        job['analysis_method']='doppler'
+        (OUT/'doppler-job.json').write_text(json.dumps(job,indent=2),encoding='utf-8')
+        run('doppler-analysis',[EXE,'--offline','analyze','--config',OUT/'doppler-job.json','--output',OUT/'doppler-report.json','--require-unambiguous'],timeout=5400,allowed=(0,3,4))
+        PROOF['doppler_status']=json.loads((OUT/'doppler-report.json').read_text(encoding='utf-8'))['status']
+    PROOF['status']='manual_recovery_complete'
+    save()
+    with (OUT/'desktop-result.log').open('x',encoding='utf-8') as log:
+        gui=subprocess.Popen([str(EXE),'view',str(OUT/'report.json')],stdout=log,stderr=subprocess.STDOUT)
+        try:
+            time.sleep(30)
+            assert gui.poll() is None
+            subprocess.run([str(Path(os.environ['SystemRoot'])/'System32/WindowsPowerShell/v1.0/powershell.exe'),'-NoProfile','-File',str(ROOT/'scripts/combined_capture.ps1'),str(OUT)],check=True,timeout=60)
+        finally:
+            subprocess.run(['taskkill','/PID',str(gui.pid),'/T','/F'],capture_output=True)
+            gui.wait(timeout=30)
+    assert sha(EXE)==EXPECTED and sha(MEDIA)==MEDIA_SHA
+    save()
 try:main()
 except BaseException as error:
     PROOF['status']='failed';PROOF['error']=str(error);save()

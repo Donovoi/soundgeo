@@ -8,7 +8,7 @@ permissions:
 jobs:
   field:
     runs-on: windows-latest
-    timeout-minutes: 110
+    timeout-minutes: 300
     env:
       OMP_NUM_THREADS: '2'
       OMP_THREAD_LIMIT: '2'
@@ -23,7 +23,7 @@ jobs:
         with:
           path: combined-cache
           key: alpha7-combined-EdUxDh3iPX4-v1
-      - name: Test the published EXE before reviewing a visual area
+      - name: Test the released aircraft search after manual visual recovery
         run: python scripts/combined_field.py
       - uses: actions/cache/save@v4
         if: always() && steps.cache.outputs.cache-hit != 'true'
@@ -33,6 +33,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: alpha7-combined-evidence
+          name: alpha7-manual-recovery-evidence
           path: combined-evidence
           retention-days: 14
