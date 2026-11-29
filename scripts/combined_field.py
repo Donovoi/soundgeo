@@ -63,38 +63,50 @@ def view_scene(path):
             subprocess.run(['taskkill','/PID',str(gui.pid),'/T','/F'],capture_output=True)
             gui.wait(timeout=30)
 
-def main():
-    if not EXE.exists():download('https://github.com/Donovoi/soundgeo/releases/download/v0.4.0-alpha.7/'+EXE.name,EXE)
-    assert sha(EXE)==EXPECTED
-    run('version',[EXE,'--version'])
-    extracted=ROOT/'Extracted Public Release'
-    run('extract',[EXE,'--portable-extract',extracted])
-    product,=extracted.iterdir()
-    build=json.loads((product/'BUILD.json').read_text(encoding='utf-8'))
-    assert build['source_commit']==PROOF['source_commit']
-    PROOF['bundled_build']=build
-    if not MEDIA.exists():
-        transfer=json.loads((ROOT/'scripts/combined_transfer.json').read_text())
-        download(transfer['url'],MEDIA)
-    assert sha(MEDIA)==MEDIA_SHA and MEDIA.stat().st_size==139913535
-    PROOF['media_bytes']=MEDIA.stat().st_size
-    # Only a generically named video is passed to the app; source metadata is held by evaluator.
-    run('audio-check',[EXE,'check-audio','--input',MEDIA,'--output',OUT/'audio-check.json','--require-searchable'],timeout=600,allowed=(0,3))
-    run('scene-clues',[EXE,'scene-clues','--input',MEDIA,'--frames','3','--threads','2','--cache',CACHE/'vision-models','--country','ALL','--output',OUT/'scene.json'],timeout=4200)
-    report=json.loads((OUT/'scene.json').read_text(encoding='utf-8'))
-    assert report['media_sha256']==MEDIA_SHA
-    for frame in report['frames']:
-        data=base64.b64decode(frame['png_base64'])
-        assert hashlib.sha256(data).hexdigest()==frame['sha256']
-        (OUT/('frame-'+str(frame['number'])+'.png')).write_bytes(data)
-    PROOF['scene_status']=report['status']
-    PROOF['status']='awaiting_visual_review_before_aircraft_search'
-    PROOF['flight_cache_empty']=not (PROFILE/'SoundGeo/flight-data').exists()
-    save()
-    view_scene(OUT/'scene.json')
-    assert sha(EXE)==EXPECTED and sha(MEDIA)==MEDIA_SHA
-    save()
 
+def main():
+    import msvcrt, threading
+    assert EXE.exists() and sha(EXE)==EXPECTED
+    assert MEDIA.exists() and sha(MEDIA)==MEDIA_SHA
+    temporary=ROOT/'diagnostic-temp'
+    temporary.mkdir(exist_ok=False)
+    os.environ['TEMP']=str(temporary)
+    os.environ['TMP']=str(temporary)
+    held={}
+    stopped=threading.Event()
+    create=ctypes.windll.kernel32.CreateFileW
+    create.argtypes=[ctypes.c_wchar_p,ctypes.c_uint32,ctypes.c_uint32,ctypes.c_void_p,ctypes.c_uint32,ctypes.c_uint32,ctypes.c_void_p]
+    create.restype=ctypes.c_void_p
+    def retain():
+        while not stopped.wait(.05):
+            for p in temporary.rglob('*'):
+                if p in held or len(held)>=64 or not p.is_file():continue
+                if p.name not in ('stdout.txt','stderr.txt','frame-1.png','frame-2.png','frame-3.png'):continue
+                # Deny deletion while allowing reads/writes. Preserve unmodified
+                # helper output for diagnosis after the app validates it.
+                handle=create(str(p),0x80000000,3,None,3,0x80,None)
+                if handle not in (None,ctypes.c_void_p(-1).value):
+                    held[p]=os.fdopen(msvcrt.open_osfhandle(handle,os.O_RDONLY),'rb')
+    thread=threading.Thread(target=retain,daemon=True)
+    thread.start()
+    try:
+        run('scene-clues',[EXE,'scene-clues','--input',MEDIA,'--frames','3','--threads','2','--cache',CACHE/'vision-models','--country','ALL','--output',OUT/'scene.json'],timeout=4200,allowed=(0,1))
+    finally:
+        stopped.set();thread.join(timeout=10)
+        captures=[]
+        for i,(p,stream) in enumerate(held.items()):
+            try:
+                stream.seek(0);data=stream.read(10*1024*1024)
+                destination=OUT/('captured-'+str(i)+'-'+p.name)
+                destination.write_bytes(data)
+                captures.append({'temporary_relative_path':str(p.relative_to(temporary)),'file':destination.name,'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest()})
+            finally:stream.close()
+        PROOF['diagnostic_captures']=captures
+        PROOF['diagnostic_scope']='Same public EXE, media, frames, sampler and models. Read handles kept temporary helper logs and frames from deletion; generated content and validation were not altered.'
+        PROOF['scene_report_exists']=(OUT/'scene.json').exists()
+        PROOF['status']='diagnostic_complete'
+        save()
+    assert any(x['file'].endswith('stdout.txt') and x['bytes']>0 for x in captures)
 try:main()
 except BaseException as error:
     PROOF['status']='failed';PROOF['error']=str(error);save()
