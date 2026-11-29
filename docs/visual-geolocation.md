@@ -56,6 +56,9 @@ remapping their supporting clues. The report records when this happened.
 If uncertainty merely repeats a supporting reason, the app flags it for review.
 These structural checks do not
 establish that the model's observations or geographic conclusions are correct.
+Quoted signs and place names use the bundled fonts for Chinese, Arabic and Indic
+scripts. Right-click a script preview to copy its full text. Missing characters
+or clipped lines are labelled, and the JSON retains the original text.
 
 The JSON report embeds bounded PNG frames and records their hashes, media hash,
 model revisions, runtime hash, prompt and chat-template hashes, inference settings, place-data source,

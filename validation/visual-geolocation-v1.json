@@ -1,0 +1,581 @@
+{
+  "schema_version": 1,
+  "status": "qualification_in_progress",
+  "scope": "Local frame interpretation and reviewed-area workflow. The known public airport and unknown coastal scene are separate technical cases, not missing-person investigations. No camera coordinate, recording clock, source title or description was supplied to the vision model.",
+  "one_km_evaluation": "Not established by this test. GeoNames coordinates describe named features, not the camera. No aircraft search was run in this visual-only evaluation.",
+  "baseline": {
+    "status": "planned_before_scene_results",
+    "source_commit": "403b3659cdae72bf6471778530c295a6e29794b5",
+    "source_tree": "8a229427c8d7f15a9d1cd7830c86d391690a1cde",
+    "executable_sha256": "4520759b70dce4c6eb1d8b8bd15cff5412247b1690f1964feafb8c5429a5ab23",
+    "runtime_source_matches_commit": true,
+    "full_regression_status_at_freeze": "still running",
+    "scope": "Visual-only workflow; no title, description, supplied country, position, date, audio or search bounds in the model prompt. No 1 km accuracy claim. Offline cache and worldwide GeoNames.",
+    "limits": {
+      "cpu_percent": 200,
+      "memory_gib": 12,
+      "threads": 2
+    },
+    "cases": [
+      {
+        "id": "uniform",
+        "frames": [
+          {
+            "number": 1,
+            "offset_s": 1.0,
+            "sha256": "d30f26c4951284dfe3a9fa0359384a4ac44532534624b6f265bcf56f061a9447"
+          }
+        ],
+        "kind": "synthetic negative control",
+        "source_url": null,
+        "media_sha256": "c1cb7ae603eac4d16eb2ceb6f7519bb131b8e88efe39b1d0deb64cc17d77106b",
+        "execution": {
+          "case": "uniform",
+          "exit_code": 0,
+          "elapsed_s": 226.11752428,
+          "executable_sha256": "4520759b70dce4c6eb1d8b8bd15cff5412247b1690f1964feafb8c5429a5ab23",
+          "status": "insufficient_visual_evidence",
+          "clues": 4,
+          "hypotheses": [],
+          "places": [],
+          "warnings": [
+            "Visual descriptions and geographic suggestions are model output and need human review. They are not verified facts, probabilities or a 1 km location result.",
+            "Frames are sampled at evenly spaced times. Brief clues and edits can be missed. Repeated views are not independent evidence.",
+            "GeoNames matches establish that a named feature exists, not that the camera was there. Review alternatives, map geometry and contradictory clues.",
+            "No video frames are uploaded. Optional model and place-data downloads use the network; inference runs locally. No aircraft search, date or bounds are set automatically."
+          ],
+          "report_sha256": "6ee4b2e895c648e36b450b61ce3d9e13d4b073ecd2fcc5988355d355e8fdcad0"
+        },
+        "interpretation": {
+          "clues": [
+            {
+              "id": 1,
+              "category": "text",
+              "description": "No readable text, signs, or writing systems are visible in the frame.",
+              "frames": [
+                1
+              ]
+            },
+            {
+              "id": 2,
+              "category": "landmarks",
+              "description": "No distinctive public landmarks, architecture, or infrastructure are visible.",
+              "frames": [
+                1
+              ]
+            },
+            {
+              "id": 3,
+              "category": "vegetation",
+              "description": "No vegetation, terrain features, or coastline elements are visible.",
+              "frames": [
+                1
+              ]
+            },
+            {
+              "id": 4,
+              "category": "roads",
+              "description": "No road markings, driving side indicators, or utility infrastructure are visible.",
+              "frames": [
+                1
+              ]
+            }
+          ],
+          "hypotheses": [],
+          "limitations": "The provided frame is a solid color with no discernible visual content, text, landmarks, or environmental features. It does not support any geographic inference."
+        },
+        "inference": null,
+        "runtime_sha256": "1df804149075759bf608a842b48c798c1a62c31fbfa08842e092443201ff2bf6",
+        "prompt_sha256": "9d676f8d68d0cb633b7a790b8c821fb5f884a8bee9331266601aeb7c38540bfc",
+        "model_files": [
+          {
+            "id": "qwen35-vision",
+            "name": "Qwen3.5-9B visual reasoning (Q4_K_M)",
+            "url": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/3885219b6810b007914f3a7950a8d1b469d598a5/Qwen3.5-9B-Q4_K_M.gguf",
+            "revision": "3885219b6810b007914f3a7950a8d1b469d598a5",
+            "sha256": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8",
+            "size": 5680522464,
+            "filename": "Qwen3.5-9B-Q4_K_M.gguf",
+            "license": "Apache-2.0"
+          },
+          {
+            "id": "qwen35-projector",
+            "name": "Qwen3.5 visual encoder (F16)",
+            "url": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/3885219b6810b007914f3a7950a8d1b469d598a5/mmproj-F16.gguf",
+            "revision": "3885219b6810b007914f3a7950a8d1b469d598a5",
+            "sha256": "f70dc3509053962b0d0d3ee8a7eacebf5d60aa560cad78254ae8698516ae029f",
+            "size": 918166080,
+            "filename": "mmproj-F16.gguf",
+            "license": "Apache-2.0"
+          }
+        ],
+        "gazetteer_sha256": null,
+        "network_disabled": true
+      },
+      {
+        "id": "known-public",
+        "frames": [
+          {
+            "number": 1,
+            "offset_s": 600.0,
+            "sha256": "6af4295f8492969ea7ac872e91caae5887b9790a13c96b63391460b0cd5a5375"
+          },
+          {
+            "number": 2,
+            "offset_s": 1800.0,
+            "sha256": "eea1b92969939fc223fa48fd594a1bd42b7b6aa0bf1a2246d244651f1c18d73f"
+          },
+          {
+            "number": 3,
+            "offset_s": 3000.0,
+            "sha256": "3ac5670b8d2138d5aae5d47b1a578ebecc6077be7a4f1c71ce73345b63be416d"
+          }
+        ],
+        "kind": "known public scene; location withheld from app",
+        "source_url": "https://www.youtube.com/watch?v=s3Fxioc-OxI",
+        "media_sha256": "25bd8533ae6ae4c81d345ae439ce7a90485b039d94827974a8218ccbc4b2cef9",
+        "execution": {
+          "case": "known-public",
+          "exit_code": 0,
+          "elapsed_s": 842.1388278139998,
+          "executable_sha256": "4520759b70dce4c6eb1d8b8bd15cff5412247b1690f1964feafb8c5429a5ab23",
+          "status": "suggestions_for_review",
+          "clues": 12,
+          "hypotheses": [
+            {
+              "place": "Los Angeles International Airport",
+              "country_code": "US",
+              "scale": "landmark",
+              "clue_ids": [
+                1
+              ],
+              "reason": "The text 'LAX LOS ANGELES' in frame 2 is a direct label for the airport. The surrounding geography (mountains, palm trees, urban sprawl) is consistent with Los Angeles International Airport.",
+              "against": "The text 'LAX LOS ANGELES' in frame 2 is a direct label for the airport. The surrounding geography (mountains, palm trees, urban sprawl) is consistent with Los Angeles International Airport.",
+              "checks": [
+                "Verify the airport code 'LAX' on the overlay matches the location of the airport in the image.",
+                "Cross-reference the runway layout and surrounding buildings with satellite imagery of LAX."
+              ]
+            },
+            {
+              "place": "Los Angeles International Airport",
+              "country_code": "US",
+              "scale": "landmark",
+              "clue_ids": [
+                1
+              ],
+              "reason": "The text 'LAX LOS ANGELES' in frame 2 is a direct label for the airport. The surrounding geography (mountains, palm trees, urban sprawl) is consistent with Los Angeles International Airport.",
+              "against": "The text 'LAX LOS ANGELES' in frame 2 is a direct label for the airport. The surrounding geography (mountains, palm trees, urban sprawl) is consistent with Los Angeles International Airport.",
+              "checks": [
+                "Verify the airport code 'LAX' on the overlay matches the location of the airport in the image.",
+                "Cross-reference the runway layout and surrounding buildings with satellite imagery of LAX."
+              ]
+            },
+            {
+              "place": "Los Angeles International Airport",
+              "country_code": "US",
+              "scale": "landmark",
+              "clue_ids": [
+                1
+              ],
+              "reason": "The text 'LAX LOS ANGELES' in frame 2 is a direct label for the airport. The surrounding geography (mountains, palm trees, urban sprawl) is consistent with Los Angeles International Airport.",
+              "against": "The text 'LAX LOS ANGELES' in frame 2 is a direct label for the airport. The surrounding geography (mountains, palm trees, urban sprawl) is consistent with Los Angeles International Airport.",
+              "checks": [
+                "Verify the airport code 'LAX' on the overlay matches the location of the airport in the image.",
+                "Cross-reference the runway layout and surrounding buildings with satellite imagery of LAX."
+              ]
+            }
+          ],
+          "places": [
+            {
+              "hypothesis": 0,
+              "geoname_id": 5368418,
+              "name": "Los Angeles International Airport",
+              "country": "US",
+              "feature_code": "AIRP",
+              "latitude": 33.94251,
+              "longitude": -118.40897,
+              "source_url": "https://www.geonames.org/5368418"
+            },
+            {
+              "hypothesis": 1,
+              "geoname_id": 5368418,
+              "name": "Los Angeles International Airport",
+              "country": "US",
+              "feature_code": "AIRP",
+              "latitude": 33.94251,
+              "longitude": -118.40897,
+              "source_url": "https://www.geonames.org/5368418"
+            },
+            {
+              "hypothesis": 2,
+              "geoname_id": 5368418,
+              "name": "Los Angeles International Airport",
+              "country": "US",
+              "feature_code": "AIRP",
+              "latitude": 33.94251,
+              "longitude": -118.40897,
+              "source_url": "https://www.geonames.org/5368418"
+            }
+          ],
+          "warnings": [
+            "Visual descriptions and geographic suggestions are model output and need human review. They are not verified facts, probabilities or a 1 km location result.",
+            "Frames are sampled at evenly spaced times. Brief clues and edits can be missed. Repeated views are not independent evidence.",
+            "GeoNames matches establish that a named feature exists, not that the camera was there. Review alternatives, map geometry and contradictory clues.",
+            "No video frames are uploaded. Optional model and place-data downloads use the network; inference runs locally. No aircraft search, date or bounds are set automatically."
+          ],
+          "report_sha256": "a8c44a2876ab2cd1736ea0622589067b38af59f2080fd0595f4c01023abcabc5"
+        },
+        "interpretation": {
+          "clues": [
+            {
+              "id": 1,
+              "category": "text",
+              "description": "Frame 2 displays a blue banner at the bottom right with the text 'LAX LOS ANGELES'. Frame 3 displays a blue banner at the bottom with 'UNITED AIRLINES' and 'NEWARK EWR'.",
+              "frames": [
+                2,
+                3
+              ]
+            },
+            {
+              "id": 2,
+              "category": "text",
+              "description": "Frame 3 displays a blue banner at the bottom with 'UNITED AIRLINES' and 'NEWARK EWR'.",
+              "frames": [
+                3
+              ]
+            },
+            {
+              "id": 3,
+              "category": "text",
+              "description": "Frame 1 displays a blue banner at the bottom with 'SOUTHWEST AIRLINES' and 'TUCSON TUS'.",
+              "frames": [
+                1
+              ]
+            },
+            {
+              "id": 4,
+              "category": "text",
+              "description": "Frame 2 displays a blue banner at the bottom with 'CONTOUR AIRLINES' and 'MERCED MCE'.",
+              "frames": [
+                2
+              ]
+            },
+            {
+              "id": 5,
+              "category": "text",
+              "description": "Frame 3 displays a blue banner at the bottom with 'UNITED AIRLINES' and 'NEWARK EWR'.",
+              "frames": [
+                3
+              ]
+            },
+            {
+              "id": 6,
+              "category": "text",
+              "description": "Frame 2 displays a blue banner at the bottom with 'CONTOUR AIRLINES' and 'MERCED MCE'.",
+              "frames": [
+                2
+              ]
+            },
+            {
+              "id": 7,
+              "category": "text",
+              "description": "Frame 3 displays a blue banner at the bottom with 'UNITED AIRLINES' and 'NEWARK EWR'.",
+              "frames": [
+                3
+              ]
+            },
+            {
+              "id": 8,
+              "category": "text",
+              "description": "Frame 2 displays a blue banner at the bottom with 'CONTOUR AIRLINES' and 'MERCED MCE'.",
+              "frames": [
+                2
+              ]
+            },
+            {
+              "id": 9,
+              "category": "text",
+              "description": "Frame 3 displays a blue banner at the bottom with 'UNITED AIRLINES' and 'NEWARK EWR'.",
+              "frames": [
+                3
+              ]
+            },
+            {
+              "id": 10,
+              "category": "text",
+              "description": "Frame 2 displays a blue banner at the bottom with 'CONTOUR AIRLINES' and 'MERCED MCE'.",
+              "frames": [
+                2
+              ]
+            },
+            {
+              "id": 11,
+              "category": "text",
+              "description": "Frame 3 displays a blue banner at the bottom with 'UNITED AIRLINES' and 'NEWARK EWR'.",
+              "frames": [
+                3
+              ]
+            },
+            {
+              "id": 12,
+              "category": "text",
+              "description": "Frame 2 displays a blue banner at the bottom with 'CONTOUR AIRLINES' and 'MERCED MCE'.",
+              "frames": [
+                2
+              ]
+            }
+          ],
+          "hypotheses": [
+            {
+              "place": "Los Angeles International Airport",
+              "country_code": "US",
+              "scale": "landmark",
+              "clue_ids": [
+                1
+              ],
+              "reason": "The text 'LAX LOS ANGELES' in frame 2 is a direct label for the airport. The surrounding geography (mountains, palm trees, urban sprawl) is consistent with Los Angeles International Airport.",
+              "against": "The text 'LAX LOS ANGELES' in frame 2 is a direct label for the airport. The surrounding geography (mountains, palm trees, urban sprawl) is consistent with Los Angeles International Airport.",
+              "checks": [
+                "Verify the airport code 'LAX' on the overlay matches the location of the airport in the image.",
+                "Cross-reference the runway layout and surrounding buildings with satellite imagery of LAX."
+              ]
+            },
+            {
+              "place": "Los Angeles International Airport",
+              "country_code": "US",
+              "scale": "landmark",
+              "clue_ids": [
+                1
+              ],
+              "reason": "The text 'LAX LOS ANGELES' in frame 2 is a direct label for the airport. The surrounding geography (mountains, palm trees, urban sprawl) is consistent with Los Angeles International Airport.",
+              "against": "The text 'LAX LOS ANGELES' in frame 2 is a direct label for the airport. The surrounding geography (mountains, palm trees, urban sprawl) is consistent with Los Angeles International Airport.",
+              "checks": [
+                "Verify the airport code 'LAX' on the overlay matches the location of the airport in the image.",
+                "Cross-reference the runway layout and surrounding buildings with satellite imagery of LAX."
+              ]
+            },
+            {
+              "place": "Los Angeles International Airport",
+              "country_code": "US",
+              "scale": "landmark",
+              "clue_ids": [
+                1
+              ],
+              "reason": "The text 'LAX LOS ANGELES' in frame 2 is a direct label for the airport. The surrounding geography (mountains, palm trees, urban sprawl) is consistent with Los Angeles International Airport.",
+              "against": "The text 'LAX LOS ANGELES' in frame 2 is a direct label for the airport. The surrounding geography (mountains, palm trees, urban sprawl) is consistent with Los Angeles International Airport.",
+              "checks": [
+                "Verify the airport code 'LAX' on the overlay matches the location of the airport in the image.",
+                "Cross-reference the runway layout and surrounding buildings with satellite imagery of LAX."
+              ]
+            }
+          ],
+          "limitations": "The provided images are from a live feed of an airport. The text 'LAX LOS ANGELES' in frame 2 is a direct label for the airport. The surrounding geography (mountains, palm trees, urban sprawl) is consistent with Los Angeles International Airport."
+        },
+        "inference": null,
+        "runtime_sha256": "1df804149075759bf608a842b48c798c1a62c31fbfa08842e092443201ff2bf6",
+        "prompt_sha256": "07ea6af28b26bc73be19cf9dd37e27866af205cde1019fd5f77ef4785d8d7464",
+        "model_files": [
+          {
+            "id": "qwen35-vision",
+            "name": "Qwen3.5-9B visual reasoning (Q4_K_M)",
+            "url": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/3885219b6810b007914f3a7950a8d1b469d598a5/Qwen3.5-9B-Q4_K_M.gguf",
+            "revision": "3885219b6810b007914f3a7950a8d1b469d598a5",
+            "sha256": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8",
+            "size": 5680522464,
+            "filename": "Qwen3.5-9B-Q4_K_M.gguf",
+            "license": "Apache-2.0"
+          },
+          {
+            "id": "qwen35-projector",
+            "name": "Qwen3.5 visual encoder (F16)",
+            "url": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/3885219b6810b007914f3a7950a8d1b469d598a5/mmproj-F16.gguf",
+            "revision": "3885219b6810b007914f3a7950a8d1b469d598a5",
+            "sha256": "f70dc3509053962b0d0d3ee8a7eacebf5d60aa560cad78254ae8698516ae029f",
+            "size": 918166080,
+            "filename": "mmproj-F16.gguf",
+            "license": "Apache-2.0"
+          }
+        ],
+        "gazetteer_sha256": "60514392cd83ab8871e67b3a1c8d77bfd10f1ba0ae68583b52d600ee20abe5bd",
+        "network_disabled": true
+      },
+      {
+        "id": "unknown-coast",
+        "frames": [
+          {
+            "number": 1,
+            "offset_s": 410.01099999999997,
+            "sha256": "de8edd139fcbaf6b54068ea68645b50ada34dcb666497c8cade2d8d162e63bce"
+          },
+          {
+            "number": 2,
+            "offset_s": 1230.033,
+            "sha256": "8ff2c1e83a06b4fb52093f3d5a478e71166a2bf3960cac9f3a1af1c18337b464"
+          },
+          {
+            "number": 3,
+            "offset_s": 2050.055,
+            "sha256": "277c717656fe5bd29e8b117f2a287911fe8211ea5ac8930fabac9b8393ce53b8"
+          }
+        ],
+        "kind": "unidentified public scene, unverified location",
+        "source_url": "https://www.youtube.com/watch?v=rjEw8Jhc5Q0",
+        "media_sha256": "75ad1f2e665f380eca1b75bf57d89acbcf0070db6383a8c1b2674268367a7f27",
+        "execution": {
+          "case": "unknown-coast",
+          "exit_code": 0,
+          "elapsed_s": 333.0104236510001,
+          "executable_sha256": "4520759b70dce4c6eb1d8b8bd15cff5412247b1690f1964feafb8c5429a5ab23",
+          "status": "insufficient_visual_evidence",
+          "clues": 3,
+          "hypotheses": [],
+          "places": [],
+          "warnings": [
+            "Visual descriptions and geographic suggestions are model output and need human review. They are not verified facts, probabilities or a 1 km location result.",
+            "Frames are sampled at evenly spaced times. Brief clues and edits can be missed. Repeated views are not independent evidence.",
+            "GeoNames matches establish that a named feature exists, not that the camera was there. Review alternatives, map geometry and contradictory clues.",
+            "No video frames are uploaded. Optional model and place-data downloads use the network; inference runs locally. No aircraft search, date or bounds are set automatically."
+          ],
+          "report_sha256": "6597d7c8a05b8e08cfafe657b3b265c7e491e539ce9c49948eec352166a066e3"
+        },
+        "interpretation": {
+          "clues": [
+            {
+              "id": 1,
+              "category": "landscape",
+              "description": "Wide sandy beach with gentle waves, blue ocean, and scattered clouds. No visible infrastructure, buildings, or signs.",
+              "frames": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "id": 2,
+              "category": "vegetation",
+              "description": "No vegetation visible in any frame; only sand and water.",
+              "frames": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "id": 3,
+              "category": "infrastructure",
+              "description": "No roads, signs, utility poles, or man-made structures visible.",
+              "frames": [
+                1,
+                2,
+                3
+              ]
+            }
+          ],
+          "hypotheses": [],
+          "limitations": "No identifiable landmarks, signage, or terrain features to support geographic inference. The scene is generic and lacks unique identifiers."
+        },
+        "inference": null,
+        "runtime_sha256": "1df804149075759bf608a842b48c798c1a62c31fbfa08842e092443201ff2bf6",
+        "prompt_sha256": "07ea6af28b26bc73be19cf9dd37e27866af205cde1019fd5f77ef4785d8d7464",
+        "model_files": [
+          {
+            "id": "qwen35-vision",
+            "name": "Qwen3.5-9B visual reasoning (Q4_K_M)",
+            "url": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/3885219b6810b007914f3a7950a8d1b469d598a5/Qwen3.5-9B-Q4_K_M.gguf",
+            "revision": "3885219b6810b007914f3a7950a8d1b469d598a5",
+            "sha256": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8",
+            "size": 5680522464,
+            "filename": "Qwen3.5-9B-Q4_K_M.gguf",
+            "license": "Apache-2.0"
+          },
+          {
+            "id": "qwen35-projector",
+            "name": "Qwen3.5 visual encoder (F16)",
+            "url": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/3885219b6810b007914f3a7950a8d1b469d598a5/mmproj-F16.gguf",
+            "revision": "3885219b6810b007914f3a7950a8d1b469d598a5",
+            "sha256": "f70dc3509053962b0d0d3ee8a7eacebf5d60aa560cad78254ae8698516ae029f",
+            "size": 918166080,
+            "filename": "mmproj-F16.gguf",
+            "license": "Apache-2.0"
+          }
+        ],
+        "gazetteer_sha256": null,
+        "network_disabled": true
+      }
+    ]
+  },
+  "corrected": {
+    "status": "planned_before_scene_results",
+    "source_commit": "ac3928ff7e97eccfc7d8b69762caf945776cecc3",
+    "source_tree": "e85925b8bf2a7205ade969dec60d1762b6a67ac1",
+    "executable_sha256": "185ad3ed2a645882bba269d366819fdc7dfec03a178aa749bce07363805b47c8",
+    "runtime_source_matches_commit": true,
+    "full_regression_status_at_freeze": "qualification-v3 passed",
+    "scope": "Visual-only workflow; no title, description, supplied country, position, date, audio or search bounds in the model prompt. No 1 km accuracy claim. Offline cache and worldwide GeoNames.",
+    "limits": {
+      "cpu_percent": 200,
+      "memory_gib": 12,
+      "threads": 2
+    },
+    "cases": [
+      {
+        "id": "uniform",
+        "frames": 1,
+        "kind": "synthetic negative control",
+        "source_url": null,
+        "media_sha256": "c1cb7ae603eac4d16eb2ceb6f7519bb131b8e88efe39b1d0deb64cc17d77106b",
+        "execution": null
+      },
+      {
+        "id": "known-public",
+        "frames": 3,
+        "kind": "known public scene; location withheld from app",
+        "source_url": "https://www.youtube.com/watch?v=s3Fxioc-OxI",
+        "media_sha256": "25bd8533ae6ae4c81d345ae439ce7a90485b039d94827974a8218ccbc4b2cef9",
+        "execution": null
+      },
+      {
+        "id": "unknown-coast",
+        "frames": 3,
+        "kind": "unidentified public scene, unverified location",
+        "source_url": "https://www.youtube.com/watch?v=rjEw8Jhc5Q0",
+        "media_sha256": "75ad1f2e665f380eca1b75bf57d89acbcf0070db6383a8c1b2674268367a7f27",
+        "execution": null
+      }
+    ]
+  },
+  "baseline_quality_failure": "The airport output repeated airline destination overlays and returned the same airport three times. Its uncertainty repeated supporting reasons. Original reports were preserved. The corrected sampler follows the model publisher guidance, the prompt distinguishes overlays and counterevidence, and exact duplicates are merged with reference remapping.",
+  "baseline_display_failure": {
+    "status": "failed_font_display",
+    "source_commit": "403b3659cdae72bf6471778530c295a6e29794b5",
+    "scope": "Synthetic multiscript clue in saved evidence report; no geographic inference",
+    "finding": "Chinese, Arabic, Hindi, Bengali and Urdu text displayed as empty squares",
+    "screenshot_sha256": "3f1980618696368d542ceed5d90e8b97148e3353fbe43475946032721deb7322",
+    "planned_fix": "Reuse bundled script shaping and original-text copying"
+  },
+  "source_audit": {
+    "source_commit": "ac3928ff7e97eccfc7d8b69762caf945776cecc3",
+    "tooltip_controls_checked": 111,
+    "python_sources_parse": true,
+    "passed": true
+  },
+  "qualification_logs": {
+    "qualification-v1-3.log": "d62889b0629ac7bb6865de4b18f555a250eaaa6894f2a28df167403de647c647",
+    "qualification-v3-3.log": "47f24e4e147801f69a3685c3aa63d9426d8a17fb476f2a228053d64f9b005bd5",
+    "qualification-v4-3.log": null
+  },
+  "superseded_qualification": {
+    "status": "superseded_by_sampler_and_evidence_fixes",
+    "fmt": "passed",
+    "clippy": "passed",
+    "tests": "stopped_during_compilation",
+    "source_tree": "52f59a997314e24c52258be5f09e39c8352fbd04"
+  },
+  "pr": "https://github.com/Donovoi/soundgeo/pull/18",
+  "limitations": [
+    "Two public scenes do not measure general geographic accuracy.",
+    "The airport footage includes an LAX broadcast label. That label was visible in a sampled frame; this is not a test with all in-frame location clues removed.",
+    "The coastal scene has no independently established reference location.",
+    "The model can misread signs, invent details or suggest the wrong place. Human review and independent map checks remain necessary."
+  ]
+}

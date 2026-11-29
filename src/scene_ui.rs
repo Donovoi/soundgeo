@@ -3,6 +3,84 @@ use eframe::egui::{self, RichText};
 use soundgeo::{Control, Job, scene};
 use std::{collections::HashMap, sync::mpsc::Sender};
 
+#[derive(Default)]
+struct TextPreview {
+    renderer: Option<soundgeo::speech::text::TextRenderer>,
+    error: Option<String>,
+    textures: HashMap<String, (egui::TextureHandle, bool)>,
+    width: usize,
+    scale: f32,
+}
+impl TextPreview {
+    fn show(&mut self, ui: &mut egui::Ui, ctx: &egui::Context, text: &str) {
+        // Use ordinary labels for Latin text; shape scripts the default UI font
+        // cannot display, including right-to-left and Indic joining.
+        if text.chars().all(|c| u32::from(c) < 0x500) {
+            ui.label(text);
+            return;
+        }
+        let scale = ctx.pixels_per_point();
+        let width = (ui.available_width() * scale) as usize;
+        if self.width != width || self.scale != scale || self.textures.len() >= 64 {
+            self.textures.clear();
+            self.width = width;
+            self.scale = scale;
+        }
+        if self.renderer.is_none() && self.error.is_none() {
+            match soundgeo::speech::text::TextRenderer::bundled() {
+                Ok(renderer) => self.renderer = Some(renderer),
+                Err(error) => self.error = Some(error.to_string()),
+            }
+        }
+        if !self.textures.contains_key(text)
+            && let Some(renderer) = &mut self.renderer
+        {
+            match renderer.render(text, width, scale) {
+                Ok(rendered) => {
+                    self.textures.insert(
+                        text.into(),
+                        (
+                            ctx.load_texture(
+                                "geographic-script-text",
+                                rendered.image,
+                                egui::TextureOptions::LINEAR,
+                            ),
+                            rendered.clipped || rendered.missing_glyphs > 0,
+                        ),
+                    );
+                }
+                Err(error) => self.error = Some(error.to_string()),
+            }
+        }
+        if let Some((texture, incomplete)) = self.textures.get(text) {
+            let size = texture.size_vec2() / scale;
+            let response = ui.add(
+                egui::Image::new(texture)
+                    .fit_to_exact_size(size)
+                    .sense(egui::Sense::click()),
+            );
+            response.widget_info(|| {
+                egui::WidgetInfo::labeled(egui::WidgetType::Label, ui.is_enabled(), text)
+            });
+            response.help("Original geographic clue text. Right-click to copy the complete text, including anything missing from this preview.")
+                .context_menu(|ui| {
+                    if ui.button("Copy clue text").help("Copy the complete original text to the clipboard.").clicked() {
+                        ctx.copy_text(text.into()); ui.close();
+                    }
+                });
+            if *incomplete {
+                ui.label("Some characters or lines could not be displayed. Right-click to copy the full text, or save the report.");
+            }
+        } else {
+            ui.label(text);
+            ui.label(format!(
+                "Script preview unavailable: {}. Save the report to read the full original text.",
+                self.error.as_deref().unwrap_or("unknown font error")
+            ));
+        }
+    }
+}
+
 pub(super) struct State {
     pub options: scene::Options,
     pub report: Option<scene::Report>,
@@ -11,6 +89,7 @@ pub(super) struct State {
     pub media: std::path::PathBuf,
     radius_km: f64,
     textures: HashMap<usize, egui::TextureHandle>,
+    text_preview: TextPreview,
 }
 impl Default for State {
     fn default() -> Self {
@@ -22,6 +101,7 @@ impl Default for State {
             media: Default::default(),
             radius_km: 50.,
             textures: Default::default(),
+            text_preview: Default::default(),
         }
     }
 }
@@ -49,6 +129,7 @@ impl State {
         self.media = media;
         self.error = None;
         self.textures.clear();
+        self.text_preview.textures.clear();
     }
 }
 
@@ -104,11 +185,15 @@ impl App {
             self.activity.as_mut().unwrap().plan(vec!["Geographic clues"]);
         }
         if let Some(prior) = &self.job.visual_prior {
-            ui.label(format!(
-                "Reviewed search area: {} · {}",
-                prior.place_name,
-                prior.scope()
-            ));
+            self.scene.text_preview.show(
+                ui,
+                ctx,
+                &format!(
+                    "Reviewed search area: {} · {}",
+                    prior.place_name,
+                    prior.scope()
+                ),
+            );
             if ui.button("Clear visual area").help("Remove the reviewed visual prior and turn off its search bounds. The visual report remains available. Choose a new search area before running a method that requires bounds.").clicked() {
                 self.job.visual_prior = None; self.job.bounds = None; self.use_bounds = false;
             }
@@ -134,6 +219,7 @@ impl App {
         let Some(report) = &self.scene.report else {
             return;
         };
+        let text_preview = &mut self.scene.text_preview;
         ui.heading("Geographic clues — review first");
         ui.label("Model observations and place suggestions need independent checking. A matching place name does not establish the camera location.");
         if self.scene.key.is_none() {
@@ -155,39 +241,49 @@ impl App {
             }
         }).header_response.help("Inspect exactly the frames given to the local model. Times are offsets into this recording, not a recording date or wall clock.");
         for clue in &report.interpretation.clues {
-            ui.label(format!(
-                "Clue {} · {} · frames {:?}: {}",
-                clue.id, clue.category, clue.frames, clue.description
-            ));
+            text_preview.show(
+                ui,
+                ctx,
+                &format!(
+                    "Clue {} · {} · frames {:?}: {}",
+                    clue.id, clue.category, clue.frames, clue.description
+                ),
+            );
         }
         if report.interpretation.hypotheses.is_empty() {
             ui.label(
                 "No sufficiently specific geographic suggestion. More distinctive frames may help.",
             );
         }
-        ui.label(&report.interpretation.limitations);
+        text_preview.show(ui, ctx, &report.interpretation.limitations);
         let mut selected = None;
         let mut manual = None;
         for (i, hypothesis) in report.interpretation.hypotheses.iter().enumerate() {
             ui.separator();
-            ui.label(
-                RichText::new(format!(
-                    "Suggested: {} ({:?})",
-                    hypothesis.place, hypothesis.scale
-                ))
-                .strong(),
+            text_preview.show(
+                ui,
+                ctx,
+                &format!("Suggested: {} ({:?})", hypothesis.place, hypothesis.scale),
             );
-            ui.label(format!(
-                "Supporting clues {:?}: {}",
-                hypothesis.clue_ids, hypothesis.reason
-            ));
+            text_preview.show(
+                ui,
+                ctx,
+                &format!(
+                    "Supporting clues {:?}: {}",
+                    hypothesis.clue_ids, hypothesis.reason
+                ),
+            );
             if hypothesis.repeats_support_as_uncertainty() {
                 ui.colored_label(egui::Color32::LIGHT_YELLOW, "The model repeated its supporting reasons instead of assessing uncertainty. Check contradictory evidence independently.");
             } else {
-                ui.label(format!("What could make it wrong: {}", hypothesis.against));
+                text_preview.show(
+                    ui,
+                    ctx,
+                    &format!("What could make it wrong: {}", hypothesis.against),
+                );
             }
             for check in &hypothesis.checks {
-                ui.label(format!("Check: {check}"));
+                text_preview.show(ui, ctx, &format!("Check: {check}"));
             }
             let mut url = reqwest::Url::parse("https://www.openstreetmap.org/search").unwrap();
             url.query_pairs_mut()
@@ -207,7 +303,19 @@ impl App {
                 .enumerate()
                 .filter(|(_, p)| p.hypothesis == i)
             {
-                ui.hyperlink_to(format!("{} · {} · {} · {:.4}, {:.4}",place.name,place.country,place.feature_code,place.latitude,place.longitude), &place.source_url)
+                text_preview.show(
+                    ui,
+                    ctx,
+                    &format!(
+                        "{} · {} · {} · {:.4}, {:.4}",
+                        place.name,
+                        place.country,
+                        place.feature_code,
+                        place.latitude,
+                        place.longitude
+                    ),
+                );
+                ui.hyperlink_to("Inspect this GeoNames feature", &place.source_url)
                     .help("Open this GeoNames feature. Coordinates come from the place database. Names may refer to several places; review each match and nearby map geometry.");
                 if place.supports_radius()
                     && matches!(
