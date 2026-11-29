@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "status": "qualification_in_progress",
-  "scope": "Local frame interpretation and reviewed-area workflow. The known public airport and unknown coastal scene are separate technical cases, not missing-person investigations. No camera coordinate, recording clock, source title or description was supplied to the vision model.",
-  "one_km_evaluation": "Not established by this test. GeoNames coordinates describe named features, not the camera. No aircraft search was run in this visual-only evaluation.",
+  "status": "review_workflow_qualified_geographic_accuracy_unestablished",
+  "scope": "Local frame interpretation and reviewed-area workflow. Known public airport and unknown coastal scene are separate technical cases, not missing-person investigations. No camera coordinate, recording clock, source title or description was supplied to the vision model.",
+  "one_km_evaluation": "Not established. GeoNames coordinates describe named features, not the camera. No aircraft search was run in this visual-only evaluation.",
   "baseline": {
     "status": "planned_before_scene_results",
     "source_commit": "403b3659cdae72bf6471778530c295a6e29794b5",
@@ -16,6 +16,7 @@
       "memory_gib": 12,
       "threads": 2
     },
+    "execution_complete": true,
     "cases": [
       {
         "id": "uniform",
@@ -84,9 +85,11 @@
           "hypotheses": [],
           "limitations": "The provided frame is a solid color with no discernible visual content, text, landmarks, or environmental features. It does not support any geographic inference."
         },
+        "withheld_suggestions": [],
         "inference": null,
         "runtime_sha256": "1df804149075759bf608a842b48c798c1a62c31fbfa08842e092443201ff2bf6",
         "prompt_sha256": "9d676f8d68d0cb633b7a790b8c821fb5f884a8bee9331266601aeb7c38540bfc",
+        "chat_template_sha256": "bfe0932974123008629111131b70e48f04d6e26f9bf77678ae0b434d0406dcfd",
         "model_files": [
           {
             "id": "qwen35-vision",
@@ -371,9 +374,11 @@
           ],
           "limitations": "The provided images are from a live feed of an airport. The text 'LAX LOS ANGELES' in frame 2 is a direct label for the airport. The surrounding geography (mountains, palm trees, urban sprawl) is consistent with Los Angeles International Airport."
         },
+        "withheld_suggestions": [],
         "inference": null,
         "runtime_sha256": "1df804149075759bf608a842b48c798c1a62c31fbfa08842e092443201ff2bf6",
         "prompt_sha256": "07ea6af28b26bc73be19cf9dd37e27866af205cde1019fd5f77ef4785d8d7464",
+        "chat_template_sha256": "bfe0932974123008629111131b70e48f04d6e26f9bf77678ae0b434d0406dcfd",
         "model_files": [
           {
             "id": "qwen35-vision",
@@ -474,9 +479,11 @@
           "hypotheses": [],
           "limitations": "No identifiable landmarks, signage, or terrain features to support geographic inference. The scene is generic and lacks unique identifiers."
         },
+        "withheld_suggestions": [],
         "inference": null,
         "runtime_sha256": "1df804149075759bf608a842b48c798c1a62c31fbfa08842e092443201ff2bf6",
         "prompt_sha256": "07ea6af28b26bc73be19cf9dd37e27866af205cde1019fd5f77ef4785d8d7464",
+        "chat_template_sha256": "bfe0932974123008629111131b70e48f04d6e26f9bf77678ae0b434d0406dcfd",
         "model_files": [
           {
             "id": "qwen35-vision",
@@ -504,7 +511,7 @@
       }
     ]
   },
-  "corrected": {
+  "intermediate": {
     "status": "planned_before_scene_results",
     "source_commit": "ac3928ff7e97eccfc7d8b69762caf945776cecc3",
     "source_tree": "e85925b8bf2a7205ade969dec60d1762b6a67ac1",
@@ -517,34 +524,903 @@
       "memory_gib": 12,
       "threads": 2
     },
+    "execution_complete": true,
     "cases": [
       {
         "id": "uniform",
-        "frames": 1,
+        "frames": [
+          {
+            "number": 1,
+            "offset_s": 1.0,
+            "sha256": "d30f26c4951284dfe3a9fa0359384a4ac44532534624b6f265bcf56f061a9447"
+          }
+        ],
         "kind": "synthetic negative control",
         "source_url": null,
         "media_sha256": "c1cb7ae603eac4d16eb2ceb6f7519bb131b8e88efe39b1d0deb64cc17d77106b",
-        "execution": null
+        "execution": {
+          "case": "uniform",
+          "exit_code": 0,
+          "elapsed_s": 175.360383622,
+          "executable_sha256": "185ad3ed2a645882bba269d366819fdc7dfec03a178aa749bce07363805b47c8",
+          "status": "insufficient_visual_evidence",
+          "clues": 0,
+          "hypotheses": [],
+          "places": [],
+          "warnings": [
+            "Visual descriptions and geographic suggestions are model output and need human review. They are not verified facts, probabilities or a 1 km location result.",
+            "Frames are sampled at evenly spaced times. Brief clues and edits can be missed. Repeated views are not independent evidence.",
+            "GeoNames matches establish that a named feature exists, not that the camera was there. Review alternatives, map geometry and contradictory clues.",
+            "No video frames are uploaded. Optional model and place-data downloads use the network; inference runs locally. No aircraft search, date or bounds are set automatically."
+          ],
+          "report_sha256": "c2a63b48c160e2ab828e51930ad16ab4bb5ce3f99863a43618f17b806d5c31ba"
+        },
+        "interpretation": {
+          "clues": [],
+          "hypotheses": [],
+          "limitations": "The provided frame is a uniform solid color with no visible features, landmarks, signs, terrain, or context to support geographic analysis."
+        },
+        "withheld_suggestions": [],
+        "inference": {
+          "seed": 42,
+          "temperature": 0.7,
+          "top_p": 0.8,
+          "top_k": 20,
+          "min_p": 0.0,
+          "presence_penalty": 1.5,
+          "repeat_penalty": 1.0,
+          "repeat_last_n": 1024,
+          "context_tokens": 6144,
+          "max_output_tokens": 4096,
+          "image_max_tokens": 768,
+          "threads": 2,
+          "thinking": false
+        },
+        "runtime_sha256": "1df804149075759bf608a842b48c798c1a62c31fbfa08842e092443201ff2bf6",
+        "prompt_sha256": "91dd1a6c6c0384d2c6b8d60a8554357e2895de8d7f77559006d91a83a01d9735",
+        "chat_template_sha256": "bfe0932974123008629111131b70e48f04d6e26f9bf77678ae0b434d0406dcfd",
+        "model_files": [
+          {
+            "id": "qwen35-vision",
+            "name": "Qwen3.5-9B visual reasoning (Q4_K_M)",
+            "url": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/3885219b6810b007914f3a7950a8d1b469d598a5/Qwen3.5-9B-Q4_K_M.gguf",
+            "revision": "3885219b6810b007914f3a7950a8d1b469d598a5",
+            "sha256": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8",
+            "size": 5680522464,
+            "filename": "Qwen3.5-9B-Q4_K_M.gguf",
+            "license": "Apache-2.0"
+          },
+          {
+            "id": "qwen35-projector",
+            "name": "Qwen3.5 visual encoder (F16)",
+            "url": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/3885219b6810b007914f3a7950a8d1b469d598a5/mmproj-F16.gguf",
+            "revision": "3885219b6810b007914f3a7950a8d1b469d598a5",
+            "sha256": "f70dc3509053962b0d0d3ee8a7eacebf5d60aa560cad78254ae8698516ae029f",
+            "size": 918166080,
+            "filename": "mmproj-F16.gguf",
+            "license": "Apache-2.0"
+          }
+        ],
+        "gazetteer_sha256": null,
+        "network_disabled": true
       },
       {
         "id": "known-public",
-        "frames": 3,
+        "frames": [
+          {
+            "number": 1,
+            "offset_s": 600.0,
+            "sha256": "6af4295f8492969ea7ac872e91caae5887b9790a13c96b63391460b0cd5a5375"
+          },
+          {
+            "number": 2,
+            "offset_s": 1800.0,
+            "sha256": "eea1b92969939fc223fa48fd594a1bd42b7b6aa0bf1a2246d244651f1c18d73f"
+          },
+          {
+            "number": 3,
+            "offset_s": 3000.0,
+            "sha256": "3ac5670b8d2138d5aae5d47b1a578ebecc6077be7a4f1c71ce73345b63be416d"
+          }
+        ],
         "kind": "known public scene; location withheld from app",
         "source_url": "https://www.youtube.com/watch?v=s3Fxioc-OxI",
         "media_sha256": "25bd8533ae6ae4c81d345ae439ce7a90485b039d94827974a8218ccbc4b2cef9",
-        "execution": null
+        "execution": {
+          "case": "known-public",
+          "exit_code": 0,
+          "elapsed_s": 591.212578138,
+          "executable_sha256": "185ad3ed2a645882bba269d366819fdc7dfec03a178aa749bce07363805b47c8",
+          "status": "suggestions_for_review",
+          "clues": 5,
+          "hypotheses": [
+            {
+              "place": "Los Angeles International Airport (LAX)",
+              "country_code": "US",
+              "scale": "landmark",
+              "clue_ids": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "reason": "The explicit label 'LAX' provides direct confirmation. The surrounding geography matches LAX's layout: the Santa Monica Mountains in the background, the Palos Verdes Peninsula to the south (often seen), and specific landmarks like the VIP lounge building located near the terminal complex.",
+              "uncertainty": "None significant; the combination of the airport code and visual landmarks confirms the location.",
+              "verification": [
+                "Maps confirm the VIP lounge building is located at LAX.",
+                "Photos from LAX show the same mountain range and road infrastructure."
+              ]
+            }
+          ],
+          "places": [],
+          "warnings": [
+            "Visual descriptions and geographic suggestions are model output and need human review. They are not verified facts, probabilities or a 1 km location result.",
+            "Frames are sampled at evenly spaced times. Brief clues and edits can be missed. Repeated views are not independent evidence.",
+            "GeoNames matches establish that a named feature exists, not that the camera was there. Review alternatives, map geometry and contradictory clues.",
+            "No video frames are uploaded. Optional model and place-data downloads use the network; inference runs locally. No aircraft search, date or bounds are set automatically."
+          ],
+          "report_sha256": "c83c5edaf02ca720a7b89dc81ec9fb750e109248161d48bc2dd255ecef0836bd"
+        },
+        "interpretation": {
+          "clues": [
+            {
+              "id": 1,
+              "category": "text",
+              "description": "Airline video overlay explicitly labels the location as 'LAX LOS ANGELES' in Frame 2.",
+              "frames": [
+                2
+              ]
+            },
+            {
+              "id": 2,
+              "category": "infrastructure",
+              "description": "A distinctive white building with a grid-like facade and 'VIP' signage is visible on the left side of the airport apron in Frames 2 and 3.",
+              "frames": [
+                2,
+                3
+              ]
+            },
+            {
+              "id": 3,
+              "category": "landmarks",
+              "description": "Mountains are prominent in the background across all frames. A large hotel structure is visible in the distance between the mountains and the airport infrastructure in Frames 2 and 3.",
+              "frames": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "id": 4,
+              "category": "vegetation",
+              "description": "Rows of palm trees line the taxiways and service roads near the terminal area in Frames 2 and 3.",
+              "frames": [
+                2,
+                3
+              ]
+            },
+            {
+              "id": 5,
+              "category": "architecture",
+              "description": "An elevated roadway or highway bridge runs parallel to the airport perimeter in Frames 2 and 3.",
+              "frames": [
+                2,
+                3
+              ]
+            }
+          ],
+          "hypotheses": [
+            {
+              "place": "Los Angeles International Airport (LAX)",
+              "country_code": "US",
+              "scale": "landmark",
+              "clue_ids": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "reason": "The explicit label 'LAX' provides direct confirmation. The surrounding geography matches LAX's layout: the Santa Monica Mountains in the background, the Palos Verdes Peninsula to the south (often seen), and specific landmarks like the VIP lounge building located near the terminal complex.",
+              "uncertainty": "None significant; the combination of the airport code and visual landmarks confirms the location.",
+              "verification": [
+                "Maps confirm the VIP lounge building is located at LAX.",
+                "Photos from LAX show the same mountain range and road infrastructure."
+              ]
+            }
+          ],
+          "limitations": "No other plausible locations exist that match the specific combination of the 'LAX' label and the unique architectural features shown."
+        },
+        "withheld_suggestions": [],
+        "inference": {
+          "seed": 42,
+          "temperature": 0.7,
+          "top_p": 0.8,
+          "top_k": 20,
+          "min_p": 0.0,
+          "presence_penalty": 1.5,
+          "repeat_penalty": 1.0,
+          "repeat_last_n": 1024,
+          "context_tokens": 8192,
+          "max_output_tokens": 4096,
+          "image_max_tokens": 768,
+          "threads": 2,
+          "thinking": false
+        },
+        "runtime_sha256": "1df804149075759bf608a842b48c798c1a62c31fbfa08842e092443201ff2bf6",
+        "prompt_sha256": "6b49f9f88d39430a1bea724480b3b61d52a24c672ece5ba7f5187505a2f8d612",
+        "chat_template_sha256": "bfe0932974123008629111131b70e48f04d6e26f9bf77678ae0b434d0406dcfd",
+        "model_files": [
+          {
+            "id": "qwen35-vision",
+            "name": "Qwen3.5-9B visual reasoning (Q4_K_M)",
+            "url": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/3885219b6810b007914f3a7950a8d1b469d598a5/Qwen3.5-9B-Q4_K_M.gguf",
+            "revision": "3885219b6810b007914f3a7950a8d1b469d598a5",
+            "sha256": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8",
+            "size": 5680522464,
+            "filename": "Qwen3.5-9B-Q4_K_M.gguf",
+            "license": "Apache-2.0"
+          },
+          {
+            "id": "qwen35-projector",
+            "name": "Qwen3.5 visual encoder (F16)",
+            "url": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/3885219b6810b007914f3a7950a8d1b469d598a5/mmproj-F16.gguf",
+            "revision": "3885219b6810b007914f3a7950a8d1b469d598a5",
+            "sha256": "f70dc3509053962b0d0d3ee8a7eacebf5d60aa560cad78254ae8698516ae029f",
+            "size": 918166080,
+            "filename": "mmproj-F16.gguf",
+            "license": "Apache-2.0"
+          }
+        ],
+        "gazetteer_sha256": "60514392cd83ab8871e67b3a1c8d77bfd10f1ba0ae68583b52d600ee20abe5bd",
+        "network_disabled": true
       },
       {
         "id": "unknown-coast",
-        "frames": 3,
+        "frames": [
+          {
+            "number": 1,
+            "offset_s": 410.01099999999997,
+            "sha256": "de8edd139fcbaf6b54068ea68645b50ada34dcb666497c8cade2d8d162e63bce"
+          },
+          {
+            "number": 2,
+            "offset_s": 1230.033,
+            "sha256": "8ff2c1e83a06b4fb52093f3d5a478e71166a2bf3960cac9f3a1af1c18337b464"
+          },
+          {
+            "number": 3,
+            "offset_s": 2050.055,
+            "sha256": "277c717656fe5bd29e8b117f2a287911fe8211ea5ac8930fabac9b8393ce53b8"
+          }
+        ],
         "kind": "unidentified public scene, unverified location",
         "source_url": "https://www.youtube.com/watch?v=rjEw8Jhc5Q0",
         "media_sha256": "75ad1f2e665f380eca1b75bf57d89acbcf0070db6383a8c1b2674268367a7f27",
-        "execution": null
+        "execution": {
+          "case": "unknown-coast",
+          "exit_code": 0,
+          "elapsed_s": 602.68207668,
+          "executable_sha256": "185ad3ed2a645882bba269d366819fdc7dfec03a178aa749bce07363805b47c8",
+          "status": "suggestions_for_review",
+          "clues": 4,
+          "hypotheses": [
+            {
+              "place": "Virginia Beach, Virginia",
+              "country_code": "US",
+              "scale": "locality",
+              "clue_ids": [
+                1,
+                2,
+                3
+              ],
+              "reason": "Gentle surf and wide sandy beaches are typical of mid-Atlantic US coastlines. The lack of urban infrastructure suggests a natural stretch of coastline like those found in Virginia Beach.",
+              "uncertainty": "Many other global locations share similar beach characteristics; no unique features to distinguish it from other Atlantic coasts.",
+              "verification": [
+                "Satellite imagery of Virginia Beach shoreline",
+                "Local weather station data for wind patterns"
+              ]
+            },
+            {
+              "place": "Gold Coast, Queensland",
+              "country_code": "AU",
+              "scale": "locality",
+              "clue_ids": [
+                1,
+                4
+              ],
+              "reason": "Sunlit ocean scenes with consistent wave patterns resemble popular Australian coastal towns known for tourism and clean sands.",
+              "uncertainty": "Lack of distinctive landmarks makes this indistinguishable from other tropical/subtropical coastlines worldwide.",
+              "verification": [
+                "Google Street View of Gold Coast beaches",
+                "Regional tide charts"
+              ]
+            },
+            {
+              "place": "Bournemouth, Dorset",
+              "country_code": "GB",
+              "scale": "locality",
+              "clue_ids": [
+                1,
+                2
+              ],
+              "reason": "Sandy shores with minimal development match some parts of southern UK coastlines such as Bournemouth.",
+              "uncertainty": "UK beaches often show more vegetation or man-made structures nearby; absence here reduces specificity.",
+              "verification": [
+                "Ordnance Survey maps of Bournemouth coastline",
+                "Local environmental reports"
+              ]
+            }
+          ],
+          "places": [],
+          "warnings": [
+            "Visual descriptions and geographic suggestions are model output and need human review. They are not verified facts, probabilities or a 1 km location result.",
+            "Frames are sampled at evenly spaced times. Brief clues and edits can be missed. Repeated views are not independent evidence.",
+            "GeoNames matches establish that a named feature exists, not that the camera was there. Review alternatives, map geometry and contradictory clues.",
+            "No video frames are uploaded. Optional model and place-data downloads use the network; inference runs locally. No aircraft search, date or bounds are set automatically."
+          ],
+          "report_sha256": "9eeb42156e0b1048eda8d225014565493397aa9fbf82c02c3783979a73d72993"
+        },
+        "interpretation": {
+          "clues": [
+            {
+              "id": 1,
+              "category": "landscape",
+              "description": "Wide sandy beach with gentle waves and a clear horizon line under a partly cloudy sky.",
+              "frames": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "id": 2,
+              "category": "vegetation",
+              "description": "No visible vegetation or dunes in the immediate foreground; only sand and scattered debris.",
+              "frames": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "id": 3,
+              "category": "infrastructure",
+              "description": "No roads, buildings, utility poles, or signs are visible.",
+              "frames": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "id": 4,
+              "category": "landmarks",
+              "description": "The sun’s reflection on the water is prominent but does not indicate direction or hemisphere without orientation.",
+              "frames": [
+                1,
+                2,
+                3
+              ]
+            }
+          ],
+          "hypotheses": [
+            {
+              "place": "Virginia Beach, Virginia",
+              "country_code": "US",
+              "scale": "locality",
+              "clue_ids": [
+                1,
+                2,
+                3
+              ],
+              "reason": "Gentle surf and wide sandy beaches are typical of mid-Atlantic US coastlines. The lack of urban infrastructure suggests a natural stretch of coastline like those found in Virginia Beach.",
+              "uncertainty": "Many other global locations share similar beach characteristics; no unique features to distinguish it from other Atlantic coasts.",
+              "verification": [
+                "Satellite imagery of Virginia Beach shoreline",
+                "Local weather station data for wind patterns"
+              ]
+            },
+            {
+              "place": "Gold Coast, Queensland",
+              "country_code": "AU",
+              "scale": "locality",
+              "clue_ids": [
+                1,
+                4
+              ],
+              "reason": "Sunlit ocean scenes with consistent wave patterns resemble popular Australian coastal towns known for tourism and clean sands.",
+              "uncertainty": "Lack of distinctive landmarks makes this indistinguishable from other tropical/subtropical coastlines worldwide.",
+              "verification": [
+                "Google Street View of Gold Coast beaches",
+                "Regional tide charts"
+              ]
+            },
+            {
+              "place": "Bournemouth, Dorset",
+              "country_code": "GB",
+              "scale": "locality",
+              "clue_ids": [
+                1,
+                2
+              ],
+              "reason": "Sandy shores with minimal development match some parts of southern UK coastlines such as Bournemouth.",
+              "uncertainty": "UK beaches often show more vegetation or man-made structures nearby; absence here reduces specificity.",
+              "verification": [
+                "Ordnance Survey maps of Bournemouth coastline",
+                "Local environmental reports"
+              ]
+            }
+          ],
+          "limitations": "No textual or structural clues exist to narrow down location beyond general coastal geography."
+        },
+        "withheld_suggestions": [],
+        "inference": {
+          "seed": 42,
+          "temperature": 0.7,
+          "top_p": 0.8,
+          "top_k": 20,
+          "min_p": 0.0,
+          "presence_penalty": 1.5,
+          "repeat_penalty": 1.0,
+          "repeat_last_n": 1024,
+          "context_tokens": 8192,
+          "max_output_tokens": 4096,
+          "image_max_tokens": 768,
+          "threads": 2,
+          "thinking": false
+        },
+        "runtime_sha256": "1df804149075759bf608a842b48c798c1a62c31fbfa08842e092443201ff2bf6",
+        "prompt_sha256": "6b49f9f88d39430a1bea724480b3b61d52a24c672ece5ba7f5187505a2f8d612",
+        "chat_template_sha256": "bfe0932974123008629111131b70e48f04d6e26f9bf77678ae0b434d0406dcfd",
+        "model_files": [
+          {
+            "id": "qwen35-vision",
+            "name": "Qwen3.5-9B visual reasoning (Q4_K_M)",
+            "url": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/3885219b6810b007914f3a7950a8d1b469d598a5/Qwen3.5-9B-Q4_K_M.gguf",
+            "revision": "3885219b6810b007914f3a7950a8d1b469d598a5",
+            "sha256": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8",
+            "size": 5680522464,
+            "filename": "Qwen3.5-9B-Q4_K_M.gguf",
+            "license": "Apache-2.0"
+          },
+          {
+            "id": "qwen35-projector",
+            "name": "Qwen3.5 visual encoder (F16)",
+            "url": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/3885219b6810b007914f3a7950a8d1b469d598a5/mmproj-F16.gguf",
+            "revision": "3885219b6810b007914f3a7950a8d1b469d598a5",
+            "sha256": "f70dc3509053962b0d0d3ee8a7eacebf5d60aa560cad78254ae8698516ae029f",
+            "size": 918166080,
+            "filename": "mmproj-F16.gguf",
+            "license": "Apache-2.0"
+          }
+        ],
+        "gazetteer_sha256": "60514392cd83ab8871e67b3a1c8d77bfd10f1ba0ae68583b52d600ee20abe5bd",
+        "network_disabled": true
       }
     ]
   },
-  "baseline_quality_failure": "The airport output repeated airline destination overlays and returned the same airport three times. Its uncertainty repeated supporting reasons. Original reports were preserved. The corrected sampler follows the model publisher guidance, the prompt distinguishes overlays and counterevidence, and exact duplicates are merged with reference remapping.",
+  "final_visual_regression": {
+    "status": "planned_before_scene_results",
+    "source_commit": "36d5397f171e794750d0d3de39b74fe265f03a0b",
+    "source_tree": "05365d5880272cd0fa7d920fd9a968a86cd5ba96",
+    "executable_sha256": "9890ebfb457308b97d77c9551e5fd4ca36ed84d01d5f7fa94b67c1038c0d5846",
+    "runtime_source_matches_commit": true,
+    "full_regression_status_at_freeze": "qualification-v5 passed",
+    "scope": "Visual-only workflow; no title, description, supplied country, position, date, audio or search bounds in the model prompt. No 1 km accuracy claim. Offline cache and worldwide GeoNames.",
+    "limits": {
+      "cpu_percent": 200,
+      "memory_gib": 12,
+      "threads": 2
+    },
+    "execution_complete": true,
+    "cases": [
+      {
+        "id": "uniform",
+        "frames": [
+          {
+            "number": 1,
+            "offset_s": 1.0,
+            "sha256": "d30f26c4951284dfe3a9fa0359384a4ac44532534624b6f265bcf56f061a9447"
+          }
+        ],
+        "kind": "synthetic negative control",
+        "source_url": null,
+        "media_sha256": "c1cb7ae603eac4d16eb2ceb6f7519bb131b8e88efe39b1d0deb64cc17d77106b",
+        "execution": {
+          "case": "uniform",
+          "exit_code": 0,
+          "elapsed_s": 192.51772648600002,
+          "executable_sha256": "9890ebfb457308b97d77c9551e5fd4ca36ed84d01d5f7fa94b67c1038c0d5846",
+          "status": "insufficient_visual_evidence",
+          "clues": 0,
+          "hypotheses": [],
+          "places": [],
+          "withheld_suggestions": [],
+          "warnings": [
+            "Visual descriptions and geographic suggestions are model output and need human review. They are not verified facts, probabilities or a 1 km location result.",
+            "Frames are sampled at evenly spaced times. Brief clues and edits can be missed. Repeated views are not independent evidence.",
+            "GeoNames matches establish that a named feature exists, not that the camera was there. Review alternatives, map geometry and contradictory clues.",
+            "The model has not searched maps, street view or external photographs. Any wording that claims confirmation is unverified model output. Verification suggestions are checks still to do, and the camera viewpoint remains unverified.",
+            "No video frames are uploaded. Optional model and place-data downloads use the network; inference runs locally. No aircraft search, date or bounds are set automatically."
+          ],
+          "report_sha256": "21a08d421767d392afdfc617e4161e36a7d90f7803b609b6391a2122fc459869"
+        },
+        "interpretation": {
+          "clues": [],
+          "hypotheses": [],
+          "limitations": "The single frame provided is a uniform blue field with no discernible features such as text, landmarks, terrain, infrastructure, vegetation, or any geographic indicators. No physical signs, road markings, architecture, coastline, or public elements are visible to support location inference."
+        },
+        "withheld_suggestions": [],
+        "inference": {
+          "seed": 42,
+          "temperature": 0.7,
+          "top_p": 0.8,
+          "top_k": 20,
+          "min_p": 0.0,
+          "presence_penalty": 1.5,
+          "repeat_penalty": 1.0,
+          "repeat_last_n": 1024,
+          "context_tokens": 6144,
+          "max_output_tokens": 4096,
+          "image_max_tokens": 768,
+          "threads": 2,
+          "thinking": false
+        },
+        "runtime_sha256": "1df804149075759bf608a842b48c798c1a62c31fbfa08842e092443201ff2bf6",
+        "prompt_sha256": "4d94e962d5f2e2bd9da01bde580567d1fa1d5683c365184c11db1d1e45f6e029",
+        "chat_template_sha256": "bfe0932974123008629111131b70e48f04d6e26f9bf77678ae0b434d0406dcfd",
+        "model_files": [
+          {
+            "id": "qwen35-vision",
+            "name": "Qwen3.5-9B visual reasoning (Q4_K_M)",
+            "url": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/3885219b6810b007914f3a7950a8d1b469d598a5/Qwen3.5-9B-Q4_K_M.gguf",
+            "revision": "3885219b6810b007914f3a7950a8d1b469d598a5",
+            "sha256": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8",
+            "size": 5680522464,
+            "filename": "Qwen3.5-9B-Q4_K_M.gguf",
+            "license": "Apache-2.0"
+          },
+          {
+            "id": "qwen35-projector",
+            "name": "Qwen3.5 visual encoder (F16)",
+            "url": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/3885219b6810b007914f3a7950a8d1b469d598a5/mmproj-F16.gguf",
+            "revision": "3885219b6810b007914f3a7950a8d1b469d598a5",
+            "sha256": "f70dc3509053962b0d0d3ee8a7eacebf5d60aa560cad78254ae8698516ae029f",
+            "size": 918166080,
+            "filename": "mmproj-F16.gguf",
+            "license": "Apache-2.0"
+          }
+        ],
+        "gazetteer_sha256": null,
+        "network_disabled": true
+      },
+      {
+        "id": "known-public",
+        "frames": [
+          {
+            "number": 1,
+            "offset_s": 600.0,
+            "sha256": "6af4295f8492969ea7ac872e91caae5887b9790a13c96b63391460b0cd5a5375"
+          },
+          {
+            "number": 2,
+            "offset_s": 1800.0,
+            "sha256": "eea1b92969939fc223fa48fd594a1bd42b7b6aa0bf1a2246d244651f1c18d73f"
+          },
+          {
+            "number": 3,
+            "offset_s": 3000.0,
+            "sha256": "3ac5670b8d2138d5aae5d47b1a578ebecc6077be7a4f1c71ce73345b63be416d"
+          }
+        ],
+        "kind": "known public scene; location withheld from app",
+        "source_url": "https://www.youtube.com/watch?v=s3Fxioc-OxI",
+        "media_sha256": "25bd8533ae6ae4c81d345ae439ce7a90485b039d94827974a8218ccbc4b2cef9",
+        "execution": {
+          "case": "known-public",
+          "exit_code": 0,
+          "elapsed_s": 630.062442714,
+          "executable_sha256": "9890ebfb457308b97d77c9551e5fd4ca36ed84d01d5f7fa94b67c1038c0d5846",
+          "status": "suggestions_for_review",
+          "clues": 5,
+          "hypotheses": [
+            {
+              "place": "Los Angeles International Airport",
+              "country_code": "US",
+              "scale": "locality",
+              "clue_ids": [
+                1,
+                2,
+                3
+              ],
+              "reason": "The location label 'LAX LOS ANGELES' explicitly identifies the airport. The specific architectural style of the terminal building on the left (Terminal 1) and the presence of the Hilton Hotel across the runway are unique identifiers for this specific facility.",
+              "uncertainty": "While the overlay provides strong evidence, overlays can be manually edited or mislabeled by broadcasters. However, the visual confirmation of the specific terminal and hotel makes a different location highly improbable.",
+              "verification": [
+                "Verify the location of the Hilton Los Angeles Airport relative to Terminal 1 using Google Maps.",
+                "Inspect historical photos of LAX Terminal 1 to confirm the window pattern matches the image."
+              ]
+            }
+          ],
+          "places": [
+            {
+              "hypothesis": 0,
+              "geoname_id": 5368418,
+              "name": "Los Angeles International Airport",
+              "country": "US",
+              "feature_class": "S",
+              "feature_code": "AIRP",
+              "latitude": 33.94251,
+              "longitude": -118.40897,
+              "source_url": "https://www.geonames.org/5368418"
+            }
+          ],
+          "withheld_suggestions": [],
+          "warnings": [
+            "Visual descriptions and geographic suggestions are model output and need human review. They are not verified facts, probabilities or a 1 km location result.",
+            "Frames are sampled at evenly spaced times. Brief clues and edits can be missed. Repeated views are not independent evidence.",
+            "GeoNames matches establish that a named feature exists, not that the camera was there. Review alternatives, map geometry and contradictory clues.",
+            "The model has not searched maps, street view or external photographs. Any wording that claims confirmation is unverified model output. Verification suggestions are checks still to do, and the camera viewpoint remains unverified.",
+            "No video frames are uploaded. Optional model and place-data downloads use the network; inference runs locally. No aircraft search, date or bounds are set automatically."
+          ],
+          "report_sha256": "8d01214187d808cea3b590acfeccf6da1e9ee883d4ab532625dc3fe15627e313"
+        },
+        "interpretation": {
+          "clues": [
+            {
+              "id": 1,
+              "category": "text",
+              "description": "A blue digital overlay at the bottom of the screen in all frames displays 'LAX LOS ANGELES' as the airport identifier.",
+              "frames": [
+                2,
+                3
+              ],
+              "distinctive": true
+            },
+            {
+              "id": 2,
+              "category": "infrastructure",
+              "description": "A distinctive white building with a grid-like pattern of arched windows is visible on the left side of the tarmac in frames 2 and 3. This architecture is characteristic of Terminal 1 at LAX.",
+              "frames": [
+                2,
+                3
+              ],
+              "distinctive": true
+            },
+            {
+              "id": 3,
+              "category": "landmarks",
+              "description": "A large hotel complex with a prominent tower (the Hilton Los Angeles Airport) is clearly visible across the runway in frames 2 and 3.",
+              "frames": [
+                2,
+                3
+              ],
+              "distinctive": true
+            },
+            {
+              "id": 4,
+              "category": "landscape",
+              "description": "The background features a distinct range of rolling hills/mountains immediately adjacent to the flat coastal plain where the airport sits.",
+              "frames": [
+                1,
+                2,
+                3
+              ],
+              "distinctive": false
+            },
+            {
+              "id": 5,
+              "category": "vegetation",
+              "description": "Rows of palm trees are planted along the taxiways and roadways surrounding the terminal buildings in frames 2 and 3.",
+              "frames": [
+                2,
+                3
+              ],
+              "distinctive": false
+            }
+          ],
+          "hypotheses": [
+            {
+              "place": "Los Angeles International Airport",
+              "country_code": "US",
+              "scale": "locality",
+              "clue_ids": [
+                1,
+                2,
+                3
+              ],
+              "reason": "The location label 'LAX LOS ANGELES' explicitly identifies the airport. The specific architectural style of the terminal building on the left (Terminal 1) and the presence of the Hilton Hotel across the runway are unique identifiers for this specific facility.",
+              "uncertainty": "While the overlay provides strong evidence, overlays can be manually edited or mislabeled by broadcasters. However, the visual confirmation of the specific terminal and hotel makes a different location highly improbable.",
+              "verification": [
+                "Verify the location of the Hilton Los Angeles Airport relative to Terminal 1 using Google Maps.",
+                "Inspect historical photos of LAX Terminal 1 to confirm the window pattern matches the image."
+              ]
+            }
+          ],
+          "limitations": "The first frame shows a plane in flight against mountains but lacks ground infrastructure details to cross-reference. The overlay text confirms the location, so no alternative geographic hypotheses were generated based on conflicting visual evidence."
+        },
+        "withheld_suggestions": [],
+        "inference": {
+          "seed": 42,
+          "temperature": 0.7,
+          "top_p": 0.8,
+          "top_k": 20,
+          "min_p": 0.0,
+          "presence_penalty": 1.5,
+          "repeat_penalty": 1.0,
+          "repeat_last_n": 1024,
+          "context_tokens": 8192,
+          "max_output_tokens": 4096,
+          "image_max_tokens": 768,
+          "threads": 2,
+          "thinking": false
+        },
+        "runtime_sha256": "1df804149075759bf608a842b48c798c1a62c31fbfa08842e092443201ff2bf6",
+        "prompt_sha256": "3e11a4ea2b5b120ce6d5c46926655a93a93823d54768b24bfdad0918180fb825",
+        "chat_template_sha256": "bfe0932974123008629111131b70e48f04d6e26f9bf77678ae0b434d0406dcfd",
+        "model_files": [
+          {
+            "id": "qwen35-vision",
+            "name": "Qwen3.5-9B visual reasoning (Q4_K_M)",
+            "url": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/3885219b6810b007914f3a7950a8d1b469d598a5/Qwen3.5-9B-Q4_K_M.gguf",
+            "revision": "3885219b6810b007914f3a7950a8d1b469d598a5",
+            "sha256": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8",
+            "size": 5680522464,
+            "filename": "Qwen3.5-9B-Q4_K_M.gguf",
+            "license": "Apache-2.0"
+          },
+          {
+            "id": "qwen35-projector",
+            "name": "Qwen3.5 visual encoder (F16)",
+            "url": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/3885219b6810b007914f3a7950a8d1b469d598a5/mmproj-F16.gguf",
+            "revision": "3885219b6810b007914f3a7950a8d1b469d598a5",
+            "sha256": "f70dc3509053962b0d0d3ee8a7eacebf5d60aa560cad78254ae8698516ae029f",
+            "size": 918166080,
+            "filename": "mmproj-F16.gguf",
+            "license": "Apache-2.0"
+          }
+        ],
+        "gazetteer_sha256": "60514392cd83ab8871e67b3a1c8d77bfd10f1ba0ae68583b52d600ee20abe5bd",
+        "network_disabled": true
+      },
+      {
+        "id": "unknown-coast",
+        "frames": [
+          {
+            "number": 1,
+            "offset_s": 410.01099999999997,
+            "sha256": "de8edd139fcbaf6b54068ea68645b50ada34dcb666497c8cade2d8d162e63bce"
+          },
+          {
+            "number": 2,
+            "offset_s": 1230.033,
+            "sha256": "8ff2c1e83a06b4fb52093f3d5a478e71166a2bf3960cac9f3a1af1c18337b464"
+          },
+          {
+            "number": 3,
+            "offset_s": 2050.055,
+            "sha256": "277c717656fe5bd29e8b117f2a287911fe8211ea5ac8930fabac9b8393ce53b8"
+          }
+        ],
+        "kind": "unidentified public scene, unverified location",
+        "source_url": "https://www.youtube.com/watch?v=rjEw8Jhc5Q0",
+        "media_sha256": "75ad1f2e665f380eca1b75bf57d89acbcf0070db6383a8c1b2674268367a7f27",
+        "execution": {
+          "case": "unknown-coast",
+          "exit_code": 0,
+          "elapsed_s": 462.523570352,
+          "executable_sha256": "9890ebfb457308b97d77c9551e5fd4ca36ed84d01d5f7fa94b67c1038c0d5846",
+          "status": "insufficient_visual_evidence",
+          "clues": 3,
+          "hypotheses": [],
+          "places": [],
+          "withheld_suggestions": [],
+          "warnings": [
+            "Visual descriptions and geographic suggestions are model output and need human review. They are not verified facts, probabilities or a 1 km location result.",
+            "Frames are sampled at evenly spaced times. Brief clues and edits can be missed. Repeated views are not independent evidence.",
+            "GeoNames matches establish that a named feature exists, not that the camera was there. Review alternatives, map geometry and contradictory clues.",
+            "The model has not searched maps, street view or external photographs. Any wording that claims confirmation is unverified model output. Verification suggestions are checks still to do, and the camera viewpoint remains unverified.",
+            "No video frames are uploaded. Optional model and place-data downloads use the network; inference runs locally. No aircraft search, date or bounds are set automatically."
+          ],
+          "report_sha256": "f95f1254e87e835dd02b67e72aadf72f9c7199a35d02f8fe401d28083866d030"
+        },
+        "interpretation": {
+          "clues": [
+            {
+              "id": 1,
+              "category": "landscape",
+              "description": "Generic sandy beach with small waves rolling in; no distinctive vegetation, buildings, or infrastructure visible.",
+              "frames": [
+                1,
+                2,
+                3
+              ],
+              "distinctive": false
+            },
+            {
+              "id": 2,
+              "category": "landscape",
+              "description": "Open ocean horizon under partly cloudy sky; sun glinting on water surface — typical of many temperate coastal regions.",
+              "frames": [
+                1,
+                2,
+                3
+              ],
+              "distinctive": false
+            },
+            {
+              "id": 3,
+              "category": "landscape",
+              "description": "No readable signs, text, road markings, utility poles, or architectural structures are present to identify location type or region.",
+              "frames": [
+                1,
+                2,
+                3
+              ],
+              "distinctive": false
+            }
+          ],
+          "hypotheses": [],
+          "limitations": "No distinctive geographic features (e.g., named landmarks, signage, unique terrain, architecture) are visible across all frames. Generic beach and seascape elements do not allow for plausible regional identification without additional contextual data."
+        },
+        "withheld_suggestions": [],
+        "inference": {
+          "seed": 42,
+          "temperature": 0.7,
+          "top_p": 0.8,
+          "top_k": 20,
+          "min_p": 0.0,
+          "presence_penalty": 1.5,
+          "repeat_penalty": 1.0,
+          "repeat_last_n": 1024,
+          "context_tokens": 8192,
+          "max_output_tokens": 4096,
+          "image_max_tokens": 768,
+          "threads": 2,
+          "thinking": false
+        },
+        "runtime_sha256": "1df804149075759bf608a842b48c798c1a62c31fbfa08842e092443201ff2bf6",
+        "prompt_sha256": "3e11a4ea2b5b120ce6d5c46926655a93a93823d54768b24bfdad0918180fb825",
+        "chat_template_sha256": "bfe0932974123008629111131b70e48f04d6e26f9bf77678ae0b434d0406dcfd",
+        "model_files": [
+          {
+            "id": "qwen35-vision",
+            "name": "Qwen3.5-9B visual reasoning (Q4_K_M)",
+            "url": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/3885219b6810b007914f3a7950a8d1b469d598a5/Qwen3.5-9B-Q4_K_M.gguf",
+            "revision": "3885219b6810b007914f3a7950a8d1b469d598a5",
+            "sha256": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8",
+            "size": 5680522464,
+            "filename": "Qwen3.5-9B-Q4_K_M.gguf",
+            "license": "Apache-2.0"
+          },
+          {
+            "id": "qwen35-projector",
+            "name": "Qwen3.5 visual encoder (F16)",
+            "url": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/3885219b6810b007914f3a7950a8d1b469d598a5/mmproj-F16.gguf",
+            "revision": "3885219b6810b007914f3a7950a8d1b469d598a5",
+            "sha256": "f70dc3509053962b0d0d3ee8a7eacebf5d60aa560cad78254ae8698516ae029f",
+            "size": 918166080,
+            "filename": "mmproj-F16.gguf",
+            "license": "Apache-2.0"
+          }
+        ],
+        "gazetteer_sha256": null,
+        "network_disabled": true
+      }
+    ]
+  },
+  "final_quality_review": {
+    "negative_controls": "The final uniform-frame run returned no clues or hypotheses. The unidentified coast returned three generic observations and no hypotheses or mapped places, correcting the intermediate three-city guessing regression.",
+    "airport_lead": "Returned one Los Angeles International Airport suggestion and matched GeoNames 5368418. A sampled frame visibly contains the LAX LOS ANGELES broadcast label. This is a reviewable airport lead, not a camera-position result.",
+    "remaining_model_errors": "The model labelled buildings Terminal 1 and Hilton without independent support, and still used overconfident phrases such as visual confirmation and highly improbable. The sampled left-hand building displays VIP, not a readable Terminal 1 label. These inferred identities were not verified. The UI labels the output unverified and requires review; the test does not pass a claim of factual reliability.",
+    "verification_actions": "The generated verification entries are future checks. SoundGeo did not perform those map or photo comparisons."
+  },
+  "baseline_quality_failure": "The airport output repeated airline destination overlays and returned the same airport three times. Its uncertainty repeated supporting reasons. Original reports were preserved. Sampler settings were changed to publisher guidance, the prompt distinguishes overlays and counterevidence, and exact duplicates are merged with reference remapping.",
+  "intermediate_quality_failures": [
+    "The airport suggestion included a parenthesized code and did not match GeoNames. Alias matching now requires both names on the same feature. Model text also asserted external confirmation despite no reference retrieval. New generated verification entries must be future actions; the prompt and UI explicitly state that external maps and photographs remain unchecked.",
+    "The generic coastal scene produced three unrelated city guesses. The prompt now requires distinctive evidence and the application withholds suggestions whose supporting clues are all rated generic. This rating remains a model judgment and can be wrong. No test-specific city blacklist was added."
+  ],
   "baseline_display_failure": {
     "status": "failed_font_display",
     "source_commit": "403b3659cdae72bf6471778530c295a6e29794b5",
@@ -553,17 +1429,132 @@
     "screenshot_sha256": "3f1980618696368d542ceed5d90e8b97148e3353fbe43475946032721deb7322",
     "planned_fix": "Reuse bundled script shaping and original-text copying"
   },
+  "intermediate_gui": {
+    "source_commit": "66bead5cd0f8d923c5c2119bd4eafd75271e4e8c",
+    "scripts_visible": true,
+    "clipboard_exact": true,
+    "save_and_inspect_tooltips_visible": true,
+    "native_child_stopped_on_cancel": true,
+    "progress_heartbeat_visible": true,
+    "found_issue": "Standalone scene stage remains Waiting while the native helper runs; fix queued for final UI build",
+    "screenshots": {
+      "gui-v3-cancel-click.png": "20c27d067738483ef3f0df93140fe021020a3f83a420bd830278ac57bb1ca655",
+      "gui-v3-cancelled.png": "20c27d067738483ef3f0df93140fe021020a3f83a420bd830278ac57bb1ca655",
+      "gui-v3-file-accepted.png": "bc3bb52cffa4fd49b46d49da6dcb65e285aab857ca28414aafddd3a831d56a79",
+      "gui-v3-file-dialog.png": "795b7ab64451045520883d1b6c30a2586eb7a3b7a6d987c64e3b5ba49ef405ab",
+      "gui-v3-input-focus.png": "23234c301504a7d79c31a189ac0bc8e68dd11a23a68b5ccad8ad0f86ca62dc9f",
+      "gui-v3-input-focused.png": "43d8a4317b0c4270a6def5b276d12503a5f4f02592549714e0db5b958149467e",
+      "gui-v3-input-selected.png": "23234c301504a7d79c31a189ac0bc8e68dd11a23a68b5ccad8ad0f86ca62dc9f",
+      "gui-v3-inspect-tooltip.png": "17865efb20b10cd26fbe3f8a2fe15a6843f0bcaaaa4f20626ee5cd1bc5381489",
+      "gui-v3-native-running.png": "620470b357b44d91fde611f8767e4dc74b3536b73c467c5c46f53b6c1da68f99",
+      "gui-v3-one-frame.png": "8529c2399ac2bf9162b353dd88a1c693e3704d0da818f2a2275025dda6805863",
+      "gui-v3-options-open.png": "d7963bf2cb797904eb48addc45f654daa9f7d9d561d9af6f86fb569f0296c3f6",
+      "gui-v3-path-inspection.png": "a709e75032bb9df2011c6d92d21c94d324357b2992e970c3d93f08ffea67fa6f",
+      "gui-v3-run-heartbeat.png": "412486fffec812eaa86bd5c5f28c2bb6c76cf2d18c318628e5b10687665987cb",
+      "gui-v3-run-started.png": "981cdc07d6546588714c33d23f23a89d4398ed1d62407decbee0765ed0bbe5a0",
+      "gui-v3-script-copy-click.png": "044cd970adf81e3bdc7e33f059865b846adf4fca7f62590f28201e6d033c2151",
+      "gui-v3-script-copy-menu.png": "5417007a58362f002b5b2b04f411fcae1d1008b7f8bc3d2bb32bdee651cd94d9",
+      "gui-v3-script-initial.png": "044cd970adf81e3bdc7e33f059865b846adf4fca7f62590f28201e6d033c2151",
+      "gui-v3-script-save-tooltip.png": "637ff0890e66c766767540f401c791f822deb5904fecb99df0e0239ba50ad068",
+      "gui-v3-started.png": "1a5e2c83bf1eaef7a52b85df564b852214feb40591eebac9c549d152f73547e0",
+      "gui-v3-valid-recording.png": "7d30b09cddad7a30cb826e838c890e31c94001a9ebc13bf76ddbdf40b7a83de9",
+      "gui-v3-working.png": "1a5e2c83bf1eaef7a52b85df564b852214feb40591eebac9c549d152f73547e0"
+    }
+  },
+  "final_gui": {
+    "source_commit": "b96d6f6b7b2e73fcb21eb016e2f994f5555cecf5",
+    "source_tree": "e1334fe4877f55c345ad499976455f3ec22aaa2e",
+    "executable_sha256": "f30d762dbfb6b2070392f1f8dfdba378eea455ae4cbafda76ee44f7fe61b68fc",
+    "scope": "Headless VM desktop workflow with a two-second repeated frame from the already evaluated public airport case. Control exercise only; no new location accuracy result or independent map verification.",
+    "functional_checks_passed": true,
+    "progress_stage_working": true,
+    "elapsed_time_and_worker_updates_visible": true,
+    "audio_minimum_and_video_only_availability_visible": true,
+    "cancel_stopped_native_child": true,
+    "cancelled_child_pid": 954,
+    "restart_completed": true,
+    "completion_elapsed_display": "15m 11s",
+    "completion_scope": "One local frame, existing verified models and worldwide GeoNames cache",
+    "reviewed_area_applied_only_on_click": true,
+    "applied_area_label": "Los Angeles International Airport · 50 km search radius",
+    "apply_did_not_start_location_search": true,
+    "clear_removed_prior_and_disabled_bound_action": true,
+    "apply_tooltip_visible": true,
+    "display_issue": {
+      "observed": "After Clear visual area removed the prior and active bounds, the status still said the area was selected.",
+      "fixed_in_source_commit": "9386a87310a6c03fd0934a14ab3e0e34fa4d0ed3",
+      "correction": "The same clear handler now sets an explicit Visual area cleared status and tells the user to choose bounds for a method that needs them.",
+      "verification": "Control effects were verified visually on b96d6f6b. The subsequent one-line status assignment was source-reviewed; the final VM regression is qualification-v7. The changed text was not separately recaptured in this UI session."
+    },
+    "resource_adjustment": {
+      "scope": "VM GUI test only",
+      "reason": "Software-rendered desktop competed with inference under shared cgroup quota",
+      "cpu_quota_before_percent": 200,
+      "cpu_quota_after_percent": 300,
+      "memory_max_gib": 12,
+      "native_helper_threads": 2,
+      "ui_thread_nice": 19,
+      "native_helper_nice": 15,
+      "ui_threads_changed": 27,
+      "source_changes": false
+    },
+    "harness_start_failure": "The first v4 launch was attempted before the executable-copy helper completed and returned FileNotFoundError. After waiting for the immutable freeze to complete, v4b opened normally. Initial logs were retained.",
+    "screenshots_sha256": {
+      "gui-v4b-options.png": "75290f3457720f5a37a827e8982c165103c38dfcdde61897f3e491da8f3d7a18",
+      "gui-v4b-started.png": "9d8002234c0f26e520645e6246273bdccaacd9439753257a47cca5570dea8d7b",
+      "gui-v4b-native.png": "dcaa963fb5a8c1d5d4f5e5107835e8899c50eb308700174186c17d62affcaafe",
+      "gui-v4b-cancelled.png": "862e0f27f7892e340e19472999f9588d312c66840559c4c111abbbcca2b34dc6",
+      "gui-v4b-review.png": "561bf03acf90d917d922b718a4635dc225403462d3b3f774a521af326a4dfcfd",
+      "gui-v4b-apply-tooltip.png": "6ae24dba22f1a0168ef10c73ca92fabb2569db10be898e4b0addb51367236401",
+      "gui-v4b-applied.png": "ceb83c54ee22dcb0de67968d88ff5caa423a17fef0401efed3034f958a1137c4",
+      "gui-v4b-cleared.png": "b8e11d4dc904b9772066769d4d094b7ad876441c1080f8f03e9c2e47ca6224f0"
+    }
+  },
+  "final_native_candidate": {
+    "source_commit": "9386a87310a6c03fd0934a14ab3e0e34fa4d0ed3",
+    "source_tree": "72c2c6670f822c8d409bc0977c26c7eeba81fff3",
+    "executable_sha256": "f97bcd856b2e2ba2a0cca6ff32f85a2d9e39aeb1b8f09b8e99363ed05eb03bcb",
+    "runtime_sources_match": true,
+    "qualification": "qualification-v7: all required checks and source test audit passed",
+    "scope": "Final native VM executable after the clear-status wording correction. Real video and desktop runs retain their separate earlier frozen executable identities."
+  },
+  "ui_input": {
+    "scope": "UI-only workflow test using one already evaluated airport frame, repeated for two seconds. Not an independent accuracy case.",
+    "source_report_sha256": "c83c5edaf02ca720a7b89dc81ec9fb750e109248161d48bc2dd255ecef0836bd",
+    "frame_number": 2,
+    "frame_sha256": "eea1b92969939fc223fa48fd594a1bd42b7b6aa0bf1a2246d244651f1c18d73f",
+    "video_sha256": "9f1b824f44a86f4ed341ae61cdc4c03cb638ce0e8a9e1413357df93340c7bf15",
+    "place_data": "Existing verified worldwide GeoNames cache; no country or coordinates supplied to the model."
+  },
   "source_audit": {
-    "source_commit": "ac3928ff7e97eccfc7d8b69762caf945776cecc3",
-    "tooltip_controls_checked": 111,
+    "source_commit": "9386a87310a6c03fd0934a14ab3e0e34fa4d0ed3",
+    "tooltip_controls_checked": 113,
     "python_sources_parse": true,
     "passed": true
   },
-  "qualification_logs": {
-    "qualification-v1-3.log": "d62889b0629ac7bb6865de4b18f555a250eaaa6894f2a28df167403de647c647",
-    "qualification-v3-3.log": "47f24e4e147801f69a3685c3aa63d9426d8a17fb476f2a228053d64f9b005bd5",
-    "qualification-v4-3.log": null
+  "qualification": {
+    "source_commit": "9386a87310a6c03fd0934a14ab3e0e34fa4d0ed3",
+    "source_tree": "72c2c6670f822c8d409bc0977c26c7eeba81fff3",
+    "rust_tests": 334,
+    "checks": [
+      "cargo fmt --all -- --check",
+      "cargo clippy --release --all-targets --locked -- -D warnings",
+      "cargo test --release --locked --all-targets",
+      "source test-name and count audit",
+      "cargo test --release --locked --doc",
+      "cargo build --release --locked --bins"
+    ],
+    "logs_sha256": {
+      "qualification-v7-0.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "qualification-v7-1.log": "9c1141815cfb96460e08bea3e44536650cda7b1404c0f5c042c45884d9e8d14a",
+      "qualification-v7-2.log": "d52ba4c792073df331b0cf7bde153fe530ad9fb35ad8da0c34dad654c934272e",
+      "qualification-v7-3.log": "6e9e36c17802fa141ad47ebac8b9875603e1f459b6bc223300672652e446215d",
+      "qualification-v7-4.log": "ffab767821f5e3de5043edc4269039f32590521858fc968c8ba054544e94ab57",
+      "qualification-v7-5.log": "09f2b93c4bce5bfb43dca18ca8d9c1dca2831c7d2ffb73b00b96f8f73a607f86"
+    },
+    "visual_runtime_delta_after_field_freeze": "The field executable uses source 36d5397f. Later changes move the UI stage-start message into the shared scene UI worker, replace a test-only lavfi fixture with PNG inputs, and update the status when a reviewed area is cleared. The inference, parser, model manifest and place matcher are identical. The full GUI exercise uses b96d6f6b and records the subsequent status-copy correction separately."
   },
+  "windows_fixture_failure": "Windows CI on 66bead5c failed the new stream-selection test because bundled FFmpeg omits the lavfi input generator. The fixture now uses real PNG inputs with the same two-stream selection assertion. The original failed run remains at https://github.com/Donovoi/soundgeo/actions/runs/46211546810.",
   "superseded_qualification": {
     "status": "superseded_by_sampler_and_evidence_fixes",
     "fmt": "passed",
@@ -573,9 +1564,10 @@
   },
   "pr": "https://github.com/Donovoi/soundgeo/pull/18",
   "limitations": [
-    "Two public scenes do not measure general geographic accuracy.",
-    "The airport footage includes an LAX broadcast label. That label was visible in a sampled frame; this is not a test with all in-frame location clues removed.",
+    "Two public scenes do not measure general geographic accuracy. These are iterative regression cases, not an independent held-out benchmark.",
+    "The airport footage includes a visible LAX broadcast label. This is not a test with all in-frame location clues removed.",
     "The coastal scene has no independently established reference location.",
-    "The model can misread signs, invent details or suggest the wrong place. Human review and independent map checks remain necessary."
+    "The model can misread signs, invent details, label generic clues distinctive or suggest the wrong place. Human review and independent map checks remain necessary.",
+    "The separate short repeated-frame UI input checks controls and provenance only. It is not another accuracy case."
   ]
 }

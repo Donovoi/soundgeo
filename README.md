@@ -14,6 +14,8 @@ The project uses Rust. It has a desktop application and a command-line applicati
 It can download recordings from media/page URLs and missing flight data from free sources.
 It processes and keeps recordings on your computer.
 Optional speech analysis transcribes the original language and translates it into English using local open-source models.
+Optional frame analysis suggests places from visible signs, roads, landmarks and
+landscape. Review its evidence before applying an area to the aircraft search.
 
 ## Source video
 
