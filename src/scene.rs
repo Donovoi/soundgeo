@@ -501,27 +501,24 @@ mod tests {
         let image = dir.path().join("sample.png");
         let ffmpeg = audio::ffmpeg_path(&Job::default());
         let control = Control::default();
+        // The packaged FFmpeg omits lavfi. Use real image inputs so this also
+        // exercises the same decoder and demuxer shipped to Windows users.
+        let red = dir.path().join("red.png");
+        let blue = dir.path().join("blue.png");
+        image::RgbImage::from_pixel(16, 16, image::Rgb([255, 0, 0]))
+            .save(&red)
+            .unwrap();
+        image::RgbImage::from_pixel(32, 32, image::Rgb([0, 0, 255]))
+            .save(&blue)
+            .unwrap();
         visual::run(
             audio::quiet_command(&ffmpeg)
+                .args(["-nostdin", "-v", "error", "-loop", "1", "-i"])
+                .arg(&red)
+                .args(["-loop", "1", "-i"])
+                .arg(&blue)
                 .args([
-                    "-nostdin",
-                    "-v",
-                    "error",
-                    "-f",
-                    "lavfi",
-                    "-i",
-                    "color=c=red:s=16x16:r=1:d=2",
-                    "-f",
-                    "lavfi",
-                    "-i",
-                    "color=c=blue:s=32x32:r=1:d=2",
-                    "-map",
-                    "0:v",
-                    "-map",
-                    "1:v",
-                    "-c:v",
-                    "ffv1",
-                    "-threads",
+                    "-t", "2", "-r", "1", "-map", "0:v", "-map", "1:v", "-c:v", "ffv1", "-threads",
                     "2",
                 ])
                 .arg(&media),
