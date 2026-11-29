@@ -8,7 +8,7 @@ permissions:
 jobs:
   field:
     runs-on: windows-latest
-    timeout-minutes: 110
+    timeout-minutes: 190
     env:
       OMP_NUM_THREADS: '2'
       OMP_THREAD_LIMIT: '2'
@@ -29,16 +29,33 @@ jobs:
           path: candidate-release
           run-id: 46255576979
           github-token: ${{ github.token }}
-      - name: Test the qualified alpha.8 candidate before visual review
-        run: python scripts/combined_field.py
-      - uses: actions/cache/save@v4
-        if: always() && steps.cache.outputs.cache-hit != 'true'
+      - uses: actions/download-artifact@v4
         with:
-          path: combined-cache
-          key: alpha7-combined-EdUxDh3iPX4-v1
+          name: alpha8-candidate-visual-v2-evidence
+          path: prior-evidence
+          run-id: 46260084225
+          github-token: ${{ github.token }}
+      - name: Test reviewed visual area with aircraft audio and offline replay
+        run: python scripts/combined_field.py primary
+      - name: Preserve primary location result before offline replay
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: alpha8-candidate-primary-v2-checkpoint
+          path: combined-evidence
+          retention-days: 14
+      - name: Preserve flight cache for secondary method
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: combined-cache/flight-candidate-v2
+          key: alpha8-combined-20261122-flight-v2
+      - name: Verify cached offline replay and result viewer
+        run: python scripts/combined_field.py replay
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: alpha8-candidate-visual-v2-evidence
+          name: alpha8-candidate-primary-v2-evidence
           path: combined-evidence
           retention-days: 14

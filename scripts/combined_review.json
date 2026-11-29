@@ -1,23 +1,35 @@
 {
   "reviewed": true,
-  "reviewed_utc": "2026-11-29T09:59:23.580551+00:00",
-  "scope": "manual_recovery_after_visual_report_failure",
-  "raw_output_sha256": "d800f4451bb96110dcee65031c6d4eddb1f4de7474719f31b23210156e1fd200",
-  "place": {
-    "name": "Los Angeles International Airport",
-    "geoname_id": 5368418,
-    "latitude": 33.94251,
-    "longitude": -118.40897,
-    "feature_class": "S",
-    "feature_code": "AIRP"
-  },
+  "reviewed_utc": "2026-11-29T12:20:06.046971+00:00",
+  "scene_sha256": "3083007bee6e77d5d15ff5cd3d218a6ae12cdb73a754316ecba96073c2cbaa3a",
+  "selected_place_index": 0,
+  "geoname_id": 5368418,
+  "flight_provider": "webtrak_lax",
   "radius_km": 50,
+  "scope": "Review of the actual qualified Windows scene report and its three captured frames. Broad visual lead for aircraft testing; reviewer knows evaluator reference, so this is not double-blind.",
   "observations": [
-    "United text and logo on large hangar in frame 2.",
-    "Curved terminal roof and white tower in frame 1.",
-    "Hills behind airport in all 3 frames."
+    "Frame2 clearly shows UNITED signage on the large hangar.",
+    "Frame1 shows a curved terminal roof and white ramp tower, with hills and buildings beyond.",
+    "Frame3 shows fuel tanks and hangars beneath hills."
   ],
-  "reason": "LAX is a plausible broad lead among raw model hypotheses. Airline liveries alone are not location-specific. No downtown-skyline claim accepted.",
-  "limits": "Reviewer knows benchmark source location; app receives only broad reviewed airport area. This is not double-blind or successful integrated visual workflow. Camera position and clock withheld.",
-  "grid_plan": "Initial 300 m defaults; if known grid cap failure occurs, 500 m over unchanged 50 km area as predeclared."
+  "reason": "LAX is a plausible broad lead from the combined hangar, terminal and terrain clues. LAWA describes the curved West Gates roof and ramp tower, and United documents its LAX maintenance complex.",
+  "review_limits": [
+    "Airline liveries, United signage and fuel tanks alone do not distinguish an airport.",
+    "The model's dense-skyline and unique-fuel-tank claims are not accepted as independent confirmation.",
+    "SFO remains a generic alternative with hills; the JFK suggestion does not explain the prominent hills.",
+    "No new satellite, street-view or external photograph match is claimed. The prior LAWA photo request was unavailable.",
+    "The reviewed GeoNames coordinate is the airport feature. No camera position, source title, description or recording clock is supplied."
+  ],
+  "supporting_sources": [
+    "https://www.lawa.org/news-releases/2021/news-release-022",
+    "https://ir.united.com/news-releases/news-release-details/new-maintenance-complex-deepens-united-airlines-commitment-los/"
+  ],
+  "frame_sha256": [
+    "de846fb136f86f1142a91382e1697aa9bc0568d4ec607f808369d89aa06c0fb2",
+    "958aaaa0a21fab09dc58cd4522ccdbdab19aed4f01cba463d0991a6c3edeb96f",
+    "d9e3e80ed5a1054a8dc5095f398e997f24923e47addfe85d644aa4511b611943"
+  ],
+  "gazetteer_sha256": "8b580cf80eda5d9352c6a7cacf4f411d6d0595df9d57fa00c0935626fc0a2731",
+  "grid_plan": "Default300m preflight must reject the oversized grid before downloads. Then use the predeclared500m spacing over the identical50km area without raising the budget.",
+  "bounds_identical_to_released_manual_recovery": true
 }

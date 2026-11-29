@@ -6,7 +6,9 @@ ROOT = Path.cwd()
 CACHE = ROOT/'combined-cache'
 OUT = ROOT/'combined-evidence'
 CACHE.mkdir(exist_ok=True)
-OUT.mkdir(exist_ok=False)
+MODE=sys.argv[1] if len(sys.argv)>1 else 'primary'
+assert MODE in ('primary','replay')
+OUT.mkdir(exist_ok=MODE=='replay')
 EXE = ROOT/'candidate-release/soundgeo-0.4.0-alpha.8-windows-x64.exe'
 EXPECTED = '55a3f37ec5f2e8306d82eb80400b7c6c643f0ffd4c12fd6240eeb7f702e33fa8'
 MEDIA = CACHE/'recording.mkv'
@@ -69,43 +71,109 @@ def view_scene(path):
             gui.wait(timeout=30)
 
 def main():
-    assert EXE.exists(), 'Qualified candidate artifact missing'
-    assert sha(EXE)==EXPECTED
-    run('version',[EXE,'--version'])
-    receipt=json.loads((ROOT/'candidate-release/validation-windows-x64.json').read_text(encoding='utf-8'))
+    import datetime, math
+    assert EXE.exists() and sha(EXE)==EXPECTED
+    receipt=json.loads((ROOT/'candidate-release/validation-windows-x64.json').read_text())
     assert receipt['archive_sha256']==EXPECTED and receipt['source_commit']==PROOF['source_commit']
     assert receipt['source_tree']=='7d62232e83f260dd113b961b4e18dff1fee3f1b8' and receipt['passed']
     PROOF['qualification_receipt']=receipt
-    import shutil
-    PROOF['disk_before_scene']=shutil.disk_usage(ROOT)._asdict()
     PROOF['candidate_ci_run']=46255576979
-    PROOF['candidate_artifact_id']=15308983670
-    assert MEDIA.exists(), 'Exact frozen media cache required'
-    assert sha(MEDIA)==MEDIA_SHA and MEDIA.stat().st_size==139913535
-    PROOF['media_bytes']=MEDIA.stat().st_size
-    # Only a generically named video is passed to the app; source metadata is held by evaluator.
-    run('audio-check',[EXE,'check-audio','--input',MEDIA,'--output',OUT/'audio-check.json','--require-searchable'],timeout=600,allowed=(0,3))
-    run('scene-clues',[EXE,'scene-clues','--input',MEDIA,'--frames','3','--threads','2','--cache',CACHE/'vision-models','--country','ALL','--output',OUT/'scene.json'],timeout=4200)
-    report=json.loads((OUT/'scene.json').read_text(encoding='utf-8'))
-    assert report['media_sha256']==MEDIA_SHA
-    for frame in report['frames']:
-        data=base64.b64decode(frame['png_base64'])
-        assert hashlib.sha256(data).hexdigest()==frame['sha256']
-        (OUT/('frame-'+str(frame['number'])+'.png')).write_bytes(data)
-    PROOF['disk_after_scene']=shutil.disk_usage(ROOT)._asdict()
-    PROOF['scene_status']=report['status']
-    PROOF['mapped_areas_available']=bool(report['places'])
-    PROOF['place_lookup_incomplete']=bool(report['interpretation']['hypotheses']) and not report['places'] and report.get('gazetteer_sha256') is None
-    PROOF['status']=('awaiting_visual_review_before_aircraft_search' if PROOF['mapped_areas_available'] else
-                     'visual_clues_retained_but_place_lookup_incomplete' if PROOF['place_lookup_incomplete'] else
-                     'visual_stage_complete_without_mapped_area')
-    PROOF['flight_cache_empty']=not (PROFILE/'SoundGeo/flight-data').exists()
+    assert MEDIA.exists() and sha(MEDIA)==MEDIA_SHA
+    scene_path=ROOT/'prior-evidence/scene.json'
+    review=json.loads((ROOT/'scripts/combined_review.json').read_text(encoding='utf-8'))
+    assert review['reviewed'] is True and review['scene_sha256']==sha(scene_path)
+    scene=json.loads(scene_path.read_text(encoding='utf-8'))
+    assert scene['media_sha256']==MEDIA_SHA
+    place=scene['places'][review['selected_place_index']]
+    hypothesis=scene['interpretation']['hypotheses'][place['hypothesis']]
+    assert place['geoname_id']==review['geoname_id']
+    assert hypothesis['scale'] in ('locality','landmark') and place['feature_class']!='A'
+    assert any(c['id'] in hypothesis['clue_ids'] and c.get('distinctive') is True for c in scene['interpretation']['clues'])
+    radius=50.
+    angle=radius/6371.
+    dlat=math.degrees(angle)
+    dlon=math.degrees(math.asin(math.sin(angle)/math.cos(math.radians(place['latitude']))))
+    bounds={'south':place['latitude']-dlat,'north':place['latitude']+dlat,'west':place['longitude']-dlon,'east':place['longitude']+dlon}
+    prior={'media_sha256':MEDIA_SHA,'model_id':scene['models'][0]['id'],'prompt_sha256':scene['prompt_sha256'],
+           'place_name':place['name'],'geoname_id':place['geoname_id'],'radius_km':radius,
+           'evidence_sha256':sha(scene_path),'bounds':bounds,'reviewed_utc':review['reviewed_utc']}
+    flight=CACHE/'flight-candidate-v2'
+    assert not flight.exists(), 'Initial automatic flight download test must start empty'
+    PROOF.update({'visual_review':review,'visual_prior':prior,'flight_cache_empty_before':True,
+                  'evidence_hash_encoding':'SHA256 of the exact exported scene report bytes',
+                  'workflow':'Qualified candidate EXE command-line scene report reviewed before separate candidate EXE analyze command. Desktop report viewers inspected; no claim of a single GUI click completing both stages.'})
+    job={'media':str(MEDIA),'bounds':bounds,'visual_prior':prior,'analysis_method':'passage_timing',
+         'ground_m':0,'ground_datum':'egm96','offline':False,
+         'archive':{'date_from':'2026-11-22','date_to':None,'cache':str(flight),'provider':review['flight_provider']},'search_threads':2}
+    (OUT/'initial-job.json').write_text(json.dumps(job,indent=2),encoding='utf-8')
     save()
-    view_scene(OUT/'scene.json')
+    run('default-grid-analysis',[EXE,'analyze','--config',OUT/'initial-job.json','--output',OUT/'default-grid-report.json','--require-unambiguous'],timeout=120,allowed=(1,))
+    assert not flight.exists(), 'Invalid grid must be rejected before creating flight cache'
+    assert not (OUT/'default-grid-report.json').exists(), 'Invalid configuration must not create an analysis report'
+    assert PROOF['runs'][-1]['elapsed_s']<30
+    PROOF['default_grid_rejected_before_download']=True
+    PROOF['flight_cache_after_initial']=[{'name':str(p.relative_to(flight)),'bytes':p.stat().st_size} for p in flight.rglob('*') if p.is_file()]
+    for manifest in flight.rglob('provider-manifest.json'):
+        (OUT/(manifest.parent.name+'-manifest.json')).write_bytes(manifest.read_bytes())
+    save()
+    result_path=OUT/'default-grid-report.json'
+    if not result_path.exists():
+        log=(OUT/'default-grid-analysis.log').read_text(encoding='utf-8',errors='replace')
+        assert all(text in log for text in ('grid points','point limit','Advanced audio & search')), 'Unexpected preflight failure; do not silently adjust inputs'
+        PROOF['default_grid_failure_confirmed']=True
+        job['timing_options']={'grid_m':500.}
+        (OUT/'supported-grid-job.json').write_text(json.dumps(job,indent=2),encoding='utf-8')
+        run('supported-grid-analysis',[EXE,'analyze','--config',OUT/'supported-grid-job.json','--output',OUT/'report.json','--require-unambiguous'],timeout=5400,allowed=(0,3,4))
+        result_path=OUT/'report.json'
+    else:
+        (OUT/'report.json').write_bytes(result_path.read_bytes())
+    report=json.loads(result_path.read_text(encoding='utf-8'))
+    assert report['job']['visual_prior']==prior and report['job'].get('start_utc') is None
+    assert report['job']['bounds']==bounds
+    PROOF['flight_cache_after_supported_search']={'files':sum(1 for p in flight.rglob('*') if p.is_file()),'bytes':sum(p.stat().st_size for p in flight.rglob('*') if p.is_file())}
+    for manifest in flight.rglob('provider-manifest.json'):
+        (OUT/(manifest.parent.name+'-manifest.json')).write_bytes(manifest.read_bytes())
+    flight_log=(OUT/'supported-grid-analysis.log').read_text(encoding='utf-8',errors='replace')
+    PROOF['flight_download_progress_sample']=[line for line in flight_log.splitlines() if 'replay:' in line or 'full day saved' in line][::8]
+    PROOF['native_status']=report['status']
+    PROOF['report_sha256']=sha(result_path)
+    PROOF['status']='primary_analysis_complete'
+    save()
+def replay():
+    global PROOF
+    PROOF=json.loads((OUT/'run.json').read_text(encoding='utf-8'))
+    assert EXE.exists() and sha(EXE)==EXPECTED and sha(MEDIA)==MEDIA_SHA
+    assert PROOF['status']=='primary_analysis_complete'
+    assert PROOF['exe_sha256']==EXPECTED and PROOF['media_sha256']==MEDIA_SHA
+    result_path=OUT/'report.json'
+    assert sha(result_path)==PROOF['report_sha256']
+    report=json.loads(result_path.read_text(encoding='utf-8'))
+    job=json.loads((OUT/'supported-grid-job.json').read_text(encoding='utf-8'))
+    assert report['job']['bounds']==job['bounds'] and report['job']['visual_prior']==job['visual_prior']
+    # Replay the identical accepted configuration without network access.
+    (OUT/'replay-job.json').write_text(json.dumps(job,indent=2),encoding='utf-8')
+    run('cached-offline-analysis',[EXE,'--offline','analyze','--config',OUT/'replay-job.json','--output',OUT/'cached-report.json','--require-unambiguous'],timeout=3600,allowed=(0,3,4))
+    cached=json.loads((OUT/'cached-report.json').read_text(encoding='utf-8'))
+    PROOF['offline_timing_and_candidates_equal']=cached.get('timing')==report.get('timing') and cached.get('candidates')==report.get('candidates')
+    assert PROOF['offline_timing_and_candidates_equal']
+    PROOF['doppler_followup']='Run separately after primary report review, using saved validated flight cache and same settings.'
     assert sha(EXE)==EXPECTED and sha(MEDIA)==MEDIA_SHA
+    PROOF['status']='combined_primary_and_offline_replay_complete'
+    save()
+    # The same executable opens the actual aircraft result in its desktop viewer.
+    with (OUT/'desktop-result.log').open('x',encoding='utf-8') as log:
+        gui=subprocess.Popen([str(EXE),'view',str(OUT/'report.json')],stdout=log,stderr=subprocess.STDOUT)
+        try:
+            time.sleep(30)
+            assert gui.poll() is None
+            subprocess.run([str(Path(os.environ['SystemRoot'])/'System32/WindowsPowerShell/v1.0/powershell.exe'),'-NoProfile','-File',str(ROOT/'scripts/combined_capture.ps1'),str(OUT)],check=True,timeout=60)
+        finally:
+            subprocess.run(['taskkill','/PID',str(gui.pid),'/T','/F'],capture_output=True)
+            gui.wait(timeout=30)
     save()
 
-try:main()
+try:
+    main() if MODE=='primary' else replay()
 except BaseException as error:
     PROOF['status']='failed';PROOF['error']=str(error);save()
     (OUT/'failure.txt').write_text(traceback.format_exc(),encoding='utf-8')
