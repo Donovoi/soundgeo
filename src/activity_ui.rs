@@ -29,6 +29,7 @@ pub(super) struct Activity {
     pub updated: Instant,
     pub finished: Option<Instant>,
     pub stages: Vec<(&'static str, State)>,
+    pub search_plan: Option<String>,
 }
 impl Activity {
     pub fn new(title: &str) -> Self {
@@ -39,6 +40,7 @@ impl Activity {
             updated: now,
             finished: None,
             stages: vec![],
+            search_plan: None,
         }
     }
     pub fn plan(&mut self, stages: impl IntoIterator<Item = &'static str>) {

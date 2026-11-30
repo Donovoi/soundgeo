@@ -608,6 +608,10 @@ Use consistent altitude units and reference levels.
 
 The program reports missing dates and damaged files. It can use a complete cache without an internet connection.
 
+Doppler reports the total planned hypotheses and batches before matching.
+A broad area with an unknown recording time can take hours. Every planned
+batch must finish before a location report is available.
+
 For offline Doppler archive searches, including a single prepared date, add
 `--date-checkpoints checkpoints` to the
 `analyze` command. Repeat the same command after an interruption to reuse fully
