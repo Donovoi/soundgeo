@@ -8,6 +8,24 @@ New results must state which target they use.
 
 ## Current checks
 
+The [completed Clutter's Park Doppler investigation](clutters-park-timeout-investigation.json)
+passed the fixed 1 km rule: its screened candidate was 132.57 m from the reference,
+or 332.57 m including the predeclared 200 m allowance. SoundGeo received the same
+reviewed 50 km visual area and possible date, with the camera position and clock
+withheld. Nine of twelve sounds matched, and no location beyond 1 km met the
+unchanged competitive-support rule. All 36 proposal batches completed. The
+second raw candidate was 1,270.77 m from the reference with 84.53% of the leading
+curve support, below the existing 90% competitor threshold.
+
+The original timing failure and 90-minute Doppler cutoff below remain unchanged.
+The follow-up verified all frozen input hashes, controlled interruption/recovery,
+and exact numerical parity for the lookup optimization. It also corrected the
+evaluator's Doppler schema mapping before the complete report existed. Both VM
+platforms passed all 349 Rust tests with matching source inventories and complete
+package checks. The full field run used a frozen matching executable; the later
+UI change only keeps the workload summary visible. This is a visual-assisted,
+date-supplied test with a reviewer who knew the reference.
+
 The [combined visual and audio check](combined-visual-audio-20261122.json) used a
 new public hour from Clutter's Park, with the camera position, recording clock,
 title and description withheld. A reviewed visual lead supplied a 50 km area

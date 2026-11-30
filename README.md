@@ -608,10 +608,16 @@ Use consistent altitude units and reference levels.
 
 The program reports missing dates and damaged files. It can use a complete cache without an internet connection.
 
-For offline archive searches covering at least two prepared dates, add
+Doppler reports the total planned hypotheses and batches before matching.
+The desktop keeps this summary visible beside live progress.
+A broad area with an unknown recording time can take hours. Every planned
+batch must finish before a location report is available.
+
+For offline Doppler archive searches, including a single prepared date, add
 `--date-checkpoints checkpoints` to the
-`analyze` command. Repeat the same command after an interruption to reuse completed
-date batches and fully refined flight-proposal batches within unfinished dates.
+`analyze` command. Repeat the same command after an interruption to reuse fully
+refined flight-proposal batches. Searches across multiple dates also reuse complete
+date batches. Passage-timing checkpoints support multiple dates.
 The proposal batch running at interruption is repeated. The final report still
 requires every planned proposal batch and date. Keep the checkpoint folder
 outside the flight and terrain folders.

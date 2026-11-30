@@ -31,6 +31,8 @@ pub(crate) struct PreparedTrack<'a> {
     observer: Vec3,
     sound_speed: f64,
     arrivals: Vec<f64>,
+    ordered_arrivals: bool,
+    arrival_hints: [std::cell::Cell<usize>; 64],
     segments: Vec<std::cell::Cell<Option<CachedSegment>>>,
 }
 
@@ -95,16 +97,32 @@ impl PreparedTrack<'_> {
         if times.len() < 2 || arrival < times[0] || arrival > times[times.len() - 1] {
             return None;
         }
-        let mut lo = 0;
-        let mut hi = times.len() - 1;
-        while hi - lo > 1 {
-            let mid = (lo + hi) / 2;
-            if times[mid] < arrival {
-                lo = mid;
-            } else {
-                hi = mid;
+        // Clock fitting revisits nearby arrival times hundreds of times. A
+        // bounded hint avoids repeating the binary search when that time still
+        // belongs to the same segment. The interval check preserves the exact
+        // boundary rule; collisions only fall back to the original search.
+        let hint = &self.arrival_hints[(arrival as i64 as usize) & 63];
+        let previous = hint.get();
+        let (lo, hi) = if self.ordered_arrivals
+            && previous < times.len() - 1
+            && (previous == 0 || arrival > times[previous])
+            && arrival <= times[previous + 1]
+        {
+            (previous, previous + 1)
+        } else {
+            let mut lo = 0;
+            let mut hi = times.len() - 1;
+            while hi - lo > 1 {
+                let mid = (lo + hi) / 2;
+                if times[mid] < arrival {
+                    lo = mid;
+                } else {
+                    hi = mid;
+                }
             }
-        }
+            hint.set(lo);
+            (lo, hi)
+        };
         // Bound storage independently of a long track's length. Collisions
         // merely recompute the same immutable geometry, including invalid gaps.
         let slot = &self.segments[lo % self.segments.len()];
@@ -126,15 +144,19 @@ impl PreparedTrack<'_> {
 
 impl Track {
     pub(crate) fn prepare(&self, observer: Vec3, sound_speed: f64) -> PreparedTrack<'_> {
+        let arrivals: Vec<_> = self
+            .samples
+            .iter()
+            .map(|s| s.time + (s.xyz - observer).norm() / sound_speed)
+            .collect();
+        let ordered_arrivals = arrivals.windows(2).all(|pair| pair[0] < pair[1]);
         PreparedTrack {
             track: self,
             observer,
             sound_speed,
-            arrivals: self
-                .samples
-                .iter()
-                .map(|s| s.time + (s.xyz - observer).norm() / sound_speed)
-                .collect(),
+            arrivals,
+            ordered_arrivals,
+            arrival_hints: std::array::from_fn(|_| std::cell::Cell::new(usize::MAX)),
             segments: (0..self.samples.len().saturating_sub(1).min(64))
                 .map(|_| std::cell::Cell::new(None))
                 .collect(),
@@ -337,6 +359,38 @@ mod tests {
                             prepared.factor(arrival).map(f64::to_bits),
                             track.factor(observer, arrival, c).map(f64::to_bits),
                             "Prepared geometry changed a boundary, coverage gap or Doppler value"
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn prepared_hints_preserve_revisited_boundaries_and_unordered_arrivals() {
+        let observer = crate::demo::TRUTH.ecef();
+        let original = crate::demo::tracks().remove(0);
+        for unordered in [false, true] {
+            let mut track = original.clone();
+            if unordered {
+                // Invalid ordering must retain the original binary-search
+                // behavior, even if a previous hint appears to cover a time.
+                track.samples.swap(20, 24);
+            }
+            let prepared = track.prepare(observer, 340.39);
+            assert_eq!(prepared.ordered_arrivals, !unordered);
+            for offset in [0., 0.2, -0.2, 0., 0.9, -0.9] {
+                for &index in &[24, 1, 20, 65, 21, 2, 64, 24, 20, 0] {
+                    let boundary = prepared.arrivals[index];
+                    for arrival in [
+                        boundary.next_down(),
+                        boundary,
+                        boundary.next_up(),
+                        boundary + offset,
+                    ] {
+                        assert_eq!(
+                            prepared.factor(arrival).map(f64::to_bits),
+                            track.factor(observer, arrival, 340.39).map(f64::to_bits)
                         );
                     }
                 }

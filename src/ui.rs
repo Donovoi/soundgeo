@@ -192,6 +192,11 @@ impl App {
                         ui.label(format!("{name}: {}", state.label()));
                     }
                 });
+                if let Some(plan) = &activity.search_plan
+                    && plan != &self.status
+                {
+                    ui.add(egui::Label::new(plan).wrap());
+                }
                 ui.add(egui::Label::new(&self.status).wrap());
                 if busy {
                     if self.progress > 0. && self.progress < 1. && !cancelling {
@@ -715,6 +720,11 @@ impl App {
                         message.clone_from(&m);
                     }
                     if self.control.check().is_ok() {
+                        if m.contains("Doppler search plan:")
+                            && let Some(activity) = &mut self.activity
+                        {
+                            activity.search_plan = Some(m.clone());
+                        }
                         self.status = m;
                     }
                     self.progress = p;
@@ -2085,6 +2095,37 @@ mod video_workflow_tests {
                 ("Location search", StageState::NotRun)
             ]
         );
+    }
+
+    #[test]
+    fn doppler_search_plan_survives_queued_progress_and_resets_for_new_task() {
+        let mut app = App::initial(None);
+        let (tx, rx) = mpsc::channel();
+        app.receiver = Some(rx);
+        app.activity = Some(Activity::new("Location search"));
+        // The worker can send both messages before the UI renders a frame.
+        let plan = "Date 1/2: Doppler search plan: 36 batches, 139910174 hypotheses. Large searches can take hours.";
+        tx.send(Message::Progress(plan.into(), 0.42)).unwrap();
+        tx.send(Message::Progress("Flight proposal batch 1/36".into(), 0.43))
+            .unwrap();
+        app.poll();
+        assert_eq!(app.status, "Flight proposal batch 1/36");
+        assert_eq!(
+            app.activity.as_ref().unwrap().search_plan.as_deref(),
+            Some(plan)
+        );
+        let next = "Date 2/2: Doppler search plan: 4 batches, 10000000 hypotheses.";
+        tx.send(Message::Progress(next.into(), 0.42)).unwrap();
+        tx.send(Message::Progress("Refining the shared clock".into(), 0.6))
+            .unwrap();
+        app.poll();
+        assert_eq!(app.status, "Refining the shared clock");
+        assert_eq!(
+            app.activity.as_ref().unwrap().search_plan.as_deref(),
+            Some(next)
+        );
+        app.activity = Some(Activity::new("Downloading another recording"));
+        assert!(app.activity.as_ref().unwrap().search_plan.is_none());
     }
 
     #[test]

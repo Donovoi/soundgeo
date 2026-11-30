@@ -913,6 +913,22 @@ fn locate_inner(
         .iter()
         .filter(|batch| batch.hypotheses > 0)
         .count();
+    let total_hypotheses: u64 = partition
+        .batches
+        .iter()
+        .map(|batch| batch.hypotheses as u64)
+        .sum();
+    progress(
+        &format!(
+            "Doppler search plan: {active_count} batches, {total_hypotheses} hypotheses. Large searches can take hours; every batch is required before a location report. {}",
+            if checkpoints.is_some() {
+                "Completed batches will be saved for resume."
+            } else {
+                "Offline command-line searches can use --date-checkpoints to save completed batches."
+            }
+        ),
+        0.42,
+    );
     for (index, batch) in partition
         .batches
         .iter()

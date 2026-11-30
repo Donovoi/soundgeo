@@ -170,6 +170,24 @@ The fixed alpha.8 candidate completed the reviewed visual workflow and automatic
 flight downloads, but returned the same insufficient timing evidence. Its offline
 replay matched exactly. This test did not meet the 1 km target.
 
+A [complete Doppler follow-up](../validation/clutters-park-timeout-investigation.json)
+kept the same recording, reviewed 50 km area and possible date. Its screened
+candidate was 132.57 m from the reference, or 332.57 m including the fixed
+200 m allowance. Nine of twelve sounds matched separate flight tracks; the
+unchanged location screen passed. All 36 batches and 139,910,174 hypotheses
+completed in the Linux VM. The resumed attempt took 5.96 hours, and the two
+attempts together took 6.20 hours. A controlled interruption verified reuse of
+one completed batch. The earlier cutoff came from the test harness.
+
+The timing-only result remains insufficient evidence. Its evaluated grid included
+a point 45.06 m from the reference, and wider 1 km and 2 km aircraft-distance
+settings also failed the shuffled controls. A 5 km diagnostic reached its
+predeclared one-hour limit without a report. These distances describe the
+aircraft audibility model, not the location target. The physical reason for weak
+timing support remains unresolved. The successful Doppler result is conditional
+on the reviewed visual area, possible date, available flight data and unsurveyed
+microphone allowance. It adds no general accuracy estimate.
+
 The [validation record](../validation/README.md) preserves the original 250 m
 plans, failed tests, older wrong Doppler results, source records, and build checks.
 
