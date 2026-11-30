@@ -971,5 +971,21 @@
     "silence_mode": "supporting_evidence"
   },
   "normalized_job_note": "Paths shortened for reproducibility; original job SHA-256 and exact binary hashes are retained above.",
-  "conclusion": "The previous timing-only method did not establish reliable signal. Full Doppler completed and passed the frozen 1 km rule without the camera position or recording clock. Scoring and acceptance thresholds were unchanged."
+  "conclusion": "The previous timing-only method did not establish reliable signal. Full Doppler completed and passed the frozen 1 km rule without the camera position or recording clock. Scoring and acceptance thresholds were unchanged.",
+  "release_gate_followup": {
+    "initial_main_commit": "eec9a6be256e6281da4635d957489a46dc096a64",
+    "initial_main_workflow": "https://github.com/Donovoi/soundgeo/actions/runs/46359908936",
+    "initial_main_outcome": "Linux passed all349 tests and43 package checks; Windows failed two sample-archive tests; publication was skipped.",
+    "failed_tests": [
+      "sample_archive::tests::legacy_missing_ground_records_upgrade_once_without_rechecking_source_gaps",
+      "sample_archive::tests::legacy_missing_airborne_trace_uses_saved_recovery_sources_and_replays_offline"
+    ],
+    "fixture_issue": "The test server passed incomplete reads, EOF and swallowed I/O errors to its complete-request authorization assertion. An empty or aborted connection reproduces the same assertion and closes the listener.",
+    "limit": "The failed CI log did not preserve the incomplete request bytes or the swallowed read error; it does not establish which socket event occurred there.",
+    "fix": "Read bounded header chunks, retry interrupted reads, accept another connection after EOF or transient socket termination, and validate authorization only after complete headers. Complete-request authorization checks remain unchanged.",
+    "regression": "The original fixture fails a deliberately empty/aborted/fragmented socket test with the same authorization assertion. The repaired fixture passes that test plus header-size, EOF, interruption and timeout handling checks. The early VM fixture guard now runs these tests before full compilation.",
+    "production_code_unchanged": true,
+    "required_rust_test_count_after_followup": 351,
+    "final_qualification": "See the alpha.9 release receipts and the successful publication workflow for the exact final source revision."
+  }
 }

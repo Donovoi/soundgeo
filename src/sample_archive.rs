@@ -1131,6 +1131,32 @@ mod tests {
         );
         assert_eq!(std::fs::read_dir(parent).unwrap().count(), 1);
     }
+    fn fixture_request_headers(connection: &mut impl Read) -> std::io::Result<Option<String>> {
+        let mut request = Vec::new();
+        loop {
+            let mut buffer = [0; 2048];
+            let count = match connection.read(&mut buffer) {
+                Ok(0) => return Ok(None),
+                Ok(count) => count,
+                Err(error) if error.kind() == std::io::ErrorKind::Interrupted => continue,
+                Err(error) => return Err(error),
+            };
+            request.extend_from_slice(&buffer[..count]);
+            if request.len() > 8192 {
+                return Err(std::io::Error::new(
+                    std::io::ErrorKind::InvalidData,
+                    "Fixture request headers too large",
+                ));
+            }
+            if let Some(end) = request.windows(4).position(|bytes| bytes == b"\r\n\r\n") {
+                request.truncate(end + 4);
+                return String::from_utf8(request)
+                    .map(Some)
+                    .map_err(|error| std::io::Error::new(std::io::ErrorKind::InvalidData, error));
+            }
+        }
+    }
+
     struct Server {
         endpoint: String,
         stop: Arc<AtomicBool>,
@@ -1160,15 +1186,24 @@ mod tests {
                     connection
                         .set_read_timeout(Some(Duration::from_secs(3)))
                         .unwrap();
-                    let mut request = Vec::new();
-                    let mut byte = [0; 1];
-                    while !request.ends_with(b"\r\n\r\n") && request.len() < 8192 {
-                        if connection.read(&mut byte).unwrap_or(0) == 0 {
-                            break;
+                    // Cancelled clients can close a speculative connection before
+                    // sending headers. Keep accepting requests after that socket.
+                    let request = match fixture_request_headers(&mut connection) {
+                        Ok(Some(request)) => request,
+                        Ok(None) => continue,
+                        Err(error)
+                            if matches!(
+                                error.kind(),
+                                std::io::ErrorKind::WouldBlock
+                                    | std::io::ErrorKind::TimedOut
+                                    | std::io::ErrorKind::ConnectionReset
+                                    | std::io::ErrorKind::ConnectionAborted
+                            ) =>
+                        {
+                            continue;
                         }
-                        request.push(byte[0]);
-                    }
-                    let request = String::from_utf8(request).unwrap();
+                        Err(error) => panic!("Fixture request read failed: {error}"),
+                    };
                     assert!(
                         request
                             .to_lowercase()
@@ -1194,11 +1229,6 @@ mod tests {
                 thread: Some(thread),
             }
         }
-        fn client(&self) -> Client {
-            let mut client = Client::new().unwrap();
-            client.endpoint = self.endpoint.clone();
-            client
-        }
     }
     impl Drop for Server {
         fn drop(&mut self) {
@@ -1209,6 +1239,97 @@ mod tests {
             }
         }
     }
+    #[test]
+    fn sample_fixture_survives_aborted_requests_and_waits_for_complete_headers() {
+        let server = Server::new(|key| {
+            assert_eq!(key, "/adsbx-sample-data/fragmented");
+            (200, b"complete request".to_vec(), 0)
+        });
+        let address = server.endpoint.strip_prefix("http://").unwrap();
+        // A connection that never sends a request, followed by truncated headers.
+        drop(std::net::TcpStream::connect(address).unwrap());
+        let mut abandoned = std::net::TcpStream::connect(address).unwrap();
+        abandoned
+            .write_all(b"GET /unfinished HTTP/1.1\r\n")
+            .unwrap();
+        abandoned.shutdown(std::net::Shutdown::Both).unwrap();
+        drop(abandoned);
+
+        let mut connection = std::net::TcpStream::connect(address).unwrap();
+        connection
+            .set_read_timeout(Some(Duration::from_millis(150)))
+            .unwrap();
+        connection
+            .write_all(b"GET /adsbx-sample-data/fragmented HTTP/1.1\r\nHost: localhost\r\n")
+            .unwrap();
+        let early = connection.read(&mut [0; 1]);
+        assert!(
+            matches!(early, Err(error) if matches!(error.kind(), std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut)),
+            "Fixture responded before the complete signed request"
+        );
+        connection
+            .write_all(b"Authorization: AWS4-HMAC-SHA256 fixture\r\n\r\n")
+            .unwrap();
+        connection
+            .set_read_timeout(Some(Duration::from_secs(10)))
+            .unwrap();
+        let mut response = Vec::new();
+        connection.read_to_end(&mut response).unwrap();
+        assert!(response.ends_with(b"complete request"));
+        assert_eq!(server.calls.load(Ordering::Relaxed), 1);
+    }
+
+    #[test]
+    fn sample_fixture_keeps_header_limits_and_read_errors() {
+        assert!(fixture_request_headers(&mut &b""[..]).unwrap().is_none());
+        assert!(
+            fixture_request_headers(&mut &b"GET /partial HTTP/1.1\r\n"[..])
+                .unwrap()
+                .is_none()
+        );
+        let oversized = vec![b'x'; 8193];
+        assert_eq!(
+            fixture_request_headers(&mut oversized.as_slice())
+                .unwrap_err()
+                .kind(),
+            std::io::ErrorKind::InvalidData
+        );
+        struct InterruptedThenRequest(bool);
+        impl Read for InterruptedThenRequest {
+            fn read(&mut self, buffer: &mut [u8]) -> std::io::Result<usize> {
+                if !self.0 {
+                    self.0 = true;
+                    return Err(std::io::ErrorKind::Interrupted.into());
+                }
+                let request = b"GET / HTTP/1.1\r\n\r\n";
+                buffer[..request.len()].copy_from_slice(request);
+                Ok(request.len())
+            }
+        }
+        assert_eq!(
+            fixture_request_headers(&mut InterruptedThenRequest(false)).unwrap(),
+            Some("GET / HTTP/1.1\r\n\r\n".to_string())
+        );
+        struct TimedOut;
+        impl Read for TimedOut {
+            fn read(&mut self, _: &mut [u8]) -> std::io::Result<usize> {
+                Err(std::io::ErrorKind::TimedOut.into())
+            }
+        }
+        assert_eq!(
+            fixture_request_headers(&mut TimedOut).unwrap_err().kind(),
+            std::io::ErrorKind::TimedOut
+        );
+    }
+
+    impl Server {
+        fn client(&self) -> Client {
+            let mut client = Client::new().unwrap();
+            client.endpoint = self.endpoint.clone();
+            client
+        }
+    }
+
     fn fixture(key: &str) -> (u16, Vec<u8>, u64) {
         let name = key.rsplit('/').next().unwrap();
         let value = if key.contains("/readsb-hist/") {
