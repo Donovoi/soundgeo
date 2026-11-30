@@ -609,6 +609,7 @@ Use consistent altitude units and reference levels.
 The program reports missing dates and damaged files. It can use a complete cache without an internet connection.
 
 Doppler reports the total planned hypotheses and batches before matching.
+The desktop keeps this summary visible beside live progress.
 A broad area with an unknown recording time can take hours. Every planned
 batch must finish before a location report is available.
 

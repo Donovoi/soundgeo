@@ -1,0 +1,975 @@
+{
+  "schema_version": 1,
+  "status": "complete",
+  "source_video": "https://www.youtube.com/watch?v=EdUxDh3iPX4",
+  "previous_record": "combined-visual-audio-20261122.json",
+  "scope": "Same public Clutter's Park recording; reviewed 50 km visual area and possible date 2026-11-22. Camera coordinates, source title, description and recording clock withheld from SoundGeo. Reviewer knows reference; not double-blind.",
+  "inputs": {
+    "media_sha256": "0e645eb9b90f7210a6ae9a84c3a1bfa4bacbde80fec916f15fe1a1841589e5ed",
+    "section_seconds": [
+      180,
+      3780
+    ],
+    "flight_csv_sha256": "19b965dc935ebc8651c2e409d1c460271488b01b9248c84952d6bcc13e13107c",
+    "flight_rows": 956967,
+    "webtrak_chunks": 2880,
+    "raw_and_metadata_hashes_verified": 5760,
+    "flight_coverage_complete_per_provider_manifest": true,
+    "terrain": "No DEM supplied; unchanged 0 m EGM96 fallback. This does not establish microphone elevation.",
+    "bounds": {
+      "south": 33.492849197040634,
+      "north": 34.39217080295936,
+      "west": -118.95099488676075,
+      "east": -117.86694511323924
+    }
+  },
+  "primary_timing_reproduction": {
+    "release": "v0.4.0-alpha.8",
+    "linux_cli_sha256": "80a63a7b3274f73fb1276429999ee7ae666bba84dddc6e876485b8efd9faf680",
+    "native_status": "insufficient_evidence",
+    "report_sha256": "b104dfda351d8e85efbaf53bcdfa0949d75387457a891b7c0d52898e7f5c7e96",
+    "duration_s": 3599.9935,
+    "peaks": 121,
+    "raw_lead": {
+      "latitude": 33.95369559211341,
+      "longitude": -118.39548679386166,
+      "offset_utc": 1795321353.4295347,
+      "log_likelihood_ratio": 9.841849888979368,
+      "distance_m": 2932.2629420609724,
+      "matched_pair_count": 13
+    },
+    "controls": [
+      10.920442041446053,
+      10.229088122588479,
+      11.103581308781033,
+      10.527062107234052,
+      10.772278812038111,
+      10.525837144865813,
+      9.396125322105267,
+      9.676275430738452,
+      9.592000574146162,
+      12.093869524688529,
+      12.301104859449087,
+      10.833483533682115,
+      10.02517234808903,
+      10.45842338211147,
+      9.783373723625836,
+      9.337978823167534,
+      9.513347903825013,
+      10.35946402956208,
+      11.360243593611044
+    ],
+    "controls_at_or_above_lead": 13,
+    "passes_1km_rule": false,
+    "platform_comparison": "Same native outcome, leading candidate and all 19 control scores as Windows. Five tiny floating-point differences in other timing fields prevent claiming whole-report bit identity."
+  },
+  "saved_grid_diagnosis": {
+    "scope": "Posthoc evaluator-only distances; no reference supplied to app.",
+    "nearest_evaluated_distance_m": 45.05863946210614,
+    "nearest_score": 6.102721967255222,
+    "points_within_1km": 7,
+    "best_score_within_1km": 7.35774693316486,
+    "finding": "The reference area was evaluated but did not have strong timing support. The leading result did not beat shuffled controls."
+  },
+  "timing_distance_sensitivity": {
+    "scope": "Exploratory changes to aircraft audibility distance, not the localization target. Original 500 m primary result preserved; no radius selected using reference.",
+    "runs": [
+      {
+        "distance_m": 1000,
+        "exit_code": 3,
+        "seconds": 237.89116859436035,
+        "reason": "completed",
+        "cpu_affinity": [
+          2,
+          3
+        ],
+        "native_status": "insufficient_evidence",
+        "raw_lead": {
+          "latitude": 33.95816982895878,
+          "longitude": -118.39548679386166,
+          "offset_utc": 1795310376.4183664,
+          "log_likelihood_ratio": 10.36092379879341,
+          "distance_m": 3371.05090277773,
+          "matched_pair_count": 15
+        },
+        "control_maximum": 12.519535893086392,
+        "control_count": 19,
+        "passes_1km_rule": false,
+        "report_sha256": "7b60708567f976f89dce8db23a8a1e24d85baa63298f8522ebec1b63d1a057a8"
+      },
+      {
+        "distance_m": 2000,
+        "exit_code": 3,
+        "seconds": 983.5565459728241,
+        "reason": "completed",
+        "cpu_affinity": [
+          2,
+          3
+        ],
+        "native_status": "insufficient_evidence",
+        "raw_lead": {
+          "latitude": 34.293737592361296,
+          "longitude": -118.417059923683,
+          "offset_utc": 1795376340.9018059,
+          "log_likelihood_ratio": 12.763141972255823,
+          "distance_m": 40345.15612013827,
+          "matched_pair_count": 13
+        },
+        "control_maximum": 14.600453050369799,
+        "control_count": 19,
+        "passes_1km_rule": false,
+        "report_sha256": "c589a8a49b62e75e0d15a5ee54afc31f8461cbb5e159c006e76322af338172ce"
+      },
+      {
+        "distance_m": 5000,
+        "exit_code": null,
+        "seconds": 3600.0105624198914,
+        "reason": "exploratory diagnostic time limit",
+        "cpu_affinity": [
+          2,
+          3
+        ],
+        "report_exists": false,
+        "accuracy_result": "none: diagnostic time limit before completing all controls"
+      }
+    ]
+  },
+  "doppler_timeout": {
+    "original_cutoff_minutes": 90,
+    "original_last_progress": "batch 3/36, anchor 8/8, track 577/5500, 3,875,884 hypotheses",
+    "planned_hypotheses": 139910174,
+    "planned_batches": 36,
+    "reason": "External harness time limit interrupted a large, advancing search. No evidence of a deadlock.",
+    "profile": {
+      "sample_count": 53404,
+      "prepared_track_factor_percent": 42.29,
+      "sampled_curve_fit_percent": 10.45,
+      "track_cpa_near_percent": 8.06
+    }
+  },
+  "changes": [
+    "Allow single-date offline Doppler proposal checkpoints, including automatically resolved cached date; retain input-integrity checks.",
+    "Cache exact arrival-segment lookup hints with boundary and ordering checks; fitting arithmetic, scoring and thresholds unchanged.",
+    "Show total Doppler hypotheses and batches and explain that large searches can take hours; document resume.",
+    "Keep the Doppler workload summary visible alongside live progress; queued updates must not erase it, and a new task resets it."
+  ],
+  "performance": {
+    "scope": "One fixed-work prefix, two VM CPUs, identical 557,714 hypotheses; no complete-run speed claim.",
+    "baseline_matching_cpu_s": 348.38000000000005,
+    "fixed_matching_cpu_s": 327.28999999999996,
+    "cpu_reduction_percent": 6.053734427923551
+  },
+  "qualification": [
+    {
+      "platform": "windows",
+      "run_id": 46322602615,
+      "job_id": 141533979672,
+      "source_commit": "cd61e11808f9e5077d8db1c7e6f608c6538d9520",
+      "source_tree": "00c1bbfbfc98fd5a89c5617220d198e0f091c2c5",
+      "rust_tests": 347,
+      "source_test_inventory_match": true,
+      "packaged_checks": 53,
+      "passed": true,
+      "scope": "Windows CI VM qualification of the single EXE. Full Rust test names and count independently audited in WSL; field accuracy separate.",
+      "artifact_sha256": "82cf6b0855f6bfe39969d6fd7cc213423e08013a6c3506ef123e95ed8a782e1d"
+    },
+    {
+      "platform": "linux",
+      "run_id": 46322602615,
+      "job_id": 141533979853,
+      "source_commit": "cd61e11808f9e5077d8db1c7e6f608c6538d9520",
+      "source_tree": "00c1bbfbfc98fd5a89c5617220d198e0f091c2c5",
+      "rust_tests": 347,
+      "source_test_inventory_match": true,
+      "packaged_checks": 43,
+      "passed": true,
+      "scope": "Linux CI VM qualification. Exact source names and count independently audited in WSL. Field accuracy is assessed separately.",
+      "artifact_sha256": "33438c76c07f182715a810c391c4ee4f7224056209f2651b8d808de8699e9cda"
+    }
+  ],
+  "evaluator_correction": {
+    "recorded_utc": "2026-11-30T00:04:30.947072+00:00",
+    "evaluator_sha256": "cec076d673ff7238919bc5bfb65cd04e23d6f8d90a69ae1f721b64e96efe6de6",
+    "correction": "The earlier evaluator looked for doppler_assessment.region, which is not part of the Doppler schema. Revision2 maps the leading candidate only when native status and Doppler assessment pass. Timing uses its screened region.",
+    "before_complete_doppler_result": true,
+    "accuracy_threshold_m": 1000,
+    "reference_allowance_m": 200,
+    "thresholds_changed": false,
+    "older_evaluators_preserved": true,
+    "tests": [
+      {
+        "name": "accepted_doppler_center",
+        "passed": true
+      },
+      {
+        "name": "ambiguous",
+        "passed": true
+      },
+      {
+        "name": "insufficient_evidence",
+        "passed": true
+      },
+      {
+        "name": "missing_assessment",
+        "passed": true
+      },
+      {
+        "name": "failed_native_screen",
+        "passed": true
+      },
+      {
+        "name": "incomplete_competitor_evidence",
+        "passed": true
+      },
+      {
+        "name": "no_candidate",
+        "passed": true
+      },
+      {
+        "name": "reference_allowance_at_799m",
+        "passed": true
+      },
+      {
+        "name": "reference_allowance_at_801m",
+        "passed": true
+      },
+      {
+        "name": "reference_allowance_at_1001m",
+        "passed": true
+      },
+      {
+        "name": "timing_uses_screened_region_not_raw_candidate",
+        "passed": true
+      },
+      {
+        "name": "timing_missing_region",
+        "passed": true
+      },
+      {
+        "name": "timing_failed_screen",
+        "passed": true
+      },
+      {
+        "name": "timing_ambiguous_native_status",
+        "passed": true
+      },
+      {
+        "name": "released_timing_baseline_unchanged",
+        "passed": true
+      }
+    ]
+  },
+  "full_doppler_retest": {
+    "status": "complete",
+    "source_commit": "be33920188be0f5f178634c1d166fbd249bda4b2",
+    "executable_sha256": "ecaaa43b3fcad50e55633a0b375872be2c5a82da2c70e7f0f68fbc37fea72db0",
+    "job_sha256": "142ea6c8d7c32e1daeb8ba8d98430e7b355e0921617ecbc81800aa323d6c364e",
+    "worker_count": 4,
+    "planned_batches": 36,
+    "planned_hypotheses": 139910174,
+    "timeout": "No 90-minute harness cutoff; all batches required",
+    "recovery": {
+      "checkpoint_hashes_unchanged": true,
+      "reused_completed_batches": 1,
+      "same_executable_sha256": "ecaaa43b3fcad50e55633a0b375872be2c5a82da2c70e7f0f68fbc37fea72db0",
+      "same_job_sha256": "142ea6c8d7c32e1daeb8ba8d98430e7b355e0921617ecbc81800aa323d6c364e",
+      "no_partial_report": true
+    },
+    "source_tree": "9d1aea2ebf3b0ff55dfb1b434f33da61e56cd55a",
+    "equivalent_remote_commit": "41857bf4b040e888a28b355a55cb13e7119c114f",
+    "evaluation": {
+      "evaluation_revision": 2,
+      "native_status": "candidates_found",
+      "method": "indexed_flight_corridors_time_batches",
+      "reference_supplied_to_app": false,
+      "reference_allowance_m": 200,
+      "warnings": [
+        "Experimental: candidate rankings are not calibrated location probabilities or a verified fix.",
+        "Visual-assisted search: a user reviewed the area for Los Angeles International Airport (50 km search radius). Results are conditional on this visual prior and are separate from audio-only validation. The area is a search scope, not a measured location error.",
+        "LAX public airport data covers its local radar area. Altitudes are converted from MSL to WGS84 using EGM96; their original sensor/pressure provenance is unknown. Recorded coverage does not establish that every flight is present.",
+        "215 flight segments have unknown aircraft type. Load the type catalog or use propeller-only mode to exclude unclassified aircraft.",
+        "Flight positions use a centered 10-second local linear fit to reduce quantization noise. Track endpoints, gaps and timestamps are preserved; curved/accelerating motion may still incur model error.",
+        "Completed all 36 flight-timestamp proposal batches, including 0 empty batches. Each batch fits the 5000000 hypothesis budget. All flight tracks remained available for matching and refinement. Recording clock settings were unchanged.",
+        "Overlapping curves and connected slow fragments were counted as one sound. Matching can select a retained alternative, but it cannot count alternatives as independent flights. The full activity interval is excluded from quiet-gap evidence.",
+        "Quiet-gap constraints compare known propeller aircraft passing closer than 80% of the detected flyovers' minimum slant range. Audibility is an assumption: strict mode can reject the true location. Unknown aircraft are not negative evidence.",
+        "Some candidates leave detections unmatched. Only explicitly indexed matches support a candidate; the other sounds may be unrelated or lack reference data. The location screen requires a two-thirds consensus and checks competing locations.",
+        "The strongest 8 of 12 detections seed the bounded search; all retained detections are available as corroborating evidence. Weak anchors can therefore be missed.",
+        "Doppler location screen: 9 of 12 sounds support the leading fit; 8 required. Clock alternatives remain: false. The 1 km screen compares curve support across retained search evidence. Reasons: none. This experimental screen is not a calibrated accuracy guarantee.",
+        "Missing/void terrain used the configured fallback height of 0 m (Egm96). Candidate heights are WGS84 ellipsoid heights.",
+        "Wind, variable engine pitch, moving microphones, edited audio, sparse flight coverage, and altitude error can invalidate matches. Quiet-gap constraints depend on an explicit audibility assumption."
+      ],
+      "screen": null,
+      "explanation": null,
+      "doppler_assessment": {
+        "policy": "doppler-location-1km-v1",
+        "location_radius_m": 1000.0,
+        "competitive_support_fraction": 0.9,
+        "required_matches": 8,
+        "matched_events": 9,
+        "unmatched_event_indices": [
+          1,
+          3,
+          6
+        ],
+        "best_curve_support": 6.336446092349515,
+        "competitor_evidence_complete": true,
+        "clock_ambiguous": false,
+        "distant_competitors": [],
+        "reasons": [],
+        "passes": true
+      },
+      "screened_region": null,
+      "accepted_location_center": {
+        "latitude": 33.93129076872702,
+        "longitude": -118.41016617591218
+      },
+      "center_schema_mapping": "leading Doppler candidate, only after the native 1 km assessment passes",
+      "candidate_count": 10,
+      "raw_candidates": [
+        {
+          "latitude": 33.93129076872702,
+          "longitude": -118.41016617591218,
+          "recording_start_unix": 1795368278.905844,
+          "recording_clock_rate": 1.0001757812499998,
+          "relative_error_percent": 0.9800015086058294,
+          "distance_m": 132.5662067430384,
+          "matched_pair_count": 9
+        },
+        {
+          "latitude": 33.942356257342574,
+          "longitude": -118.411972850651,
+          "recording_start_unix": 1795368278.5196278,
+          "recording_clock_rate": 1.0003125,
+          "relative_error_percent": 0.9693645765152539,
+          "distance_m": 1270.7664219416888,
+          "matched_pair_count": 8
+        },
+        {
+          "latitude": 33.94202850674989,
+          "longitude": -118.40692680559859,
+          "recording_start_unix": 1795368274.3230975,
+          "recording_clock_rate": 0.9999414062500002,
+          "relative_error_percent": 0.9933498797694392,
+          "distance_m": 1304.9428346218554,
+          "matched_pair_count": 7
+        },
+        {
+          "latitude": 33.94159142498933,
+          "longitude": -118.41967148107804,
+          "recording_start_unix": 1795368285.9173858,
+          "recording_clock_rate": 0.9999609375,
+          "relative_error_percent": 0.9997279310249552,
+          "distance_m": 1402.7005741384685,
+          "matched_pair_count": 6
+        },
+        {
+          "latitude": 33.94180683550612,
+          "longitude": -118.41628175643211,
+          "recording_start_unix": 1795368282.3175142,
+          "recording_clock_rate": 1.0002929687500002,
+          "relative_error_percent": 0.9994731414649645,
+          "distance_m": 1285.831973320178,
+          "matched_pair_count": 6
+        },
+        {
+          "latitude": 33.9301807506465,
+          "longitude": -118.41366743224667,
+          "recording_start_unix": 1795368282.2339673,
+          "recording_clock_rate": 1.0003125,
+          "relative_error_percent": 0.98433582761495,
+          "distance_m": 213.63405713749367,
+          "matched_pair_count": 6
+        },
+        {
+          "latitude": 33.93228289801994,
+          "longitude": -118.40616038802136,
+          "recording_start_unix": 1795368275.1585357,
+          "recording_clock_rate": 0.99978515625,
+          "relative_error_percent": 0.8711707352911692,
+          "distance_m": 518.2397885851675,
+          "matched_pair_count": 6
+        },
+        {
+          "latitude": 33.930048059941875,
+          "longitude": -118.42042508416769,
+          "recording_start_unix": 1795368288.2007704,
+          "recording_clock_rate": 0.9998632812500001,
+          "relative_error_percent": 0.93285939344407,
+          "distance_m": 825.898873405882,
+          "matched_pair_count": 5
+        },
+        {
+          "latitude": 33.941162911849744,
+          "longitude": -118.42407044418557,
+          "recording_start_unix": 1795368289.7107744,
+          "recording_clock_rate": 1.0000585937500002,
+          "relative_error_percent": 0.9780300954105138,
+          "distance_m": 1621.9376617122005,
+          "matched_pair_count": 5
+        },
+        {
+          "latitude": 33.93022517357726,
+          "longitude": -118.4177083406959,
+          "recording_start_unix": 1795368286.117336,
+          "recording_clock_rate": 0.9998828125,
+          "relative_error_percent": 0.8509106940231805,
+          "distance_m": 574.7839514840554,
+          "matched_pair_count": 5
+        }
+      ],
+      "accepted_center_distance_m": 132.5662067430384,
+      "distance_plus_reference_allowance_m": 332.5662067430384,
+      "criterion": "Native candidates_found and native method screen passed; accepted center distance plus fixed 200 m reference allowance <= 1000 m. Raw or ambiguous candidates do not pass.",
+      "passes_frozen_1km_rule": true,
+      "report_sha256": "65332e76f31a475939fe01545b5035ccea8a1c97d5279761ba2eee074ffd3e6a",
+      "evaluator_sha256": "cec076d673ff7238919bc5bfb65cd04e23d6f8d90a69ae1f721b64e96efe6de6"
+    },
+    "completion_audit": {
+      "report_sha256": "65332e76f31a475939fe01545b5035ccea8a1c97d5279761ba2eee074ffd3e6a",
+      "all_frozen_inputs_unchanged": true,
+      "verified_sha256": {
+        "executable": "ecaaa43b3fcad50e55633a0b375872be2c5a82da2c70e7f0f68fbc37fea72db0",
+        "job": "142ea6c8d7c32e1daeb8ba8d98430e7b355e0921617ecbc81800aa323d6c364e",
+        "media": "0e645eb9b90f7210a6ae9a84c3a1bfa4bacbde80fec916f15fe1a1841589e5ed",
+        "flight_csv": "19b965dc935ebc8651c2e409d1c460271488b01b9248c84952d6bcc13e13107c",
+        "ffmpeg": "bdf6aabffdba7411edff8d36c389d695257fcdf823d196020176e117612862f6"
+      },
+      "completed_batches": 36,
+      "reused_batches_in_final_attempt": 1,
+      "planned_and_completed_hypotheses": 139910174,
+      "final_attempt_seconds": 21472.170438809,
+      "total_attempt_seconds": 22324.53131576,
+      "exit_code": 0,
+      "unique_matched_events": 9,
+      "unique_base_aircraft_ids": 9,
+      "matching_source_unchanged_from_frozen_run": true
+    },
+    "partitions": [
+      {
+        "complete": true,
+        "max_hypotheses_per_batch": 5000000,
+        "batches": [
+          {
+            "emission_from_unix": 1795305600.0,
+            "emission_to_unix": 1795306949.984375,
+            "hypotheses": 4201861
+          },
+          {
+            "emission_from_unix": 1795306949.984375,
+            "emission_to_unix": 1795308299.96875,
+            "hypotheses": 4279372
+          },
+          {
+            "emission_from_unix": 1795308299.96875,
+            "emission_to_unix": 1795309649.953125,
+            "hypotheses": 3919715
+          },
+          {
+            "emission_from_unix": 1795309649.953125,
+            "emission_to_unix": 1795310999.9375,
+            "hypotheses": 2825156
+          },
+          {
+            "emission_from_unix": 1795310999.9375,
+            "emission_to_unix": 1795313699.90625,
+            "hypotheses": 4828265
+          },
+          {
+            "emission_from_unix": 1795313699.90625,
+            "emission_to_unix": 1795316399.875,
+            "hypotheses": 4440905
+          },
+          {
+            "emission_from_unix": 1795316399.875,
+            "emission_to_unix": 1795319099.84375,
+            "hypotheses": 4082433
+          },
+          {
+            "emission_from_unix": 1795319099.84375,
+            "emission_to_unix": 1795321799.8125,
+            "hypotheses": 4163996
+          },
+          {
+            "emission_from_unix": 1795321799.8125,
+            "emission_to_unix": 1795324499.78125,
+            "hypotheses": 3714349
+          },
+          {
+            "emission_from_unix": 1795324499.78125,
+            "emission_to_unix": 1795327199.75,
+            "hypotheses": 3663910
+          },
+          {
+            "emission_from_unix": 1795327199.75,
+            "emission_to_unix": 1795332599.6875,
+            "hypotheses": 4586064
+          },
+          {
+            "emission_from_unix": 1795332599.6875,
+            "emission_to_unix": 1795337999.625,
+            "hypotheses": 3528763
+          },
+          {
+            "emission_from_unix": 1795337999.625,
+            "emission_to_unix": 1795348799.5,
+            "hypotheses": 1856581
+          },
+          {
+            "emission_from_unix": 1795348799.5,
+            "emission_to_unix": 1795359599.375,
+            "hypotheses": 3609330
+          },
+          {
+            "emission_from_unix": 1795359599.375,
+            "emission_to_unix": 1795362299.34375,
+            "hypotheses": 2960064
+          },
+          {
+            "emission_from_unix": 1795362299.34375,
+            "emission_to_unix": 1795364999.3125,
+            "hypotheses": 3546882
+          },
+          {
+            "emission_from_unix": 1795364999.3125,
+            "emission_to_unix": 1795366349.296875,
+            "hypotheses": 2358328
+          },
+          {
+            "emission_from_unix": 1795366349.296875,
+            "emission_to_unix": 1795367699.28125,
+            "hypotheses": 2703566
+          },
+          {
+            "emission_from_unix": 1795367699.28125,
+            "emission_to_unix": 1795369049.265625,
+            "hypotheses": 3173071
+          },
+          {
+            "emission_from_unix": 1795369049.265625,
+            "emission_to_unix": 1795370399.25,
+            "hypotheses": 3497413
+          },
+          {
+            "emission_from_unix": 1795370399.25,
+            "emission_to_unix": 1795371749.234375,
+            "hypotheses": 4152132
+          },
+          {
+            "emission_from_unix": 1795371749.234375,
+            "emission_to_unix": 1795373099.21875,
+            "hypotheses": 4420661
+          },
+          {
+            "emission_from_unix": 1795373099.21875,
+            "emission_to_unix": 1795374449.203125,
+            "hypotheses": 3967987
+          },
+          {
+            "emission_from_unix": 1795374449.203125,
+            "emission_to_unix": 1795375799.1875,
+            "hypotheses": 4382322
+          },
+          {
+            "emission_from_unix": 1795375799.1875,
+            "emission_to_unix": 1795377149.171875,
+            "hypotheses": 4722710
+          },
+          {
+            "emission_from_unix": 1795377149.171875,
+            "emission_to_unix": 1795378499.15625,
+            "hypotheses": 4850548
+          },
+          {
+            "emission_from_unix": 1795378499.15625,
+            "emission_to_unix": 1795379849.140625,
+            "hypotheses": 4615121
+          },
+          {
+            "emission_from_unix": 1795379849.140625,
+            "emission_to_unix": 1795381199.125,
+            "hypotheses": 3832537
+          },
+          {
+            "emission_from_unix": 1795381199.125,
+            "emission_to_unix": 1795382549.109375,
+            "hypotheses": 4293283
+          },
+          {
+            "emission_from_unix": 1795382549.109375,
+            "emission_to_unix": 1795383899.09375,
+            "hypotheses": 4181660
+          },
+          {
+            "emission_from_unix": 1795383899.09375,
+            "emission_to_unix": 1795385249.078125,
+            "hypotheses": 4143050
+          },
+          {
+            "emission_from_unix": 1795385249.078125,
+            "emission_to_unix": 1795386599.0625,
+            "hypotheses": 4198998
+          },
+          {
+            "emission_from_unix": 1795386599.0625,
+            "emission_to_unix": 1795387949.046875,
+            "hypotheses": 4115585
+          },
+          {
+            "emission_from_unix": 1795387949.046875,
+            "emission_to_unix": 1795389299.03125,
+            "hypotheses": 4191327
+          },
+          {
+            "emission_from_unix": 1795389299.03125,
+            "emission_to_unix": 1795390649.015625,
+            "hypotheses": 3713319
+          },
+          {
+            "emission_from_unix": 1795390649.015625,
+            "emission_to_unix": 1795391999.0000002,
+            "hypotheses": 4188910
+          }
+        ]
+      }
+    ],
+    "candidate_support": {
+      "scope": "Evaluator-only summaries; acceptance threshold unchanged",
+      "retained_candidates": [
+        {
+          "distance_from_reference_m": 132.5662067430384,
+          "matches": 9,
+          "curve_support": 6.336446092349515,
+          "support_fraction_of_leader": 1.0,
+          "relative_error_percent": 0.9800015086058294
+        },
+        {
+          "distance_from_reference_m": 1270.7664219416888,
+          "matches": 8,
+          "curve_support": 5.356421522450915,
+          "support_fraction_of_leader": 0.8453352943250223,
+          "relative_error_percent": 0.9693645765152539
+        },
+        {
+          "distance_from_reference_m": 1304.9428346218554,
+          "matches": 7,
+          "curve_support": 4.969675631896582,
+          "support_fraction_of_leader": 0.7843001517675433,
+          "relative_error_percent": 0.9933498797694392
+        },
+        {
+          "distance_from_reference_m": 1402.7005741384685,
+          "matches": 6,
+          "curve_support": 4.3280082759134535,
+          "support_fraction_of_leader": 0.6830340245676507,
+          "relative_error_percent": 0.9997279310249552
+        },
+        {
+          "distance_from_reference_m": 1285.831973320178,
+          "matches": 6,
+          "curve_support": 4.208007294178157,
+          "support_fraction_of_leader": 0.664095809046464,
+          "relative_error_percent": 0.9994731414649645
+        },
+        {
+          "distance_from_reference_m": 213.63405713749367,
+          "matches": 6,
+          "curve_support": 4.163772683511479,
+          "support_fraction_of_leader": 0.6571148279062495,
+          "relative_error_percent": 0.98433582761495
+        },
+        {
+          "distance_from_reference_m": 518.2397885851675,
+          "matches": 6,
+          "curve_support": 4.134292872725794,
+          "support_fraction_of_leader": 0.652462407550101,
+          "relative_error_percent": 0.8711707352911692
+        },
+        {
+          "distance_from_reference_m": 825.898873405882,
+          "matches": 5,
+          "curve_support": 4.03496921579767,
+          "support_fraction_of_leader": 0.6367874289452888,
+          "relative_error_percent": 0.93285939344407
+        },
+        {
+          "distance_from_reference_m": 1621.9376617122005,
+          "matches": 5,
+          "curve_support": 3.9817493171986142,
+          "support_fraction_of_leader": 0.6283884150779867,
+          "relative_error_percent": 0.9780300954105138
+        },
+        {
+          "distance_from_reference_m": 574.7839514840554,
+          "matches": 5,
+          "curve_support": 3.7221399496242693,
+          "support_fraction_of_leader": 0.5874175989784398,
+          "relative_error_percent": 0.8509106940231805
+        }
+      ],
+      "prelimit_competition": {
+        "complete": true,
+        "fits": [
+          {
+            "latitude": 33.93129076872702,
+            "longitude": -118.41016617591218,
+            "recording_start_unix": 1795368278.905844,
+            "recording_clock_rate": 1.0001757812499998,
+            "matches": 9,
+            "curve_support": 6.336446092349515,
+            "relative_error_percent": 0.9800015086058294
+          },
+          {
+            "latitude": 33.93138100590575,
+            "longitude": -118.40955049921402,
+            "recording_start_unix": 1795368277.9013927,
+            "recording_clock_rate": 1.0003710937499999,
+            "matches": 9,
+            "curve_support": 6.230282541315187,
+            "relative_error_percent": 0.9958802538690733
+          },
+          {
+            "latitude": 33.931414573754616,
+            "longitude": -118.41038444943658,
+            "recording_start_unix": 1795368278.6056268,
+            "recording_clock_rate": 1.0002343749999998,
+            "matches": 8,
+            "curve_support": 5.932814178992474,
+            "relative_error_percent": 0.8883183874349482
+          },
+          {
+            "latitude": 33.93129076872702,
+            "longitude": -118.4102338436677,
+            "recording_start_unix": 1795368279.201135,
+            "recording_clock_rate": 1.0000195312499998,
+            "matches": 8,
+            "curve_support": 5.866274766414885,
+            "relative_error_percent": 0.9363169591386655
+          }
+        ]
+      }
+    },
+    "leading_matches": [
+      {
+        "event_index": 0,
+        "event_variant": 1,
+        "aircraft": "lax4:102706775/0",
+        "rmse_hz": 16.560940497713673,
+        "fitted_tone_hz": 1915.4113690722372,
+        "coverage": 1.0,
+        "linear_baseline_rmse_hz": 26.986414381840497
+      },
+      {
+        "event_index": 2,
+        "event_variant": 1,
+        "aircraft": "lax4:102706895/0",
+        "rmse_hz": 18.215933690527525,
+        "fitted_tone_hz": 2350.3016516252915,
+        "coverage": 1.0,
+        "linear_baseline_rmse_hz": 45.1966749656388
+      },
+      {
+        "event_index": 4,
+        "event_variant": 0,
+        "aircraft": "lax4:102706875/0",
+        "rmse_hz": 16.28585452353318,
+        "fitted_tone_hz": 1194.0565871376887,
+        "coverage": 1.0,
+        "linear_baseline_rmse_hz": 28.576838516445616
+      },
+      {
+        "event_index": 5,
+        "event_variant": 1,
+        "aircraft": "lax4:102706901/0",
+        "rmse_hz": 13.976308323455353,
+        "fitted_tone_hz": 2303.154457270861,
+        "coverage": 1.0,
+        "linear_baseline_rmse_hz": 26.84741427428677
+      },
+      {
+        "event_index": 7,
+        "event_variant": 0,
+        "aircraft": "lax4:102706970/0",
+        "rmse_hz": 8.412119654342707,
+        "fitted_tone_hz": 2021.121064546153,
+        "coverage": 1.0,
+        "linear_baseline_rmse_hz": 14.312073497442833
+      },
+      {
+        "event_index": 8,
+        "event_variant": 0,
+        "aircraft": "lax4:102707136/0",
+        "rmse_hz": 12.795139421212962,
+        "fitted_tone_hz": 1128.866975946524,
+        "coverage": 1.0,
+        "linear_baseline_rmse_hz": 22.673980247078394
+      },
+      {
+        "event_index": 9,
+        "event_variant": 0,
+        "aircraft": "lax4:102708361/0",
+        "rmse_hz": 1.021694339708958,
+        "fitted_tone_hz": 114.13861011961615,
+        "coverage": 1.0,
+        "linear_baseline_rmse_hz": 4.647343333196322
+      },
+      {
+        "event_index": 10,
+        "event_variant": 0,
+        "aircraft": "lax4:102708463/0",
+        "rmse_hz": 8.338863652417086,
+        "fitted_tone_hz": 676.658031141177,
+        "coverage": 1.0,
+        "linear_baseline_rmse_hz": 11.921953363373332
+      },
+      {
+        "event_index": 11,
+        "event_variant": 0,
+        "aircraft": "lax4:102707115/0",
+        "rmse_hz": 10.047746059275097,
+        "fitted_tone_hz": 885.0129031423515,
+        "coverage": 1.0,
+        "linear_baseline_rmse_hz": 17.564308217790146
+      }
+    ]
+  },
+  "limits": [
+    "A complete flight cache and enough detected sounds do not prove those sounds belong to tracked aircraft.",
+    "Sparse frame inspection found panning/reframing at a recurring airport view; it cannot establish continuous capture or microphone co-location with visible aircraft.",
+    "The physical cause of weak timing support remains unresolved; no scoring or acceptance threshold was weakened."
+  ],
+  "environment": "All execution, tests, profiles and evaluation in Linux/Windows VMs. WSL checkout, recordings, cache, logs and artifacts on native Linux ext4.",
+  "metadata_coverage_sanity": {
+    "scope": "Evaluator-only source-metadata sanity check; metadata and inferred clock are not supplied to SoundGeo or used to constrain the running search.",
+    "source_video": "https://www.youtube.com/watch?v=EdUxDh3iPX4",
+    "release_timestamp": 1795368107,
+    "metadata_release_utc": "2026-11-22T17:21:47+00:00",
+    "hypothetical_clip_interval_utc": [
+      "2026-11-22T17:24:47+00:00",
+      "2026-11-22T18:24:47+00:00"
+    ],
+    "hypothetical_local_interval": [
+      "2026-11-22T09:24:47-08:00",
+      "2026-11-22T10:24:47-08:00"
+    ],
+    "prepared_utc_date": "2026-11-22",
+    "within_prepared_utc_date": true,
+    "limit": "YouTube release metadata is not a verified recording clock or proof of uninterrupted capture. This check only tests whether that metadata suggests an obviously wrong prepared date.",
+    "published_audio_description": "Publisher describes ambient jet sound with live commentary; this does not identify individual detected peaks or prove their physical source."
+  },
+  "ui_followup": {
+    "source_tree": "dae92569a64cffd02ed8b9f11f8414cad384cc37",
+    "source_commit": "3d740261257f284bc95940103b38feb6b4735634",
+    "ci_run_id": 46340527919,
+    "status": "passed",
+    "expected_rust_tests": 349,
+    "field_run_core_unchanged": true,
+    "qualification": [
+      {
+        "platform": "windows",
+        "rust_tests": 349,
+        "source_inventory_match": true,
+        "packaged_checks": 53,
+        "artifact_sha256": "6eb58c5bbb1b3df7ee9b328f0d666d94909a83115020b134eb2ae14f9f85d3ed",
+        "job_id": 141590857215,
+        "passed": true
+      },
+      {
+        "platform": "linux",
+        "rust_tests": 349,
+        "source_inventory_match": true,
+        "packaged_checks": 43,
+        "artifact_sha256": "72bc56cd4803f3bbdce5f512fffe6a43f7389d63a00471279af54bfa939b5b89",
+        "job_id": 141590857437,
+        "passed": true
+      }
+    ]
+  },
+  "reference": {
+    "frozen_before_app_results": true,
+    "site": "Clutter's Park public viewpoint",
+    "latitude": 33.9309337,
+    "longitude": -118.4115371,
+    "allowance_m": 200,
+    "basis": "Publisher identifies Clutter's Park. City and county identify its address. OpenStreetMap park polygon supplies the reference center; the fixed allowance exceeds the park's half-length and allows for an unsurveyed microphone.",
+    "sources": [
+      "https://www.youtube.com/watch?v=EdUxDh3iPX4",
+      "https://www.elsegundorecparks.gov/Home/Components/FacilityDirectory/FacilityDirectory/917/59438",
+      "https://locator.lacounty.gov/parks/Location/3185358/clutters-park",
+      "https://www.openstreetmap.org/way/1017461745"
+    ],
+    "osm_bounds": [
+      33.9309207,
+      33.9309644,
+      -118.4125978,
+      -118.4104763
+    ],
+    "supplied_to_app": false,
+    "limit": "Public viewing area, not a surveyed camera coordinate. Any camera-site change invalidates a single-location interpretation."
+  },
+  "normalized_job": {
+    "analysis_method": "doppler",
+    "timing_options": {
+      "grid_m": 500.0,
+      "maximum_grid_points": 50000,
+      "maximum_passage_distance_m": 500.0,
+      "timing_sigma_s": 1.0,
+      "retained_candidates": 256
+    },
+    "media": "recording.mkv",
+    "offline": true,
+    "tracks": "",
+    "archive": {
+      "date_from": "2026-11-22",
+      "date_to": null,
+      "cache": "flight-cache",
+      "provider": "webtrak_lax"
+    },
+    "terrain": null,
+    "download_terrain": false,
+    "start_utc": null,
+    "time_tolerance_s": 60.0,
+    "max_clock_drift_ppm": 5000.0,
+    "bounds": {
+      "south": 33.492849197040634,
+      "north": 34.39217080295936,
+      "west": -118.95099488676075,
+      "east": -117.86694511323924
+    },
+    "visual_prior": {
+      "media_sha256": "0e645eb9b90f7210a6ae9a84c3a1bfa4bacbde80fec916f15fe1a1841589e5ed",
+      "model_id": "qwen35-vision",
+      "prompt_sha256": "8ce5b2df458575ed01a21ba7a9b1bbb35cd37ef2b0e4cf9bf298138054f82389",
+      "place_name": "Los Angeles International Airport",
+      "geoname_id": 5368418,
+      "radius_km": 50.0,
+      "evidence_sha256": "3083007bee6e77d5d15ff5cd3d218a6ae12cdb73a754316ecba96073c2cbaa3a",
+      "bounds": {
+        "south": 33.492849197040634,
+        "north": 34.39217080295936,
+        "west": -118.95099488676075,
+        "east": -117.86694511323924
+      },
+      "reviewed_utc": "2026-11-29T12:20:06.046971+00:00"
+    },
+    "ground_m": 0.0,
+    "ground_datum": "egm96",
+    "smooth_tracks": true,
+    "temperature_c": 15.0,
+    "min_hz": 40.0,
+    "max_hz": 400.0,
+    "min_snr_db": 10.0,
+    "fast_flyovers": true,
+    "fast_min_snr_db": 8.0,
+    "grid_m": 200.0,
+    "max_grid_points": 6000,
+    "ffmpeg": "ffmpeg",
+    "aircraft_filter": "all",
+    "type_catalog": "flight-cache/webtrak-lax4-2026-11-22/aircraft-types.json",
+    "search_mode": "auto",
+    "max_hypotheses": 5000000,
+    "search_threads": 4,
+    "silence_mode": "supporting_evidence"
+  },
+  "normalized_job_note": "Paths shortened for reproducibility; original job SHA-256 and exact binary hashes are retained above.",
+  "conclusion": "The previous timing-only method did not establish reliable signal. Full Doppler completed and passed the frozen 1 km rule without the camera position or recording clock. Scoring and acceptance thresholds were unchanged."
+}
