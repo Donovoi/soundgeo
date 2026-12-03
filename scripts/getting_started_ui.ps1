@@ -65,7 +65,10 @@ try {
  InvokeName 'Or paste a video / page URL'
  $edit=$window.FindFirst([Windows.Automation.TreeScope]::Descendants,(New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::HelpTextProperty,'https://…')))
  if($null -eq $edit) { Snapshot 'url-open' $true | Out-Null;throw 'URL input not found' }
- $edit.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue('https://www.youtube.com/watch?v=eJAdSMm-l50')
+ $edit.SetFocus()
+ [Windows.Forms.SendKeys]::SendWait('^a')
+ [Windows.Forms.SendKeys]::SendWait('https://www.youtube.com/watch?v=eJAdSMm-l50')
+ [Windows.Forms.SendKeys]::SendWait('{TAB}')
  Start-Sleep -Seconds 2
  Snapshot 'url-entered' $true | Out-Null
  InvokeName 'Find media'
