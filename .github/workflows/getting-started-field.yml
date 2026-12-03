@@ -4,6 +4,10 @@ on:
     branches: [codex/alpha9-getting-started-field]
 permissions:
   contents: read
+  actions: write
+concurrency:
+  group: alpha9-getting-started-field
+  cancel-in-progress: true
 jobs:
   field:
     runs-on: windows-latest
@@ -13,6 +17,10 @@ jobs:
       OMP_THREAD_LIMIT: '2'
       RAYON_NUM_THREADS: '2'
     steps:
+      - name: Stop the superseded GUI driver run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST repos/${{ github.repository }}/actions/runs/47031449806/cancel
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
@@ -20,8 +28,10 @@ jobs:
       - uses: actions/cache/restore@v4
         with:
           path: guide-cache
-          key: alpha9-getting-started-cache-v7
-          restore-keys: alpha9-getting-started-cache-v6
+          key: alpha9-getting-started-cache-v8
+          restore-keys: |
+            alpha9-getting-started-cache-v7
+            alpha9-getting-started-cache-v6
       - name: Open the verified published EXE
         run: python scripts/getting_started_field.py prepare
       - name: Choose the downloaded public recording and check its audio minimums
@@ -44,7 +54,7 @@ jobs:
         if: always()
         with:
           path: guide-cache
-          key: alpha9-getting-started-cache-v7
+          key: alpha9-getting-started-cache-v8
       - name: Await independent review of the visual suggestion
         run: python scripts/getting_started_field.py review
       - name: Run the blind desktop location analysis

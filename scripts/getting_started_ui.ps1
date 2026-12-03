@@ -96,6 +96,18 @@ try {
   [Windows.Forms.SendKeys]::SendWait('{ENTER}');Start-Sleep -Seconds 3
   Snapshot 'file-selected' $true | Out-Null
   WaitName 'Recheck recording' 300 'readiness'
+  Snapshot 'minimums-before-method-change' $true | Out-Null
+  $combos=$window.FindAll([Windows.Automation.TreeScope]::Descendants,(New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::ComboBox)))
+  $method=$null
+  for($i=0;$i -lt $combos.Count;$i++) {
+   $candidate=$combos.Item($i)
+   if($candidate.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value -eq 'Doppler curves') {$method=$candidate;break}
+  }
+  if($null -eq $method) { throw 'Sound matching method selector not found' }
+  $method.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+  Start-Sleep -Seconds 2
+  InvokeName 'Flight passage timing'
+  WaitName 'Recheck recording' 300 'timing-readiness'
   Snapshot 'download-ready' $true | Out-Null
   $fileEdit=$window.FindFirst([Windows.Automation.TreeScope]::Descendants,(New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::Edit)))
   $selectedPath=$fileEdit.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value
