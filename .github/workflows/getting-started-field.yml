@@ -7,7 +7,7 @@ permissions:
 jobs:
   field:
     runs-on: windows-latest
-    timeout-minutes: 60
+    timeout-minutes: 350
     env:
       OMP_NUM_THREADS: '2'
       OMP_THREAD_LIMIT: '2'
@@ -18,21 +18,43 @@ jobs:
         with:
           python-version: '3.14.10'
       - uses: actions/cache/restore@v4
-        id: cache
         with:
           path: guide-cache
-          key: alpha9-getting-started-cache-v3
-          restore-keys: alpha9-getting-started-cache-v2
-      - name: Follow the getting-started guide in the released Windows app
-        run: python scripts/getting_started_field.py
-      - uses: actions/cache/save@v4
-        if: always() && steps.cache.outputs.cache-hit != 'true'
-        with:
-          path: guide-cache
-          key: alpha9-getting-started-cache-v3
+          key: alpha9-getting-started-cache-v5
+          restore-keys: alpha9-getting-started-cache-v3
+      - name: Open the verified published EXE
+        run: python scripts/getting_started_field.py prepare
+      - name: Import the public URL and check its audio minimums
+        run: python scripts/getting_started_field.py import
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: alpha9-guide-url-visual-evidence
+          name: alpha9-guide-import-evidence
+          path: guide-evidence
+          retention-days: 30
+      - name: Inspect frames in the released desktop app
+        run: python scripts/getting_started_field.py visual
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: alpha9-guide-visual-evidence
+          path: guide-evidence
+          retention-days: 30
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: guide-cache
+          key: alpha9-getting-started-cache-v5
+      - name: Await independent review of the visual suggestion
+        run: python scripts/getting_started_field.py review
+      - name: Run the blind desktop location analysis
+        run: python scripts/getting_started_field.py analyze
+      - name: Close the VM app
+        if: always()
+        run: python scripts/getting_started_field.py stop
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: alpha9-guide-final-evidence
           path: guide-evidence
           retention-days: 30

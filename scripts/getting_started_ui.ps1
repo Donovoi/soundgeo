@@ -55,44 +55,88 @@ function WaitName([string]$Name,[int]$Seconds,[string]$Prefix) {
   Write-Output ($Prefix+': '+$summary)
   $element=FindName $Name
   if($null -ne $element -and $element.Current.IsEnabled) { return }
-  if($summary -match 'Geographic clues need attention') { throw $summary }
+  if($summary -match 'Geographic clues need attention|Recording download needs attention') { throw $summary }
   Start-Sleep -Seconds 15;$step++
  } while([DateTime]::UtcNow -lt $end)
  throw ('Timed out waiting for '+$Name)
 }
-try {
- Snapshot 'initial' $true | Out-Null
- InvokeName 'Or paste a video / page URL'
- $edit=$window.FindFirst([Windows.Automation.TreeScope]::Descendants,(New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::HelpTextProperty,'https://…')))
- if($null -eq $edit) { Snapshot 'url-open' $true | Out-Null;throw 'URL input not found' }
- $edit.SetFocus()
- [Windows.Forms.SendKeys]::SendWait('^a')
- [Windows.Forms.SendKeys]::SendWait('https://www.youtube.com/watch?v=eJAdSMm-l50')
- [Windows.Forms.SendKeys]::SendWait('{TAB}')
- Start-Sleep -Seconds 2
- Snapshot 'url-entered' $true | Out-Null
- InvokeName 'Find media'
- Snapshot 'discover-working' $true | Out-Null
- WaitName 'Download and use selected clip' 300 'discover'
- Snapshot 'media-listed' $true | Out-Null
- InvokeName 'Download and use selected clip'
- Snapshot 'download-working' $true | Out-Null
- WaitName 'Analyze downloaded recording' 600 'download'
- Snapshot 'download-ready' $true | Out-Null
- InvokeName 'Video clues (optional)'
- Snapshot 'video-clues-open' $true | Out-Null
- InvokeName 'Inspect frames only'
- Snapshot 'visual-working' $true | Out-Null
- WaitName 'Save geographic clue report…' 2100 'visual'
- Snapshot 'visual-review' $true | Out-Null
- InvokeName 'Save geographic clue report…'
+
+function PasteText($Element,[string]$Text) {
+ $Element.SetFocus();Start-Sleep -Milliseconds 500
+ [Windows.Forms.Clipboard]::SetText($Text)
+ [Windows.Forms.SendKeys]::SendWait('^a');Start-Sleep -Milliseconds 300
+ [Windows.Forms.SendKeys]::SendWait('^v');Start-Sleep -Seconds 2
+ $actual=$Element.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value
+ if($actual -ne $Text) { throw ('Input did not match: '+$actual) }
+ [Windows.Forms.SendKeys]::SendWait('{TAB}');Start-Sleep -Seconds 1
+}
+function FindHelp([string]$Text) {
+ return $window.FindFirst([Windows.Automation.TreeScope]::Descendants,(New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::HelpTextProperty,$Text)))
+}
+function SaveReport([string]$Button,[string]$File) {
+ InvokeName $Button
  Start-Sleep -Seconds 3
- [Windows.Forms.SendKeys]::SendWait('%n')
- [Windows.Forms.SendKeys]::SendWait((Join-Path $OutputDirectory 'geographic-clues.json'))
- [Windows.Forms.SendKeys]::SendWait('{ENTER}')
- Start-Sleep -Seconds 5
- Snapshot 'visual-saved' $true | Out-Null
+ [Windows.Forms.Clipboard]::SetText((Join-Path $OutputDirectory $File))
+ [Windows.Forms.SendKeys]::SendWait('%n');Start-Sleep -Milliseconds 500
+ [Windows.Forms.SendKeys]::SendWait('^a');Start-Sleep -Milliseconds 500
+ [Windows.Forms.SendKeys]::SendWait('^v');Start-Sleep -Seconds 2
+ [Windows.Forms.SendKeys]::SendWait('{ENTER}');Start-Sleep -Seconds 5
+ if(-not (Test-Path -LiteralPath (Join-Path $OutputDirectory $File))) { throw ('Report was not saved: '+$File) }
+}
+try {
+ Snapshot ($Stage+'-initial') $true | Out-Null
+ if($Stage -eq 'import') {
+  InvokeName 'Or paste a video / page URL'
+  PasteText (FindHelp 'https://…') 'https://www.youtube.com/watch?v=eJAdSMm-l50'
+  Snapshot 'url-entered' $true | Out-Null
+  InvokeName 'Find media'
+  Snapshot 'discover-working' $true | Out-Null
+  WaitName 'Download and use selected clip' 300 'discover'
+  Snapshot 'media-listed' $true | Out-Null
+  InvokeName 'Download and use selected clip'
+  Snapshot 'download-working' $true | Out-Null
+  WaitName 'Download complete — recording selected' 600 'download'
+  WaitName 'Recheck recording' 300 'readiness'
+  Snapshot 'download-ready' $true | Out-Null
+  (FindHelp 'Select a file').GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value | Set-Content -LiteralPath (Join-Path $OutputDirectory 'media-path.txt') -Encoding UTF8
+ }
+ if($Stage -eq 'visual') {
+  InvokeName 'Video clues (optional)'
+  Snapshot 'video-clues-open' $true | Out-Null
+  InvokeName 'Inspect frames only'
+  Snapshot 'visual-working' $true | Out-Null
+  WaitName 'Save geographic clue report…' 3500 'visual'
+  Snapshot 'visual-review' $true | Out-Null
+  SaveReport 'Save geographic clue report…' 'geographic-clues.json'
+  Snapshot 'visual-saved' $true | Out-Null
+ }
+ if($Stage -eq 'review') {
+  PasteText (FindHelp 'First date, or blank to find dates') '2026-07-15'
+  $elements=Nodes;$selected=$false;$found=$false
+  for($i=0;$i -lt $elements.Count;$i++) {
+   $node=$elements.Item($i)
+   if($node.Current.Name -eq $env:SG_REVIEW_LABEL) {$found=$true}
+   elseif($found -and $node.Current.Name -eq 'Use reviewed area') {
+    $node.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+    $selected=$true;break
+   }
+  }
+  if(-not $selected) { throw 'Reviewed catalog feature not found in the current visual report' }
+  Start-Sleep -Seconds 2
+  InvokeName 'Search area & terrain'
+  (FindName 'Download missing terrain from free sources').GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Toggle()
+  Start-Sleep -Seconds 2
+  Snapshot 'analysis-ready' $true | Out-Null
+ }
+ if($Stage -eq 'analyze') {
+  InvokeName 'Analyze recording'
+  Snapshot 'analysis-working' $true | Out-Null
+  WaitName 'Export report…' 17400 'analysis'
+  Snapshot 'analysis-finished' $true | Out-Null
+  SaveReport 'Export report…' 'location-report.json'
+  Snapshot 'analysis-saved' $true | Out-Null
+ }
 } catch {
- Snapshot 'failure-ui' $true | Out-Null
+ Snapshot ($Stage+'-failure-ui') $true | Out-Null
  throw
 }
