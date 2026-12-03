@@ -6,6 +6,9 @@ ROOT=Path.cwd(); CACHE=ROOT/"guide-cache"; OUT=ROOT/"guide-evidence"
 CACHE.mkdir(exist_ok=True); OUT.mkdir(exist_ok=True)
 EXE=CACHE/"soundgeo-0.4.0-alpha.9-windows-x64.exe"
 SHA="0d04950875c114f01e2c4eae111437d9dd1ee54e47aff15b2434bcf971f6239c"
+candidate=json.loads((CACHE/"candidate.json").read_text()) if (CACHE/"candidate.json").exists() else None
+if candidate:
+ EXE=Path(candidate["path"]);SHA=candidate["sha256"]
 PROFILE=CACHE/"Isolated Profile";PROFILE.mkdir(exist_ok=True)
 os.environ["LOCALAPPDATA"]=str(PROFILE)
 os.environ["PATH"]=str(Path(os.environ["SystemRoot"])/"System32")
@@ -13,12 +16,14 @@ TMP=CACHE/"owned-temp";TMP.mkdir(exist_ok=True)
 os.environ["TEMP"]=str(TMP);os.environ["TMP"]=str(TMP)
 stage=sys.argv[1]
 proof={"release":"v0.4.0-alpha.9","exe_sha256":SHA,"guide_commit":"50363c0ece0886ae1f3fe6e186b3bbca67db7436","platform":platform.platform(),"stage":stage,"reference_location_supplied":False,"recording_clock_supplied":False}
+if candidate:proof.update(kind="fixed_candidate",candidate=candidate)
 def digest(p):
  with p.open("rb") as f:return hashlib.file_digest(f,"sha256").hexdigest()
 def save():
  (OUT/(stage+"-run.json")).write_text(json.dumps(proof,indent=2)+"\n",encoding="utf-8")
 try:
  if stage=="prepare":
+  if candidate:assert EXE.is_file()
   if not EXE.exists():
    with urllib.request.urlopen("https://github.com/Donovoi/soundgeo/releases/download/v0.4.0-alpha.9/"+EXE.name,timeout=120) as response,EXE.open("xb") as f:
     while part:=response.read(1024*1024):f.write(part)
@@ -74,7 +79,7 @@ try:
   def watch():
    destination=OUT/"raw-visual-helper";destination.mkdir(exist_ok=True)
    while not stopped.wait(.05):
-    for p in TMP.glob("*/*/*.txt"):
+    for p in TMP.rglob("*.txt"):
      if p.name not in ("stdout.txt","stderr.txt"):continue
      try:
       if p.stat().st_size<=4*1024*1024:

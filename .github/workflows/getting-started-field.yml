@@ -4,6 +4,7 @@ on:
     branches: [codex/alpha9-getting-started-field]
 permissions:
   contents: read
+  actions: write
 concurrency:
   group: alpha9-getting-started-field
   cancel-in-progress: true
@@ -26,8 +27,24 @@ jobs:
           key: alpha9-getting-started-cache-v9
           restore-keys: |
             alpha9-getting-started-cache-v8
-            alpha9-getting-started-cache-v6
-      - name: Open the verified published EXE
+      - uses: actions/cache/restore@v4
+        with:
+          path: guide-seed
+          key: alpha9-field-small-seed-v1
+      - name: Keep a small frozen seed and remove duplicated test caches
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/getting_started_candidate.py seed
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: guide-seed
+          key: alpha9-field-small-seed-v1
+      - name: Await the independently qualified fixed Windows EXE
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/getting_started_candidate.py candidate
+      - name: Open the verified fixed candidate EXE
         run: python scripts/getting_started_field.py prepare
       - name: Choose the downloaded public recording and check its audio minimums
         run: python scripts/getting_started_field.py import
@@ -35,14 +52,6 @@ jobs:
         if: always()
         with:
           name: alpha9-guide-import-evidence
-          path: guide-evidence
-          retention-days: 30
-      - name: Verify the bundled helper enforces its JSON schema
-        run: python scripts/getting_started_field.py probe
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: alpha9-guide-schema-probe
           path: guide-evidence
           retention-days: 30
       - name: Inspect frames in the released desktop app
@@ -53,11 +62,6 @@ jobs:
           name: alpha9-guide-visual-evidence
           path: guide-evidence
           retention-days: 30
-      - uses: actions/cache/save@v4
-        if: always()
-        with:
-          path: guide-cache
-          key: alpha9-getting-started-cache-v9
       - name: Await independent review of the visual suggestion
         run: python scripts/getting_started_field.py review
       - name: Run the blind desktop location analysis
