@@ -17,6 +17,10 @@ the large model files remain separate downloads.
 
 ## Workflow
 
+Use the clearest available copy. Small signs, aircraft liveries and distant
+buildings can be misread in low-resolution footage; enlarging a frame does not
+restore missing detail. Compare each claim with the saved frame before using it.
+
 1. Select a video or use the URL downloader. Open **Video clues (optional)**.
 2. Select **Inspect frames only**, or check **Inspect geographic clues in
    frames** before **Analyze recording**. Three evenly spaced frames are the

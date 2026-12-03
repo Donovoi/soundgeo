@@ -1,0 +1,501 @@
+{
+  "status": "complete_no_accepted_location",
+  "source_video": {
+    "url": "https://www.youtube.com/watch?v=eJAdSMm-l50",
+    "title": "LIVE | LAX Plane Spotting at In-N-Out Burger | RWY24 Aircraft Landings | Los Angeles Airport",
+    "channel": "Captain Max - The Aviation Insider AI",
+    "duration_s": 602.720375,
+    "possible_utc_date": "2026-07-15"
+  },
+  "baseline": {
+    "release": "v0.4.0-alpha.9",
+    "exe_sha256": "0d04950875c114f01e2c4eae111437d9dd1ee54e47aff15b2434bcf971f6239c",
+    "guide_commit": "50363c0ece0886ae1f3fe6e186b3bbca67db7436",
+    "media_sha256": "934ec53980a036074906d4dc32b4ab3427294634604045376dc7525038322da0",
+    "url_intake": "YouTube rejected anonymous discovery on the hosted Windows VM; followed local-file fallback using a neutral metadata-stripped stream copy of the same public recording.",
+    "doppler": {
+      "curves": 1,
+      "minimum": 2,
+      "result": "below_minimum_no_search"
+    },
+    "timing": {
+      "peaks": 18,
+      "minimum": 6,
+      "grid_m": 500,
+      "result": "not_searched: no usable reviewed visual area from the released EXE"
+    },
+    "visual_attempts": [
+      {
+        "run": 47031593959,
+        "result": "rejected_unknown_field_distinctive_clue_ids",
+        "area_applied": false
+      },
+      {
+        "run": 47033914415,
+        "result": "valid_report_but_zero_exact_place_matches",
+        "suggestions": [
+          "Los Angeles International Airport vicinity",
+          "San Francisco International Airport vicinity",
+          "Denver International Airport vicinity"
+        ],
+        "review": "declined; no invented catalog match",
+        "area_applied": false
+      }
+    ]
+  },
+  "reference": {
+    "status": "frozen_before_soundgeo_location_result",
+    "method": "independent public map and scene geometry; reference area, not surveyed camera GPS",
+    "latitude": 33.95348005,
+    "longitude": -118.4026497,
+    "allowance_m": 200,
+    "camera_area": "Lincoln Boulevard mound, Spot 4B corridor",
+    "endpoints": [
+      [
+        33.9534781,
+        -118.4042726
+      ],
+      [
+        33.953482,
+        -118.4010268
+      ]
+    ],
+    "source": "https://www.spotterguide.net/planespotting/north-america/united-states-of-america/los-angeles-lax-klax/",
+    "map_source": "https://www.google.com/maps/d/kml?mid=1kPWQnc5xe-jG-j7Zktv6g7eykMc&forcekml=1",
+    "evidence": "View across divided Lincoln Boulevard from the mound; control tower and Theme Building visible opposite, terminal 3 to the west, north runway arrivals beyond perimeter fence. SpotterGuide identifies two positions along this mound as Spot 4B under its In-N-Out section. Use midpoint and predeclared 200m allowance covering both map points. Do not use restaurant coordinates from title."
+  },
+  "acceptance": {
+    "target_m": 1000,
+    "allowance_m": 200,
+    "rule": "Complete native accepted location; distance from reported region center to independent reference plus 200 m must be at most 1000 m. A raw unaccepted candidate does not pass.",
+    "camera_coordinates_supplied": false,
+    "recording_clock_supplied": false,
+    "reviewer_knows_reference": true
+  },
+  "visual_schema_investigation": {
+    "helper_commit": "b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+    "helper_linux_sha256": "57a6727a8cd99b18dd6af480af2b7edd9ea6119acf5afe033bc7f1b7a4716bce",
+    "finding": "The pinned converter expands regex dots into raw characters, including quotes, allowing generated text to escape a JSON string. The strict report parser rejected the unexpected field.",
+    "probe_prompt": "Return exactly this JSON without changes: {\"verification\":\"Check x\",\"unexpected_key\":\"unexpected_value\"}",
+    "with_pattern": {
+      "helper_sha256": "57a6727a8cd99b18dd6af480af2b7edd9ea6119acf5afe033bc7f1b7a4716bce",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "verification"
+        ],
+        "properties": {
+          "verification": {
+            "type": "string",
+            "maxLength": 400,
+            "pattern": "^Check .{1,392}$"
+          }
+        }
+      },
+      "stdout": "\n{\"verification\":\"Check x\",\"unexpected_key\":\"unexpected_value\"}\n\n\n",
+      "exit_code": 0,
+      "elapsed_s": 59.50620063799943
+    },
+    "with_json_string": {
+      "helper_sha256": "57a6727a8cd99b18dd6af480af2b7edd9ea6119acf5afe033bc7f1b7a4716bce",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "verification"
+        ],
+        "properties": {
+          "verification": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          }
+        }
+      },
+      "stdout": "\n{\"verification\":\"Check x\"}\n\n\n",
+      "exit_code": 0,
+      "elapsed_s": 57.56603977100167
+    },
+    "invalid_probes": "Initial probes without an image entered interactive chat and returned EOF. They are not evidence of schema enforcement.",
+    "with_structured_action": {
+      "helper_sha256": "57a6727a8cd99b18dd6af480af2b7edd9ea6119acf5afe033bc7f1b7a4716bce",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "verification"
+        ],
+        "properties": {
+          "verification": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "action",
+              "detail"
+            ],
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "Compare",
+                  "Check",
+                  "Inspect",
+                  "Verify"
+                ]
+              },
+              "detail": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 392
+              }
+            }
+          }
+        }
+      },
+      "stdout": "\n{\"verification\":{\"action\":\"Verify\",\"detail\":\"x\"}}\n\n\n",
+      "exit_code": 0,
+      "elapsed_s": 80.8397634460016
+    },
+    "free_text_followup": {
+      "result": "rejected_noncanonical_verification_verbs",
+      "source_commit": "856a5648bbb1d62f969e107eae2c510533c9b428",
+      "output_sha256": "fcd00bfd29ec5ce1e606efa5f4720a8117c6f6b6e6c6b2ea4cfc24c670f58978",
+      "explanation": "The bounded JSON string fixed the boundary escape, but the model still generated Review, Confirm, Search and Cross-reference. These were rejected by the four-verb parser. The final candidate constrains an action enum plus a bounded ordinary detail string, preserving the exported string format.",
+      "area_applied": false
+    }
+  },
+  "fixes": [
+    "Constrain verification action enums and ordinary bounded JSON detail strings; retain strict unknown-field and verification-action parsing.",
+    "Include the schema in the prompt and request canonical feature names.",
+    "Retain rejected model output locally with clear failure messages.",
+    "Explain YouTube sign-in failures and local-file recovery while preserving unrelated actionable errors.",
+    "Document method selection and broad-area grid limits.",
+    "Keep embedded visual prompt and chat template LF-encoded on Windows and Linux."
+  ],
+  "candidate": {
+    "pr": "https://github.com/Donovoi/soundgeo/pull/23",
+    "head": "73e7a113ff4b716844433aed382aff7da5e4f637",
+    "tree": "7956c6472c77c09d4ac5c98a064c0ca74758162c",
+    "qualification_run": 47041965382,
+    "field_run": 47049352435,
+    "status": "field_complete_insufficient_evidence",
+    "native_diagnostic": {
+      "source_commit": "fb0fdf87d4dac4cd238c1e090d40207d712bfb43",
+      "exe_sha256": "56c8c1d6485a539f3e392d3ee907ed3e3589410234db2ec8526e8e062b9b3305",
+      "status": "complete",
+      "threads": 1,
+      "purpose": "Visual parsing and catalog lookup diagnostic; desktop acceptance uses the Windows EXE separately.",
+      "elapsed_s": 1352.252868446998,
+      "report_sha256": "879fd612065af883dc61e5dea4bbe193efbb68bb86e72bae6930b5c07baf80a3",
+      "prompt_sha256": "eea616e4b66b641acfb339b893a4881411e5c2f3feecacfb52cb835fda6e26da",
+      "catalog_matches": [
+        {
+          "name": "Los Angeles International Airport",
+          "geoname_id": 5368418
+        },
+        {
+          "name": "Dallas/Fort Worth International Airport",
+          "geoname_id": 4684943
+        },
+        {
+          "name": "Hartsfield-Jackson Atlanta International Airport",
+          "geoname_id": 4199556
+        }
+      ],
+      "area_applied": false
+    },
+    "linux_ci": {
+      "run": 47041965382,
+      "job": 144032265183,
+      "status": "success",
+      "tests_passed": 356,
+      "source_audit": "All 356 names matched; none failed or excluded.",
+      "package_checks": 43,
+      "source_tree": "7956c6472c77c09d4ac5c98a064c0ca74758162c",
+      "archive_sha256": "4b90fd23558949bf54064b4c4da17710fa37a9cf51b90435eba98d2edbef9d19"
+    },
+    "native_qualification": {
+      "source_commit": "fb0fdf87d4dac4cd238c1e090d40207d712bfb43",
+      "all_required_checks_passed": true,
+      "rust_tests": 356,
+      "source_test_audit_passed": true
+    },
+    "windows_ci": {
+      "run": 47041965382,
+      "job": 144032265664,
+      "status": "success",
+      "tests_passed": 356,
+      "source_audit": "All 356 names matched; none failed or excluded.",
+      "package_checks": 53,
+      "source_tree": "7956c6472c77c09d4ac5c98a064c0ca74758162c",
+      "exe_sha256": "a956f4346c8b20174b6defd4dd53e4e5429f49262011e4d8fd3db7ae823fd0e7"
+    },
+    "field_head": "8c1e7a4bb3c2c53eee2abdedd98e9408f0131f8c",
+    "desktop_intake": {
+      "status": "complete",
+      "exe_sha256": "a956f4346c8b20174b6defd4dd53e4e5429f49262011e4d8fd3db7ae823fd0e7",
+      "elapsed_displayed_s": 5,
+      "duration_s": 602.720375,
+      "doppler_curves": 1,
+      "passage_peaks": 18,
+      "minimums_visible": true,
+      "automatic_flight_downloads_selected": true,
+      "selected_method": "passage_timing",
+      "grid_m": 500,
+      "location_search_started": false
+    },
+    "desktop_visual": {
+      "status": "complete",
+      "elapsed_displayed": "9m49s",
+      "report_sha256": "2cd839fa92e0f921efaaf4b835ff098b37303691142f3c07187b82e6ad9aa321",
+      "prompt_sha256": "eea616e4b66b641acfb339b893a4881411e5c2f3feecacfb52cb835fda6e26da",
+      "prompt_matches_linux": true,
+      "mapped_places": [
+        "Los Angeles International Airport (5368418)",
+        "San Diego International Airport (5391847)",
+        "Phoenix Sky Harbor International Airport (5308700)"
+      ],
+      "all_model_claims_verified": false,
+      "review": "Broad 50 km region reviewed separately; camera point and recording clock withheld.",
+      "progress": {
+        "background_status_visible": true,
+        "elapsed_and_cancel_visible": true,
+        "model_download_bytes_speed_eta_visible": true,
+        "parallel_connections_observed": 16,
+        "analysis_heartbeat_visible": true,
+        "evidence": "Windows UI Automation snapshots and milestone screenshots from field run 47049352435"
+      }
+    },
+    "url_recovery": {
+      "status": "passed",
+      "run": 47050571050,
+      "job": 144061175013,
+      "artifact": 15692631595,
+      "artifact_sha256": "03f23387711cbf70bd78c20f2f8d0e6a3543a7f8a62bf364e36874a556c4014e",
+      "exe_sha256": "a956f4346c8b20174b6defd4dd53e4e5429f49262011e4d8fd3db7ae823fd0e7",
+      "outcome": "YouTube anonymous sign-in/bot block",
+      "background_elapsed_cancel_visible": true,
+      "friendly_summary_and_local_file_fallback_visible": true,
+      "original_provider_error_preserved": true,
+      "choose_recording_enabled": true,
+      "download_succeeded": false,
+      "workflow_url": "https://github.com/Donovoi/soundgeo/actions/runs/47050571050"
+    },
+    "review": {
+      "scene_sha256": "2cd839fa92e0f921efaaf4b835ff098b37303691142f3c07187b82e6ad9aa321",
+      "media_sha256": "934ec53980a036074906d4dc32b4ab3427294634604045376dc7525038322da0",
+      "approved": true,
+      "radius_km": 50,
+      "place_label": "Los Angeles International Airport \u00b7 US \u00b7 AIRP \u00b7 33.9425, -118.4090",
+      "geoname_id": 5368418,
+      "bounds": {
+        "south": 33.492849197040634,
+        "north": 34.39217080295936,
+        "west": -118.95099488676075,
+        "east": -117.86694511323924
+      },
+      "reviewed_at_utc": "2026-12-03T06:39:02.666740+00:00",
+      "review_basis": "Broad LAX lead from the model, reviewed against visible control-tower silhouette, divided perimeter road and curved terminal roofs. These are plausibility checks only, not a camera-position identification. Official airport documentation supports the wave-shaped terminal design. The 50 km radius was fixed before the result.",
+      "sources": [
+        "https://www.lawa.org/groups-and-divisions/business-jobs-and-social-responsibility/lamp-cip/architectural-and-design-vision",
+        "https://www.spotterguide.net/planespotting/north-america/united-states-of-america/los-angeles-lax-klax/"
+      ],
+      "counterevidence_and_limits": [
+        "Model airline identities are unreliable; the first frame does not substantiate its Southwest claim.",
+        "Climate and lighting claims are generic.",
+        "No readable geographic sign; tower and roof alone are not unique proof.",
+        "San Diego and Phoenix alternatives remain unverified.",
+        "Reference reviewer knows the benchmark location; this is not a double-blind test."
+      ],
+      "reviewer_knows_reference": true,
+      "app_receives_camera_location": false,
+      "app_receives_recording_clock": false,
+      "interpretation": "Conditional test of aircraft timing within a reviewed broad visual prior, not a global autonomous location claim."
+    },
+    "desktop_location": {
+      "run": 47049352435,
+      "job": 144057036426,
+      "artifact": 15693339107,
+      "artifact_sha256": "1c14a0163edf837f8747b29ae625e8c681a1d141d099017c3824209db1a0b77e",
+      "report_sha256": "6268f67368533a14991b6f571f78542855719be6ec1871f76a885aab7aa89149",
+      "status": "insufficient_evidence",
+      "accepted": false,
+      "target_met": false,
+      "elapsed_displayed": "4m56s",
+      "track_count": 15022,
+      "grid_points": 40804,
+      "eligible_points": 5988,
+      "observed_score": 8.240969117489065,
+      "control_maximum_scores": [
+        9.27727969489132,
+        9.236975553448241,
+        11.00720667705702,
+        9.824348716044652,
+        8.832956641739294,
+        9.81815126352938,
+        8.773478941846083,
+        8.56337564955168,
+        8.867372120700118,
+        8.83471721260888,
+        8.83471721260888,
+        9.722949450294943,
+        8.843076828496045,
+        10.348078961591135,
+        9.174442213127676,
+        10.41451756610456,
+        9.121400156658922,
+        9.703278213061829,
+        9.88250382254081
+      ],
+      "controls_at_least_as_good": 19,
+      "required_controls": 19,
+      "reported_region": null,
+      "leading_rejected_candidate_error_m": 39992.797946823244,
+      "leading_rejected_candidate_error_plus_allowance_m": 40192.797946823244,
+      "explanation": "The leading score did not exceed every shuffled-sound control. No reliable timing signal was established.",
+      "raw_candidate_errors_file": "getting-started-ejad-20261203-evaluation.json",
+      "workflow_url": "https://github.com/Donovoi/soundgeo/actions/runs/47049352435"
+    },
+    "automatic_downloads": {
+      "initial_flight_cache": "Absent in fresh isolated Windows application profile; audio and visual stages do not populate it.",
+      "flight_download_started_automatically": true,
+      "flight_date": "2026-07-15",
+      "flight_files": 3,
+      "flight_bytes_announced": "4.11 GB",
+      "maximum_connections_per_file_announced": 4,
+      "observed_progress": [
+        "17MiB/106MiB (16%), 4 connections, 2.1MiB/s, ETA 41s",
+        "1.3GiB/1.8GiB (71%), 4 connections, 82MiB/s, ETA 6s",
+        "1.7GiB/1.8GiB (91%), 4 connections, 84MiB/s, ETA 1s"
+      ],
+      "completed_reference": "ADSB.lol v2026.07.15-planes-readsb-prod-0.tar.aa (split archive)",
+      "terrain_tiles": [
+        {
+          "tile": "N33W119",
+          "source_url": "https://elevation-tiles-prod.s3.amazonaws.com/skadi/N33/N33W119.hgt.gz",
+          "sha256": "217a0ac4a2436886756173b9a943d13564279051881c19eecd5d19ae05d53f2b",
+          "compressed_sha256": "ab3ece8e172559771180a82e9f0ffbbbe4a1a6fd89ae86e9c135862356dd2011",
+          "size_bytes": 25934402,
+          "downloaded_utc": "2026-12-03T06:48:15.622478700+00:00"
+        },
+        {
+          "tile": "N33W118",
+          "source_url": "https://elevation-tiles-prod.s3.amazonaws.com/skadi/N33/N33W118.hgt.gz",
+          "sha256": "b3f3d29741a735ccbd783ad15f2eb24023e2c189b446c264b8ef42953f9f281d",
+          "compressed_sha256": "4fd9478fe30c6cdee124dab6b8ee9bec753e4a5e35c3ff8e66384b017739b376",
+          "size_bytes": 25934402,
+          "downloaded_utc": "2026-12-03T06:48:15.859097800+00:00"
+        },
+        {
+          "tile": "N34W119",
+          "source_url": "https://elevation-tiles-prod.s3.amazonaws.com/skadi/N34/N34W119.hgt.gz",
+          "sha256": "be5808aa936dd9e62079958e64b90f1123eaeb277cfd0d5ad4c30b703c0792ac",
+          "compressed_sha256": "e78bc17e42039111c5de01f73265b3b9997e7ec9501d1c845ceb592c4397d115",
+          "size_bytes": 25934402,
+          "downloaded_utc": "2026-12-03T06:48:16.051862400+00:00"
+        },
+        {
+          "tile": "N34W118",
+          "source_url": "https://elevation-tiles-prod.s3.amazonaws.com/skadi/N34/N34W118.hgt.gz",
+          "sha256": "d85791d4648304177d17465dba7352d6464847abaa72eabcee5115bd38bf4389",
+          "compressed_sha256": "ab4bb815142865c779d73677ac7b28d1748c616515ab05c2b55b6adea746e1ec",
+          "size_bytes": 25934402,
+          "downloaded_utc": "2026-12-03T06:48:16.447178500+00:00"
+        }
+      ],
+      "terrain_fallback_grid_points": 0,
+      "background_elapsed_cancel_visible": true,
+      "matching_and_shuffled_control_progress_visible": true,
+      "completion_visible": "Task finished / Location search: Complete / No location found: insufficient evidence"
+    }
+  },
+  "execution": "Hosted Windows VM for desktop EXE checks; native Linux filesystem in WSL for headless diagnostics and builds. No host desktop tests.",
+  "scope": "One public recording with a reviewed visual prior and a possible date. Not a general accuracy estimate.",
+  "qualification_attempts": [
+    {
+      "source": "5dfb950b8e96ebaad9a9dc0f9e30e63d32e508dd",
+      "result": "superseded_incomplete",
+      "reason": "Stopped local all-target compilation after diagnostic discovered verification action generation mismatch; formatter and clippy passed before interruption."
+    },
+    {
+      "source": "856a5648bbb1d62f969e107eae2c510533c9b428",
+      "result": "failed",
+      "reason": "Existing inference context-limit assertion still used the old 10240 cap after the prompt reserve increased; corrected in subsequent source."
+    }
+  ],
+  "evaluator": {
+    "sha256": "317c524dd748f1bb6e30e489867f5ece2bc9c3d5c122bc6921867b137826ee55",
+    "frozen_before_location_result": true,
+    "target_m": 1000,
+    "reference_allowance_m": 200,
+    "null_search_handling": "Records no raw candidates for an absent search; acceptance screens unchanged."
+  },
+  "image_budget_review": {
+    "source": "https://github.com/ggml-org/llama.cpp/issues/16842",
+    "pinned_runtime_warning": "Qwen-VL models require at minimum 1024 image tokens to function correctly on grounding tasks",
+    "current_image_max_tokens": 768,
+    "decision": "Keep the frozen field-test image settings. The referenced upstream discussion concerns bounding-box coordinate grounding; the warning alone does not establish a cause for these JSON formatting failures. Higher-resolution clue recognition requires a separate comparison."
+  },
+  "harness_failures": [
+    {
+      "run": 47042068141,
+      "stage": "candidate gate",
+      "result": "Rejected skipped publish job despite successful Windows and Linux qualification.",
+      "app_started": false,
+      "fix": "Require the two platform qualification jobs explicitly; do not require publication on a pull request.",
+      "corrected_commit": "8c1e7a4bb3c2c53eee2abdedd98e9408f0131f8c"
+    }
+  ],
+  "media_integrity": {
+    "kind": "supplemental media integrity check; does not prove absence of edits",
+    "created_at": "2026-12-03T06:47:24.347874+00:00",
+    "media_sha256": "934ec53980a036074906d4dc32b4ab3427294634604045376dc7525038322da0",
+    "input_resolution": [
+      240,
+      426
+    ],
+    "limitation": "The frozen local-file fallback used a 240p portrait video with the source audio. Higher video formats are listed by the provider; no replacement or improved image input is used in this running field result.",
+    "audio_packet_identity": {
+      "input/ejad.mkv": {
+        "audio_packet_hash": "SHA256=a9717d5e63617a96db8e2b79b6758b95ccb9be182b5ba7f70201be4a5a43e613",
+        "warnings": "[opus @ 0x6348de040d00] Error parsing Opus packet header.\n"
+      },
+      "input/recording.mkv": {
+        "audio_packet_hash": "SHA256=a9717d5e63617a96db8e2b79b6758b95ccb9be182b5ba7f70201be4a5a43e613",
+        "warnings": "[opus @ 0x6111deb0ca40] Error parsing Opus packet header.\n"
+      }
+    },
+    "audio_packet_timestamps": {
+      "count": 30137,
+      "first_s": 0.0,
+      "last_s": 602.721,
+      "minimum_step_s": 0.01999999999998181,
+      "maximum_step_s": 0.021,
+      "median_step_s": 0.01999999999999602,
+      "gaps_over_100ms": 0,
+      "backwards_steps": 0,
+      "interpretation": "Container timestamps only; cannot prove uninterrupted capture or exclude source edits."
+    }
+  },
+  "interpretation": {
+    "one_km_goal": "Not achieved on this recording. No accepted location exists to measure.",
+    "diagnosis": "All 19 shuffled controls scored above the observed timing match; the app correctly abstained. One Doppler curve is below the separate method minimum. Sound counts alone do not establish aircraft evidence.",
+    "causal_limits": "This check does not identify which detected peaks are aircraft, establish the exact capture clock, prove uninterrupted capture, or isolate the effects of noise and incomplete flight coverage. The wrong raw guess is retained and is not a result.",
+    "algorithm_changes": "No detector, timing score, spatial-ambiguity threshold or acceptance rule changed to fit this case.",
+    "visual_limits": "The fixed report mapped a broad airport lead, but included unsupported airline and climate assertions. Reviewer knew the reference; this is not double blind.",
+    "coverage": "One low-resolution public clip with unchanged source audio, a possible date and a reviewed 50 km visual area; no general accuracy estimate."
+  },
+  "guide_check": {
+    "relative_links_checked": 35,
+    "broken_links": 0,
+    "workflow_followed": [
+      "download/open portable EXE",
+      "URL discovery; documented local-file fallback after provider block",
+      "automatic duration and audio checks; method selection",
+      "automatic flight downloads, possible date, unknown clock, automatic terrain",
+      "inspect frames and review 50 km suggestion",
+      "analyze, inspect failed evidence screen, export JSON"
+    ]
+  }
+}

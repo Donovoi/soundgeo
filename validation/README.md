@@ -8,6 +8,32 @@ New results must state which target they use.
 
 ## Current checks
 
+The [getting-started EXE check](getting-started-ejad-20261203.json) used a new
+10-minute public recording, with source metadata, camera coordinates and recording
+clock withheld. The released alpha.9 EXE found one Doppler curve (below its
+minimum) and 18 passage-timing peaks. Its visual attempts produced a rejected
+report and then names that did not map to catalog features. No area was applied.
+
+The fixed alpha.10 candidate produced a mapped visual lead. After review, it
+searched the predeclared 50 km area and possible date using a 500 m timing grid.
+It automatically downloaded 4.11 GB of flight data and four terrain tiles from
+an empty flight cache. The desktop showed background activity, elapsed time,
+download progress, cancellation and completion; the location stage took 4m56s.
+
+The result was **insufficient evidence**: all 19 shuffled controls beat the
+observed timing score. No location was accepted and the 1 km target was not met.
+The leading rejected guess was 39,992.80 m from the reference; [all 256 candidate
+errors](getting-started-ejad-20261203-evaluation.json) are retained.
+The reviewer knew the reference, the source video was low resolution, and the
+possible date and broad reviewed prior condition this test. No detector or
+acceptance threshold was changed to fit it.
+
+The fixes constrain visual verification actions safely, retain malformed output
+for diagnosis, request canonical feature names and explain blocked YouTube
+downloads. A separate Windows UI check verified progress and local-file recovery
+after a real provider block. All 356 Rust tests and source-name audits passed in
+local Linux and both CI VMs, with 43 Linux and 53 Windows package checks.
+
 The [completed Clutter's Park Doppler investigation](clutters-park-timeout-investigation.json)
 passed the fixed 1 km rule: its screened candidate was 132.57 m from the reference,
 or 332.57 m including the predeclared 200 m allowance. SoundGeo received the same
