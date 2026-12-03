@@ -1,0 +1,37 @@
+name: Released EXE getting-started field test
+on:
+  push:
+    branches: [codex/alpha9-getting-started-field]
+permissions:
+  contents: read
+jobs:
+  field:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      OMP_NUM_THREADS: '2'
+      OMP_THREAD_LIMIT: '2'
+      RAYON_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - uses: actions/cache/restore@v4
+        id: cache
+        with:
+          path: guide-cache
+          key: alpha9-getting-started-cache-v1
+      - name: Follow the getting-started guide in the released Windows app
+        run: python scripts/getting_started_field.py
+      - uses: actions/cache/save@v4
+        if: always() && steps.cache.outputs.cache-hit != 'true'
+        with:
+          path: guide-cache
+          key: alpha9-getting-started-cache-v1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: alpha9-guide-initial-evidence
+          path: guide-evidence
+          retention-days: 30
