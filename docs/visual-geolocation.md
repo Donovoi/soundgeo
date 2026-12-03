@@ -53,6 +53,32 @@ No network upload is performed during inference. Offline mode blocks model and
 place-data downloads; missing place data retains the visual evidence with a
 lookup warning.
 
+## Apply or export a reviewed area
+
+Review the suggestions first. For a matched locality or landmark, choose a
+search radius and select **Use reviewed area**. For a broad region, set the
+search bounds in the sidebar and select **Use current bounds for reviewed
+suggestion**. Then select **Analyze recording**. These actions record a visual
+prior in the aircraft report. The radius defines the search scope. It is not
+an accuracy estimate. Neither the recording date nor its clock is inferred.
+
+**Save geographic clue report…** exports the sampled images, clues, alternatives,
+map checks and source hashes as JSON. **Clear visual area** removes the prior
+and its active bounds. See [limitations](limitations.md#visual-geographic-reasoning).
+
+## Command line
+
+```powershell
+soundgeo-cli.exe scene-clues --input recording.mp4 --frames 3 --output geographic-clues.json
+soundgeo-cli.exe view-scene geographic-clues.json
+```
+
+Use `--cache` to choose the model folder, `--country` to select a place catalog,
+or `--gazetteer` for an existing GeoNames file. `--offline` requires cached models
+and place data. The CLI writes suggestions; it does not apply a search area.
+Model files are downloaded separately from the application. Source builds need
+the pinned `llama-mtmd-cli` helper produced by `scripts/build_speech_tools.py`.
+
 ## Evidence and review
 
 Each observation cites numbered frames. Hypotheses cite those observations and

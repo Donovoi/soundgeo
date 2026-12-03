@@ -1,5 +1,24 @@
 # Technical reference
 
+This page explains the sound model and data rules. For instructions, see the
+[desktop guide](desktop-guide.md), [command-line guide](command-line.md) and
+[flight data guide](flight-data.md). See [limitations](limitations.md) for model
+constraints and validation coverage.
+
+## How the search works
+
+1. Read the recording audio with FFmpeg.
+2. Find sound peaks or frequency changes that could come from passing aircraft.
+3. Compare those sounds with historical flight positions.
+4. Search for one location and one recording start time that explain the matched sounds.
+5. Report the possible locations and their supporting evidence.
+
+The model includes the time that sound takes to reach the microphone.
+The Doppler method can correct a small, constant clock-rate error in a long recording.
+Flight passage timing fits a shared start time.
+
+Reports include unmatched sounds and model fit errors.
+
 ## Repeated archive searches
 
 The importer saves decoded regional tracks in the flight cache's `decoded-tracks`
@@ -14,8 +33,6 @@ The passage timing setting `timing_options.timing_sigma_s` sets the Gaussian
 timing width in seconds. It defaults to `1.0` and accepts `0.5` through `10.0`.
 It is applied to clock proposals, sound-to-flight assignments, likelihood
 normalization, and shuffled controls. This setting supports model experiments.
-
-This page gives the detailed data and model rules. See the [README](../README.md) for operating instructions and [limitations](limitations.md) for model constraints and validation coverage.
 
 ## Flight data
 
@@ -40,7 +57,7 @@ References: [ADSB.lol historical archive](https://www.adsb.lol/docs/open-data/hi
 ## Method
 
 - FFmpeg decodes the first audio stream to 8 kHz mono. Input files are unchanged.
-- A Hann-window STFT (16384 samples, 0.5-second hop) exposes low-frequency tones. A second scale (1024 samples, 0.025-second hop, 500Ã¢â‚¬â€œ3900 Hz) handles fast jet sweeps. The original 500Ã¢â‚¬â€œ1900 Hz band and the 1400Ã¢â‚¬â€œ3900 Hz extension have separate tracing budgets. Extended-band detections additionally need a corresponding harmonic across the moving frequency pattern. Local spectral-median subtraction reduces interference from bass/wind. Viterbi tracing searches overlapping 40/90-second windows for slow curves and 10/20-second windows for short passes. Sustained signal contrast, sweep shape and a propagation-aware flyover fit reject weak/noisy traces and stationary tones. A detected curve and each reported flight match must reduce squared error by at least half compared with a freely fitted straight frequency drift on the same samples; a descending line alone is insufficient timing evidence.
+- A Hann-window STFT (16384 samples, 0.5-second hop) exposes low-frequency tones. A second scale (1024 samples, 0.025-second hop, 500-3900 Hz) handles fast jet sweeps. The original 500-1900 Hz band and the 1400-3900 Hz extension have separate tracing budgets. Extended-band detections additionally need a corresponding harmonic across the moving frequency pattern. Local spectral-median subtraction reduces interference from bass/wind. Viterbi tracing searches overlapping 40/90-second windows for slow curves and 10/20-second windows for short passes. Sustained signal contrast, sweep shape and a propagation-aware flyover fit reject weak/noisy traces and stationary tones. A detected curve and each reported flight match must reduce squared error by at least half compared with a freely fitted straight frequency drift on the same samples; a descending line alone is insufficient timing evidence.
 - Overlapping ridges/harmonics count as one event. Up to 24 independent events are retained; the strongest eight seed the bounded search, and all retained events can corroborate them.
 - Regional searches use a spatial grid. Large-area searches index flight positions in time/ECEF buckets and generate observer hypotheses on both sides of aircraft corridors at a fixed spatial spacing, across several slant-distance estimates. Candidate flights for later events are retrieved from this index using both arrival-time and distance constraints. Corridor lookups use local time-window closest approaches for repeated passes. The recording time is fitted from the received closest approach.
 - For three or more detections, at least three distinct flight segments must fit; smaller recordings require every event. Coarse ranking and exact refinement use the same minimum consensus. Additional associations must preserve the joint error threshold and retain a passing three-flight core. Unmatched detections remain explicit outliers. All events use one recording clock.
@@ -52,7 +69,7 @@ References: [ADSB.lol historical archive](https://www.adsb.lol/docs/open-data/hi
 
 ## Terrain
 
-Optional SRTM `.hgt` tiles are 1201Ãƒâ€”1201 or 3601Ãƒâ€”3601, big-endian signed metres, named like `N35W110.hgt`. Nearest-neighbour terrain sampling is used. SRTM heights are converted from EGM96 to WGS84 ellipsoid heights using the bundled public-domain NGA geoid grid ([source and license](../assets/NOTICE.txt)). Missing/void tiles use the configured elevation and produce a warning. `ground_datum: "egm96"` converts a manual sea-level height; `"wgs84_ellipsoid"` preserves the original manual-height behavior and is the default for existing JSON jobs. New GUI jobs select EGM96. Candidate `ground_m` values are always WGS84 ellipsoid heights.
+Optional SRTM `.hgt` tiles are 1201 x 1201 or 3601 x 3601, big-endian signed metres, named like `N35W110.hgt`. Nearest-neighbour terrain sampling is used. SRTM heights are converted from EGM96 to WGS84 ellipsoid heights using the bundled public-domain NGA geoid grid ([source and license](../assets/NOTICE.txt)). Missing/void tiles use the configured elevation and produce a warning. `ground_datum: "egm96"` converts a manual sea-level height; `"wgs84_ellipsoid"` preserves the original manual-height behavior and is the default for existing JSON jobs. New GUI jobs select EGM96. Candidate `ground_m` values are always WGS84 ellipsoid heights.
 
 ## Cancellation
 

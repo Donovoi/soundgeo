@@ -2,8 +2,9 @@
 
 Open **Or paste a video / page URL** in the desktop app. Paste an HTTP(S) URL,
 select **Find media**, choose a clip, then **Download and use selected clip**.
-The recording becomes the app's selected local file. Run an audio check or
-choose flight data and analyze it as usual.
+The recording becomes the app's selected local file and starts the automatic
+[recording requirements check](desktop-guide.md#choose-a-recording-and-check-its-minimums).
+Once it finishes, choose **Analyze downloaded recording** or **Analyze recording**.
 
 SoundGeo uses yt-dlp to inspect supported sites, embedded players and direct
 media links. Automatic discovery retries with Chrome impersonation through
@@ -11,6 +12,8 @@ curl_cffi, then uses gallery-dl for additional sites. gallery-dl finds media
 links and passes the selected link and its HTTP headers to yt-dlp for download.
 The Windows bundle includes both tools, their Python runtime and dependencies,
 Deno, FFmpeg, FFprobe and aria2. Nothing needs to be installed separately.
+
+You can also choose either downloader or force browser impersonation in the app.
 
 The app lists at most 20 candidates. Gallery inspection is limited to the first
 100 files and 20 posts/child extractors. Use a specific post URL for a large
