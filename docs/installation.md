@@ -94,8 +94,8 @@ check using synthetic audio.
 For your own recording, start with `check-audio`. Flight references, terrain and
 GeoNames place data are downloaded through the app when needed; they vary by
 date and search area and can require substantial disk space. An offline search
-needs those references prepared in advance. See the [README](../README.md) and
-[limitations](limitations.md) for supported evidence and accuracy results.
+needs those references prepared in advance. See [getting started](../README.md#how-to-get-started), [flight data and offline use](flight-data.md),
+and [limitations](limitations.md) for supported evidence and accuracy results.
 
 `THIRD_PARTY.txt` contains application dependency notices; the Windows package
 also has `runtime-notices` for its bundled tools and graphics. `BUILD.json`
