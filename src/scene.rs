@@ -536,9 +536,9 @@ mod tests {
             let settings = InferenceSettings::for_frames(frames, 2);
             assert!(
                 settings.context_tokens
-                    >= settings.image_max_tokens * frames + settings.max_output_tokens + 1024
+                    >= settings.image_max_tokens * frames + settings.max_output_tokens + 2048
             );
-            assert!(settings.context_tokens <= 10240);
+            assert!(settings.context_tokens <= 11264);
             assert_eq!(settings.context_tokens % 1024, 0);
             let args = settings.arguments();
             assert!(

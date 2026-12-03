@@ -4,3 +4,7 @@ validation/speech/**/*.json text eol=lf
 
 # Native source archives use LF; patches must retain matching line endings on Windows.
 scripts/speech-patches/*.patch text eol=lf
+
+# Embedded vision prompts must tokenize identically on Windows and Linux.
+src/scene/prompt.txt text eol=lf
+src/scene/chat.jinja text eol=lf
