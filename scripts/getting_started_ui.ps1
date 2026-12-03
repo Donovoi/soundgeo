@@ -97,7 +97,10 @@ try {
   Snapshot 'file-selected' $true | Out-Null
   WaitName 'Recheck recording' 300 'readiness'
   Snapshot 'download-ready' $true | Out-Null
-  (FindHelp 'Select a file').GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value | Set-Content -LiteralPath (Join-Path $OutputDirectory 'media-path.txt') -Encoding UTF8
+  $fileEdit=$window.FindFirst([Windows.Automation.TreeScope]::Descendants,(New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::Edit)))
+  $selectedPath=$fileEdit.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value
+  if([IO.Path]::GetFullPath($selectedPath) -ne [IO.Path]::GetFullPath($media)) { throw 'Selected recording does not match frozen input' }
+  $selectedPath | Set-Content -LiteralPath (Join-Path $OutputDirectory 'media-path.txt') -Encoding UTF8
  }
  if($Stage -eq 'visual') {
   InvokeName 'Video clues (optional)'
