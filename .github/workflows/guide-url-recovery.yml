@@ -1,0 +1,33 @@
+name: Windows URL recovery smoke check
+on:
+  push:
+    branches: [codex/guide-url-recovery-smoke]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: guide-url-recovery-smoke
+  cancel-in-progress: true
+jobs:
+  url:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - name: Prepare isolated cache
+        run: python -c "from pathlib import Path; Path('guide-cache').mkdir()"
+      - name: Fetch verified Windows candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/getting_started_candidate.py candidate
+      - name: Exercise URL progress and recovery
+        run: python scripts/guide_url_smoke.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: guide-url-recovery-evidence
+          path: guide-evidence
+          retention-days: 30

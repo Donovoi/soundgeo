@@ -1,0 +1,120 @@
+param([string]$OutputDirectory,[string]$Stage)
+$ErrorActionPreference='Stop'
+if ($env:GITHUB_ACTIONS -ne 'true') { throw 'Windows VM only' }
+Add-Type -AssemblyName System.Drawing
+Add-Type -AssemblyName System.Windows.Forms
+Add-Type -AssemblyName UIAutomationClient
+Add-Type -AssemblyName UIAutomationTypes
+Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class GuideWindow { [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h,int n); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); }'
+$condition=New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::NameProperty,'SoundGeo')
+$window=$null
+$limit=[DateTime]::UtcNow.AddSeconds(120)
+while ($null -eq $window -and [DateTime]::UtcNow -lt $limit) {
+ $window=[Windows.Automation.AutomationElement]::RootElement.FindFirst([Windows.Automation.TreeScope]::Children,$condition)
+ if ($null -eq $window) { Start-Sleep -Seconds 2 }
+}
+if ($null -eq $window) { throw 'Released EXE window did not appear' }
+[GuideWindow]::ShowWindow([IntPtr]$window.Current.NativeWindowHandle,3) | Out-Null
+[GuideWindow]::SetForegroundWindow([IntPtr]$window.Current.NativeWindowHandle) | Out-Null
+Start-Sleep -Seconds 3
+
+function Nodes { return $window.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition) }
+function Snapshot([string]$Name,[bool]$Image=$false) {
+ $rows=@();$elements=Nodes
+ for($i=0;$i -lt $elements.Count;$i++) {
+  $n=$elements.Item($i);$c=$n.Current;$rect=$c.BoundingRectangle
+  $v=$null; $p=$null
+  if($n.TryGetCurrentPattern([Windows.Automation.ValuePattern]::Pattern,[ref]$p)) { $v=$p.Current.Value }
+  $rows += [pscustomobject]@{index=$i;name=$c.Name;type=$c.ControlType.ProgrammaticName;help=$c.HelpText;enabled=$c.IsEnabled;value=$v;rect=@($rect.Left,$rect.Top,$rect.Width,$rect.Height)}
+ }
+ $rows | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $OutputDirectory ($Name+'.json')) -Encoding UTF8
+ if($Image) {
+  $screen=[Windows.Forms.SystemInformation]::VirtualScreen
+  $bitmap=New-Object Drawing.Bitmap $screen.Width,$screen.Height
+  $graphics=[Drawing.Graphics]::FromImage($bitmap)
+  $graphics.CopyFromScreen($screen.Left,$screen.Top,0,0,$bitmap.Size)
+  $bitmap.Save((Join-Path $OutputDirectory ($Name+'.png')),[Drawing.Imaging.ImageFormat]::Png)
+  $graphics.Dispose();$bitmap.Dispose()
+ }
+ return $rows
+}
+function FindName([string]$Name) {
+ return $window.FindFirst([Windows.Automation.TreeScope]::Descendants,(New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::NameProperty,$Name)))
+}
+function InvokeName([string]$Name) {
+ $element=FindName $Name
+ if($null -eq $element -or -not $element.Current.IsEnabled) { throw ('Missing or disabled: '+$Name) }
+ $element.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+ Start-Sleep -Seconds 2
+}
+function WaitName([string]$Name,[int]$Seconds,[string]$Prefix) {
+ $end=[DateTime]::UtcNow.AddSeconds($Seconds);$step=0
+ do {
+  $rows=Snapshot ($Prefix+'-'+$step)
+  $summary=@($rows | Where-Object {$_.name} | ForEach-Object {$_.name}) -join ' | '
+  Write-Output ($Prefix+': '+$summary)
+  $element=FindName $Name
+  if($null -ne $element -and $element.Current.IsEnabled) { return }
+  if($summary -match 'Geographic clues need attention|Recording download needs attention|Action needed') { throw $summary }
+  Start-Sleep -Seconds 15;$step++
+ } while([DateTime]::UtcNow -lt $end)
+ throw ('Timed out waiting for '+$Name)
+}
+
+function PasteText($Element,[string]$Text) {
+ $Element.SetFocus();Start-Sleep -Milliseconds 500
+ [Windows.Forms.Clipboard]::SetText($Text)
+ [Windows.Forms.SendKeys]::SendWait('^a');Start-Sleep -Milliseconds 300
+ [Windows.Forms.SendKeys]::SendWait('^v');Start-Sleep -Seconds 2
+ $actual=$Element.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value
+ if($actual -ne $Text) { throw ('Input did not match: '+$actual) }
+ [Windows.Forms.SendKeys]::SendWait('{TAB}');Start-Sleep -Seconds 1
+}
+function FindHelp([string]$Text) {
+ return $window.FindFirst([Windows.Automation.TreeScope]::Descendants,(New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::HelpTextProperty,$Text)))
+}
+function SaveReport([string]$Button,[string]$File) {
+ InvokeName $Button
+ Start-Sleep -Seconds 3
+ [Windows.Forms.Clipboard]::SetText((Join-Path $OutputDirectory $File))
+ [Windows.Forms.SendKeys]::SendWait('%n');Start-Sleep -Milliseconds 500
+ [Windows.Forms.SendKeys]::SendWait('^a');Start-Sleep -Milliseconds 500
+ [Windows.Forms.SendKeys]::SendWait('^v');Start-Sleep -Seconds 2
+ [Windows.Forms.SendKeys]::SendWait('{ENTER}');Start-Sleep -Seconds 5
+ if(-not (Test-Path -LiteralPath (Join-Path $OutputDirectory $File))) { throw ('Report was not saved: '+$File) }
+}
+try {
+ Snapshot 'url-initial' $true | Out-Null
+ InvokeName 'Or paste a video / page URL'
+ PasteText (FindHelp 'https://…') 'https://www.youtube.com/watch?v=eJAdSMm-l50'
+ Snapshot 'url-entered' $true | Out-Null
+ InvokeName 'Find media'
+ Snapshot 'url-working' $true | Out-Null
+ $deadline=[DateTime]::UtcNow.AddSeconds(300);$step=0;$done=$false
+ do {
+  $rows=Snapshot ('url-progress-'+$step)
+  $summary=@($rows | Where-Object {$_.name} | ForEach-Object {$_.name}) -join ' | '
+  if($summary -match 'Recording download needs attention') {
+   if($summary -notmatch 'YouTube requires a sign-in or bot check on this connection' -or $summary -notmatch 'Choose recording to open a local video') {throw ('Recovery instructions missing: '+$summary)}
+   Snapshot 'url-recovery-visible' $true | Out-Null
+   if(-not (FindName 'Choose recording…').Current.IsEnabled) {throw 'Local-file recovery is disabled'}
+   InvokeName 'Media error details'
+   $details=Snapshot 'url-error-details' $true
+   $text=@($details | ForEach-Object {$_.name}) -join ' | '
+   if($text -notmatch 'not a bot|Sign in to confirm') {throw 'Original provider detail missing'}
+   'blocked-provider-recovery-verified' | Set-Content -LiteralPath (Join-Path $OutputDirectory 'url-outcome.txt')
+   $done=$true;break
+  }
+  $download=FindName 'Download and use selected clip'
+  if($null -ne $download -and $download.Current.IsEnabled) {
+   Snapshot 'url-discovery-succeeded' $true | Out-Null
+   'discovery-succeeded-blocked-message-not-exercised' | Set-Content -LiteralPath (Join-Path $OutputDirectory 'url-outcome.txt')
+   $done=$true;break
+  }
+  Start-Sleep -Seconds 5;$step++
+ } while([DateTime]::UtcNow -lt $deadline)
+ if(-not $done){throw 'URL discovery did not finish in five minutes'}
+} catch {
+ Snapshot 'url-failure-ui' $true | Out-Null
+ throw
+}
