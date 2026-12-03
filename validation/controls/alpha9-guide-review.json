@@ -1,7 +1,31 @@
 {
-  "scene_sha256": "c08a3f9d42a148cc70fb02189610e89475a9b50e9f6b7126c37979ee5dde6fe8",
+  "scene_sha256": "2cd839fa92e0f921efaaf4b835ff098b37303691142f3c07187b82e6ad9aa321",
   "media_sha256": "934ec53980a036074906d4dc32b4ab3427294634604045376dc7525038322da0",
-  "approved": false,
+  "approved": true,
   "radius_km": 50,
-  "reason": "No mapped feature was returned. Do not silently strip vicinity or manufacture a catalog match. Preserve this released workflow result and retest the corrected visual generation."
+  "place_label": "Los Angeles International Airport · US · AIRP · 33.9425, -118.4090",
+  "geoname_id": 5368418,
+  "bounds": {
+    "south": 33.492849197040634,
+    "north": 34.39217080295936,
+    "west": -118.95099488676075,
+    "east": -117.86694511323924
+  },
+  "reviewed_at_utc": "2026-12-03T06:39:02.666740+00:00",
+  "review_basis": "Broad LAX lead from the model, reviewed against visible control-tower silhouette, divided perimeter road and curved terminal roofs. These are plausibility checks only, not a camera-position identification. Official airport documentation supports the wave-shaped terminal design. The 50 km radius was fixed before the result.",
+  "sources": [
+    "https://www.lawa.org/groups-and-divisions/business-jobs-and-social-responsibility/lamp-cip/architectural-and-design-vision",
+    "https://www.spotterguide.net/planespotting/north-america/united-states-of-america/los-angeles-lax-klax/"
+  ],
+  "counterevidence_and_limits": [
+    "Model airline identities are unreliable; the first frame does not substantiate its Southwest claim.",
+    "Climate and lighting claims are generic.",
+    "No readable geographic sign; tower and roof alone are not unique proof.",
+    "San Diego and Phoenix alternatives remain unverified.",
+    "Reference reviewer knows the benchmark location; this is not a double-blind test."
+  ],
+  "reviewer_knows_reference": true,
+  "app_receives_camera_location": false,
+  "app_receives_recording_clock": false,
+  "interpretation": "Conditional test of aircraft timing within a reviewed broad visual prior, not a global autonomous location claim."
 }
