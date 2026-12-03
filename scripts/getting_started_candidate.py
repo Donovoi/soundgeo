@@ -3,7 +3,7 @@ import hashlib,io,json,os,shutil,sys,time,urllib.request,urllib.error,zipfile
 from pathlib import Path
 assert sys.platform=="win32" and os.environ.get("GITHUB_ACTIONS")=="true"
 ROOT=Path.cwd();CACHE=ROOT/"guide-cache";OUT=ROOT/"guide-evidence";OUT.mkdir(exist_ok=True)
-REPO="Donovoi/soundgeo";RUN=47040626736;HEAD="8153a8108240a5221fbef2acffa2bc28f1e83e18";TREE="bd36f27ec31912269118d03ef995ae45d857351c"
+REPO="Donovoi/soundgeo";RUN=47041965382;HEAD="73e7a113ff4b716844433aed382aff7da5e4f637";TREE="7956c6472c77c09d4ac5c98a064c0ca74758162c"
 def digest(p):
  with p.open("rb") as f:return hashlib.file_digest(f,"sha256").hexdigest()
 def api(path,method="GET"):
@@ -31,9 +31,9 @@ if sys.argv[1]=="seed":
  print("Preserved the frozen EXE and recording; removed duplicated temporary field-test caches.",flush=True)
 elif sys.argv[1]=="cancel-obsolete":
  try:
-  old=api("actions/runs/47036671560")
-  if old["status"]!="completed":api("actions/runs/47036671560/cancel","POST")
-  print("Superseded qualification stopped; its failed context-cap assertion is retained in native evidence.",flush=True)
+  old=api("actions/runs/47040626736")
+  if old["status"]!="completed":api("actions/runs/47040626736/cancel","POST")
+  print("Superseded qualification stopped; the native verification-action failure is retained in evidence.",flush=True)
  except urllib.error.HTTPError as e:
   if e.code!=409:raise
 else:
@@ -60,7 +60,7 @@ else:
  archive=CACHE/"qualified-candidate.zip"
  with urllib.request.urlopen(url,timeout=120) as r,archive.open("xb") as f:shutil.copyfileobj(r,f)
  assert "sha256:"+digest(archive)==artifact["digest"]
- target=CACHE/"candidate-8153a81";target.mkdir()
+ target=CACHE/"candidate-73e7a11";target.mkdir()
  with zipfile.ZipFile(archive) as z:
   for name in z.namelist():
    if name.endswith(".exe") or (Path(name).name.startswith("validation-") and name.endswith(".json")):
