@@ -55,7 +55,7 @@ function WaitName([string]$Name,[int]$Seconds,[string]$Prefix) {
   Write-Output ($Prefix+': '+$summary)
   $element=FindName $Name
   if($null -ne $element -and $element.Current.IsEnabled) { return }
-  if($summary -match 'Geographic clues need attention|Recording download needs attention') { throw $summary }
+  if($summary -match 'Geographic clues need attention|Recording download needs attention|Action needed') { throw $summary }
   Start-Sleep -Seconds 15;$step++
  } while([DateTime]::UtcNow -lt $end)
  throw ('Timed out waiting for '+$Name)
@@ -107,7 +107,26 @@ try {
   $method.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
   Start-Sleep -Seconds 2
   InvokeName 'Flight passage timing'
+  [Windows.Forms.SendKeys]::SendWait('{ESC}');Start-Sleep -Seconds 1
   WaitName 'Recheck recording' 300 'timing-readiness'
+  InvokeName 'Advanced audio & search'
+  Snapshot 'timing-options-before' $true | Out-Null
+  $elements=Nodes;$grid=$null;$found=$false
+  for($i=0;$i -lt $elements.Count;$i++) {
+   $node=$elements.Item($i)
+   if($node.Current.Name -eq 'Grid spacing (m)') {$found=$true;continue}
+   if($found) {
+    $pattern=$null
+    if($node.TryGetCurrentPattern([Windows.Automation.RangeValuePattern]::Pattern,[ref]$pattern)) {
+     $grid=$node;$pattern.SetValue(500);break
+    }
+   }
+  }
+  if($null -eq $grid) {throw 'Grid spacing numeric control not found'}
+  Start-Sleep -Seconds 2
+  if($grid.GetCurrentPattern([Windows.Automation.RangeValuePattern]::Pattern).Current.Value -ne 500) {throw 'Grid spacing did not update'}
+  Snapshot 'timing-options-after' $true | Out-Null
+  InvokeName 'Advanced audio & search'
   Snapshot 'download-ready' $true | Out-Null
   $fileEdit=$window.FindFirst([Windows.Automation.TreeScope]::Descendants,(New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::Edit)))
   $selectedPath=$fileEdit.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value

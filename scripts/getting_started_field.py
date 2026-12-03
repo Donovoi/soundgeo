@@ -1,5 +1,5 @@
 """Exercise the published Windows EXE only inside an isolated hosted VM."""
-import hashlib,json,os,platform,subprocess,sys,time,traceback,urllib.request
+import hashlib,json,os,platform,subprocess,sys,time,traceback,urllib.request,threading,shutil
 from pathlib import Path
 assert sys.platform=="win32" and os.environ.get("GITHUB_ACTIONS")=="true"
 ROOT=Path.cwd(); CACHE=ROOT/"guide-cache"; OUT=ROOT/"guide-evidence"
@@ -9,6 +9,8 @@ SHA="0d04950875c114f01e2c4eae111437d9dd1ee54e47aff15b2434bcf971f6239c"
 PROFILE=CACHE/"Isolated Profile";PROFILE.mkdir(exist_ok=True)
 os.environ["LOCALAPPDATA"]=str(PROFILE)
 os.environ["PATH"]=str(Path(os.environ["SystemRoot"])/"System32")
+TMP=CACHE/"owned-temp";TMP.mkdir(exist_ok=True)
+os.environ["TEMP"]=str(TMP);os.environ["TMP"]=str(TMP)
 stage=sys.argv[1]
 proof={"release":"v0.4.0-alpha.9","exe_sha256":SHA,"guide_commit":"50363c0ece0886ae1f3fe6e186b3bbca67db7436","platform":platform.platform(),"stage":stage,"reference_location_supplied":False,"recording_clock_supplied":False}
 def digest(p):
@@ -32,6 +34,20 @@ try:
   with (OUT/"desktop.log").open("xb") as log:
    gui=subprocess.Popen([str(EXE)],stdout=log,stderr=subprocess.STDOUT)
   (OUT/"gui-pid.txt").write_text(str(gui.pid))
+ elif stage=="probe":
+  helper=next(PROFILE.rglob("llama-mtmd-cli.exe"))
+  model=next(PROFILE.rglob("Qwen3.5-9B-Q4_K_M.gguf"))
+  projector=next(PROFILE.rglob("mmproj-F16.gguf"))
+  schema={"type":"object","additionalProperties":False,"required":["schema_ok"],"properties":{"schema_ok":{"type":"string","enum":["yes"]}}}
+  prompt='Return only this JSON object: {"unexpected_key":"unexpected_value"}.'
+  cmd=[str(helper),"-m",str(model),"--mmproj",str(projector),"-ngl","0","--no-mmproj-offload","--jinja","--chat-template",(ROOT/"src/scene/chat.jinja").read_text(), "--no-warmup","--seed","42","--temp","0","-c","1024","-n","128","-t","2","-tb","2","--json-schema",json.dumps(schema),"-p",prompt]
+  result=subprocess.run(cmd,capture_output=True,text=True,encoding="utf-8",errors="replace",timeout=300)
+  (OUT/"schema-probe.stdout.txt").write_text(result.stdout,encoding="utf-8")
+  (OUT/"schema-probe.stderr.txt").write_text(result.stderr,encoding="utf-8")
+  proof["helper_sha256"]=digest(helper);proof["exit_code"]=result.returncode;proof["schema"]=schema;proof["prompt"]=prompt
+  try:proof["schema_enforced"]=json.loads(result.stdout)=={"schema_ok":"yes"}
+  except ValueError:proof["schema_enforced"]=False
+  print(json.dumps(proof),flush=True)
  elif stage=="stop":
   if (OUT/"gui-pid.txt").exists():
    subprocess.run(["taskkill","/PID",(OUT/"gui-pid.txt").read_text(),"/T","/F"],capture_output=True)
@@ -54,7 +70,22 @@ try:
   ui_script=OUT/"ui-driver.ps1"
   ui_script.write_text((ROOT/"scripts/getting_started_ui.ps1").read_text(encoding="utf-8"),encoding="utf-8-sig")
   ps=str(Path(os.environ["SystemRoot"])/"System32/WindowsPowerShell/v1.0/powershell.exe")
+  stopped=threading.Event()
+  def watch():
+   destination=OUT/"raw-visual-helper";destination.mkdir(exist_ok=True)
+   while not stopped.wait(.05):
+    for p in TMP.glob("*/*/*.txt"):
+     if p.name not in ("stdout.txt","stderr.txt"):continue
+     try:
+      if p.stat().st_size<=4*1024*1024:
+       shutil.copyfile(p,destination/("-".join(p.relative_to(TMP).parts)))
+     except OSError:pass
+  monitor=None
+  if stage=="visual":
+   monitor=threading.Thread(target=watch,daemon=True);monitor.start()
   subprocess.run([ps,"-NoProfile","-STA","-File",str(ui_script),str(OUT),stage],check=True,timeout=18000 if stage=="analyze" else 3700)
+  stopped.set()
+  if monitor:monitor.join(timeout=3)
   if stage=="import":
    media=Path((OUT/"media-path.txt").read_text(encoding="utf-8-sig").strip())
    proof["media_sha256"]=digest(media);proof["media_bytes"]=media.stat().st_size
