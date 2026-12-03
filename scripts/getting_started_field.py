@@ -21,6 +21,12 @@ try:
    with urllib.request.urlopen("https://github.com/Donovoi/soundgeo/releases/download/v0.4.0-alpha.9/"+EXE.name,timeout=120) as response,EXE.open("xb") as f:
     while part:=response.read(1024*1024):f.write(part)
   assert digest(EXE)==SHA
+  media=CACHE/"recording.mkv"
+  if not media.exists():
+   with urllib.request.urlopen("https://provision-proposed-join-ask.trycloudflare.com/n7sKTi6pk6qGE9AjvaoUfuqf1Hgfu1llajCn1ySk2EQ/recording.mkv",timeout=120) as response,media.open("xb") as f:
+    while part:=response.read(1024*1024):f.write(part)
+  assert digest(media)=="934ec53980a036074906d4dc32b4ab3427294634604045376dc7525038322da0"
+  proof["file_fallback_reason"]="YouTube rejected anonymous discovery from the Windows cloud VM; same public recording downloaded in native WSL, then metadata stripped without audio re-encoding."
   result=subprocess.run([str(EXE),"--version"],capture_output=True,text=True,timeout=180)
   (OUT/"version.txt").write_text(result.stdout+result.stderr,encoding="utf-8");result.check_returncode()
   with (OUT/"desktop.log").open("xb") as log:

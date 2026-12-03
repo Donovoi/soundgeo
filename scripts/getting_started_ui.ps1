@@ -86,16 +86,15 @@ function SaveReport([string]$Button,[string]$File) {
 try {
  Snapshot ($Stage+'-initial') $true | Out-Null
  if($Stage -eq 'import') {
-  InvokeName 'Or paste a video / page URL'
-  PasteText (FindHelp 'https://…') 'https://www.youtube.com/watch?v=eJAdSMm-l50'
-  Snapshot 'url-entered' $true | Out-Null
-  InvokeName 'Find media'
-  Snapshot 'discover-working' $true | Out-Null
-  WaitName 'Download and use selected clip' 300 'discover'
-  Snapshot 'media-listed' $true | Out-Null
-  InvokeName 'Download and use selected clip'
-  Snapshot 'download-working' $true | Out-Null
-  WaitName 'Download complete — recording selected' 600 'download'
+  InvokeName 'Choose recording…'
+  Start-Sleep -Seconds 3
+  $media=Join-Path (Split-Path $OutputDirectory -Parent) 'guide-cache/recording.mkv'
+  [Windows.Forms.Clipboard]::SetText($media)
+  [Windows.Forms.SendKeys]::SendWait('%n');Start-Sleep -Milliseconds 500
+  [Windows.Forms.SendKeys]::SendWait('^a');Start-Sleep -Milliseconds 500
+  [Windows.Forms.SendKeys]::SendWait('^v');Start-Sleep -Seconds 2
+  [Windows.Forms.SendKeys]::SendWait('{ENTER}');Start-Sleep -Seconds 3
+  Snapshot 'file-selected' $true | Out-Null
   WaitName 'Recheck recording' 300 'readiness'
   Snapshot 'download-ready' $true | Out-Null
   (FindHelp 'Select a file').GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value | Set-Content -LiteralPath (Join-Path $OutputDirectory 'media-path.txt') -Encoding UTF8
