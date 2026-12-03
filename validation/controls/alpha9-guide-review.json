@@ -1,0 +1,7 @@
+{
+  "scene_sha256": "c08a3f9d42a148cc70fb02189610e89475a9b50e9f6b7126c37979ee5dde6fe8",
+  "media_sha256": "934ec53980a036074906d4dc32b4ab3427294634604045376dc7525038322da0",
+  "approved": false,
+  "radius_km": 50,
+  "reason": "No mapped feature was returned. Do not silently strip vicinity or manufacture a catalog match. Preserve this released workflow result and retest the corrected visual generation."
+}
