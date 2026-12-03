@@ -1,4 +1,4 @@
-name: Released EXE getting-started field test
+name: Corrected EXE getting-started field test
 on:
   push:
     branches: [codex/alpha9-getting-started-field]
@@ -23,12 +23,6 @@ jobs:
           python-version: '3.14.10'
       - uses: actions/cache/restore@v4
         with:
-          path: guide-cache
-          key: alpha9-getting-started-cache-v9
-          restore-keys: |
-            alpha9-getting-started-cache-v8
-      - uses: actions/cache/restore@v4
-        with:
           path: guide-seed
           key: alpha9-field-small-seed-v1
       - name: Keep a small frozen seed and remove duplicated test caches
@@ -40,6 +34,10 @@ jobs:
         with:
           path: guide-seed
           key: alpha9-field-small-seed-v1
+      - name: Stop superseded qualification after retaining its runtime caches
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/getting_started_candidate.py cancel-obsolete
       - name: Await the independently qualified fixed Windows EXE
         env:
           GH_TOKEN: ${{ github.token }}
@@ -54,7 +52,7 @@ jobs:
           name: alpha9-guide-import-evidence
           path: guide-evidence
           retention-days: 30
-      - name: Inspect frames in the released desktop app
+      - name: Inspect frames in the corrected desktop app
         run: python scripts/getting_started_field.py visual
       - uses: actions/upload-artifact@v4
         if: always()

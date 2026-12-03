@@ -16,7 +16,7 @@ TMP=CACHE/"owned-temp";TMP.mkdir(exist_ok=True)
 os.environ["TEMP"]=str(TMP);os.environ["TMP"]=str(TMP)
 stage=sys.argv[1]
 proof={"release":"v0.4.0-alpha.9","exe_sha256":SHA,"guide_commit":"50363c0ece0886ae1f3fe6e186b3bbca67db7436","platform":platform.platform(),"stage":stage,"reference_location_supplied":False,"recording_clock_supplied":False}
-if candidate:proof.update(kind="fixed_candidate",candidate=candidate)
+if candidate:proof.update(kind="fixed_candidate",base_release="v0.4.0-alpha.9",release="unpublished v"+candidate["version"],candidate=candidate)
 def digest(p):
  with p.open("rb") as f:return hashlib.file_digest(f,"sha256").hexdigest()
 def save():
@@ -98,6 +98,11 @@ try:
    (OUT/"audio-check.log").write_text(result.stdout+result.stderr,encoding="utf-8");result.check_returncode()
  proof["status"]="complete";save()
 except BaseException as error:
+ diagnostics=PROFILE/"SoundGeo/video-data/vision/diagnostics"
+ if diagnostics.is_dir():
+  target=OUT/"rejected-model-output";target.mkdir(exist_ok=True)
+  for path in diagnostics.glob("rejected-visual-*.txt"):
+   if path.stat().st_size<=64*1024:shutil.copy2(path,target/path.name)
  proof["status"]="failed";proof["error"]=str(error);save()
  (OUT/(stage+"-failure.txt")).write_text(traceback.format_exc(),encoding="utf-8")
  raise
