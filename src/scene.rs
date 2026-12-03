@@ -102,7 +102,7 @@ impl InferenceSettings {
             presence_penalty: 1.5,
             repeat_penalty: 1.,
             repeat_last_n: 1024,
-            context_tokens: (4096 + 1024 + 768 * frames).div_ceil(1024) * 1024,
+            context_tokens: (4096 + 2048 + 768 * frames).div_ceil(1024) * 1024,
             max_output_tokens: 4096,
             image_max_tokens: 768,
             threads,
@@ -289,11 +289,11 @@ pub fn analyze(
         });
         paths.push(path);
     }
+    let schema = evidence::schema(count).to_string();
     let prompt = format!(
-        "{}\nThere are {count} frames, in chronological order. Frame numbers are 1 through {count}.",
+        "{}\nThere are {count} frames, in chronological order. Frame numbers are 1 through {count}.\nThe required JSON schema is:\n{schema}",
         include_str!("scene/prompt.txt")
     );
-    let schema = evidence::schema(count).to_string();
     let settings = InferenceSettings::for_frames(count, options.threads);
     inference
         .arg("-m")
@@ -326,7 +326,8 @@ pub fn analyze(
         Duration::from_secs(3600),
         || Ok(()),
     )?;
-    let mut interpretation = evidence::parse_generated(&output, count)?;
+    let mut interpretation = evidence::parse_generated(&output, count)
+        .map_err(|error| retain_rejected_output(&output, &options.cache, error))?;
     let (duplicate_clues, duplicate_hypotheses) = evidence::deduplicate(&mut interpretation);
     let withheld_suggestions = evidence::withhold_unsupported(&mut interpretation);
     let mut warnings = vec![
@@ -423,6 +424,31 @@ pub fn analyze(
     Ok(Some(report))
 }
 
+fn retain_rejected_output(output: &str, cache: &Path, error: anyhow::Error) -> anyhow::Error {
+    let save = || -> Result<PathBuf> {
+        let directory = cache.join("diagnostics");
+        std::fs::create_dir_all(&directory)?;
+        let mut file = tempfile::Builder::new()
+            .prefix("rejected-visual-")
+            .suffix(".txt")
+            .tempfile_in(directory)?;
+        // Bound diagnostic storage even if the helper exceeds the report limit.
+        let bytes = output.as_bytes();
+        file.write_all(&bytes[..bytes.len().min(64 * 1024)])?;
+        let (_, path) = file.keep()?;
+        Ok(path)
+    };
+    match save() {
+        Ok(path) => error.context(format!(
+            "Visual evidence was not accepted. No visual area was applied. Model output saved locally to {}",
+            path.display()
+        )),
+        Err(save_error) => error.context(format!(
+            "Visual evidence was not accepted. No visual area was applied. Could not save diagnostic output: {save_error}"
+        )),
+    }
+}
+
 fn extract_frame(
     media: &Path,
     ffmpeg: &Path,
@@ -487,6 +513,22 @@ pub fn write_report(report: &Report, output: &Path, media: &Path) -> Result<()> 
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn rejected_visual_output_is_retained_locally_with_its_original_error() {
+        let cache = tempfile::tempdir().unwrap();
+        let raw = r#"{"unexpected_key":"unexpected_value"}"#;
+        let error = super::evidence::parse_generated(raw, 1).unwrap_err();
+        let error = super::retain_rejected_output(raw, cache.path(), error);
+        assert!(format!("{error:#}").contains("unknown field"));
+        let files = std::fs::read_dir(cache.path().join("diagnostics"))
+            .unwrap()
+            .collect::<Result<Vec<_>, _>>()
+            .unwrap();
+        assert_eq!(files.len(), 1);
+        assert_eq!(std::fs::read_to_string(files[0].path()).unwrap(), raw);
+        assert!(format!("{error:#}").contains("No visual area was applied"));
+    }
+
     use super::*;
     #[test]
     fn inference_reserves_output_space_for_all_supported_frame_counts() {

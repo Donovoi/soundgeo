@@ -18,7 +18,8 @@ review; see the [limitations](docs/limitations.md) and [validation record](valid
    **Or paste a video / page URL**, paste the link, select **Find media**, choose
    a clip, then **Download and use selected clip**.
 3. **Check Recording requirements.** SoundGeo automatically checks duration
-   and detected sounds. The minimums are listed below.
+   and detected sounds. The minimums are listed below. Choose an eligible method
+   under **Sound matching method**.
 4. **Set the search inputs.** Keep **Download missing flight data automatically**
    enabled. Enter a possible UTC date range, or leave dates blank to search
    available days. Leave **Recording time** empty if unknown. Set a search area

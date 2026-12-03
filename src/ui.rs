@@ -39,16 +39,20 @@ enum MediaFeedback {
     Error(String),
 }
 
-fn media_error_summary(details: &str) -> &'static str {
+fn media_error_summary(details: &str) -> Option<&'static str> {
     let text = details.to_ascii_lowercase();
     if text.contains("youtube") && text.contains("incomplete youtube id") {
-        "The YouTube link is incomplete. Copy the full video URL, then choose Find media again."
+        Some(
+            "The YouTube link is incomplete. Copy the full video URL, then choose Find media again.",
+        )
     } else if text.contains("youtube")
         && (text.contains("not a bot") || text.contains("sign in to confirm"))
     {
-        "YouTube requires a sign-in or bot check on this connection. Try again later, or use Choose recording to open a local video. SoundGeo cannot complete YouTube's browser check."
+        Some(
+            "YouTube requires a sign-in or bot check on this connection. Try again later, or use Choose recording to open a local video. SoundGeo cannot complete YouTube's browser check.",
+        )
     } else {
-        "SoundGeo could not read media from this link. Check the URL or try a direct video link. You can also use Choose recording to open a local file. Expand Media error details for the provider's response."
+        None
     }
 }
 
@@ -316,7 +320,9 @@ impl App {
                     Color32::from_rgb(255, 181, 134),
                     "Recording download needs attention",
                 );
-                ui.label(media_error_summary(message));
+                if let Some(summary) = media_error_summary(message) {
+                    ui.label(summary);
+                }
                 ui.collapsing("Media error details", |ui| { ui.label(message); })
                     .header_response.help("Show the download error and diagnostic log location. Correct the issue, then retry Find media or Download and use selected clip.");
             }
@@ -815,7 +821,9 @@ impl App {
                     }
                     .into();
                     self.error = Some(if media_task && error != "Cancelled" {
-                        media_error_summary(&error).into()
+                        media_error_summary(&error)
+                            .map(str::to_owned)
+                            .unwrap_or(error)
                     } else {
                         error
                     });
@@ -2036,6 +2044,16 @@ mod video_workflow_tests {
         assert!(summary.contains("YouTube requires"));
         assert!(summary.contains("Choose recording"));
         assert!(!summary.contains("Logs:"));
+        assert!(matches!(&app.media_feedback, MediaFeedback::Error(raw) if raw == details));
+
+        // Unknown failures keep their specific recovery instructions.
+        let details = "Offline mode: this clip is not cached. Disable offline mode to download it.";
+        let (tx, rx) = mpsc::channel();
+        app.receiver = Some(rx);
+        app.media_feedback = MediaFeedback::Working("Downloading selected clip".into());
+        tx.send(Message::Error(details.into())).unwrap();
+        app.poll();
+        assert_eq!(app.error.as_deref(), Some(details));
         assert!(matches!(&app.media_feedback, MediaFeedback::Error(raw) if raw == details));
 
         // The same text outside a media task must retain its own diagnostics.

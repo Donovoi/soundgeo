@@ -62,7 +62,10 @@ const CATEGORIES: &[&str] = &[
 
 pub(super) fn schema(frames: usize) -> serde_json::Value {
     let text = json!({"type":"string","minLength":1,"maxLength":400});
-    let check = json!({"type":"string","maxLength":400,"pattern":"^(Compare|Check|Inspect|Verify) .{1,392}$"});
+    // The pinned grammar converter expands regex dots to raw characters,
+    // including quotes. That can let generated text escape a JSON string and
+    // add fields despite additionalProperties:false. Use its JSON string
+    // grammar; parse_generated still requires a nonempty verification action.
     json!({"type":"object","additionalProperties":false,"required":["clues","hypotheses","limitations"],"properties":{
         "clues":{"type":"array","maxItems":8,"items":{"type":"object","additionalProperties":false,
             "required":["id","category","description","frames","distinctive"],"properties":{
@@ -77,7 +80,7 @@ pub(super) fn schema(frames: usize) -> serde_json::Value {
                 "scale":{"type":"string","enum":["country","region","locality","landmark"]},
                 "clue_ids":{"type":"array","minItems":1,"maxItems":12,"items":{"type":"integer","minimum":1,"maximum":12}},
                 "reason":text,"uncertainty":text,
-                "verification":{"type":"array","minItems":1,"maxItems":4,"items":check}
+                "verification":{"type":"array","minItems":1,"maxItems":4,"items":text}
             }}},
         "limitations":text
     }})
@@ -508,6 +511,31 @@ mod tests {
                 .pointer("/properties/hypotheses/items/properties/country_code/minLength")
                 .is_none()
         );
+    }
+
+    #[test]
+    fn verification_generation_keeps_json_boundaries_and_parser_action_checks() {
+        let schema = schema(3);
+        let check =
+            &schema["properties"]["hypotheses"]["items"]["properties"]["verification"]["items"];
+        assert_eq!(
+            check,
+            &json!({"type":"string","minLength":1,"maxLength":400})
+        );
+        let mut value = example();
+        value["hypotheses"][0]["checks"] = json!(["Check the sign marked \"Example\"."]);
+        parse_generated(&value.to_string(), 1).unwrap();
+        value["hypotheses"][0]["distinctive_clue_ids"] = json!([1]);
+        let error = parse_generated(&value.to_string(), 1).unwrap_err();
+        assert!(format!("{error:#}").contains("unknown field"));
+        value["hypotheses"][0]
+            .as_object_mut()
+            .unwrap()
+            .remove("distinctive_clue_ids");
+        for invalid in ["Already confirmed by maps.", "Check ", ""] {
+            value["hypotheses"][0]["checks"] = json!([invalid]);
+            assert!(parse_generated(&value.to_string(), 1).is_err());
+        }
     }
 
     #[test]

@@ -148,3 +148,9 @@ attention message. This is different from a successful lookup with no matching
 names. Review the download details, then retry **Inspect frames only**, or choose
 a prepared GeoNames file in **Video clues**. Mapped areas require a completed
 lookup; independently reviewed manual bounds remain a separate choice.
+
+If the model returns a malformed report, SoundGeo applies no visual area and
+saves up to 64 KiB of its raw text under the vision cache's `diagnostics` folder.
+The error shows the saved path. These local files can contain text described
+from your recording; inspect them before sharing. Retry **Inspect frames only**
+or reduce **Frames to inspect**. Place suggestions still require review.
