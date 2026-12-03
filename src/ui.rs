@@ -39,6 +39,19 @@ enum MediaFeedback {
     Error(String),
 }
 
+fn media_error_summary(details: &str) -> &'static str {
+    let text = details.to_ascii_lowercase();
+    if text.contains("youtube") && text.contains("incomplete youtube id") {
+        "The YouTube link is incomplete. Copy the full video URL, then choose Find media again."
+    } else if text.contains("youtube")
+        && (text.contains("not a bot") || text.contains("sign in to confirm"))
+    {
+        "YouTube requires a sign-in or bot check on this connection. Try again later, or use Choose recording to open a local video. SoundGeo cannot complete YouTube's browser check."
+    } else {
+        "SoundGeo could not read media from this link. Check the URL or try a direct video link. You can also use Choose recording to open a local file. Expand Media error details for the provider's response."
+    }
+}
+
 enum Message {
     SceneReport(Box<soundgeo::scene::Report>, String, PathBuf, bool),
     SceneError(String, bool),
@@ -303,6 +316,7 @@ impl App {
                     Color32::from_rgb(255, 181, 134),
                     "Recording download needs attention",
                 );
+                ui.label(media_error_summary(message));
                 ui.collapsing("Media error details", |ui| { ui.label(message); })
                     .header_response.help("Show the download error and diagnostic log location. Correct the issue, then retry Find media or Download and use selected clip.");
             }
@@ -784,7 +798,8 @@ impl App {
                     self.receiver = None;
                 }
                 Message::Error(error) => {
-                    if matches!(self.media_feedback, MediaFeedback::Working(_)) {
+                    let media_task = matches!(self.media_feedback, MediaFeedback::Working(_));
+                    if media_task {
                         self.media_feedback = if error == "Cancelled" {
                             MediaFeedback::Info(
                                 "Media task cancelled. You can retry from the URL controls.".into(),
@@ -799,7 +814,11 @@ impl App {
                         "Needs attention"
                     }
                     .into();
-                    self.error = Some(error);
+                    self.error = Some(if media_task && error != "Cancelled" {
+                        media_error_summary(&error).into()
+                    } else {
+                        error
+                    });
                     self.receiver = None;
                 }
                 Message::Catalog(path) => {
@@ -2001,6 +2020,31 @@ mod video_workflow_tests {
                 _ => panic!("A stopped media task must leave feedback beside the URL controls"),
             }
         }
+    }
+
+    #[test]
+    fn blocked_media_has_recovery_guidance_and_keeps_original_diagnostics() {
+        let details = "YtDlp: ERROR: [youtube] example: Sign in to confirm you're not a bot. Logs: media/attempt";
+        let mut app = App::initial(None);
+        let (tx, rx) = mpsc::channel();
+        app.receiver = Some(rx);
+        app.media_feedback = MediaFeedback::Working("Finding downloadable clips".into());
+        tx.send(Message::Error(details.into())).unwrap();
+        app.poll();
+        assert!(!app.busy());
+        let summary = app.error.as_deref().unwrap();
+        assert!(summary.contains("YouTube requires"));
+        assert!(summary.contains("Choose recording"));
+        assert!(!summary.contains("Logs:"));
+        assert!(matches!(&app.media_feedback, MediaFeedback::Error(raw) if raw == details));
+
+        // The same text outside a media task must retain its own diagnostics.
+        let (tx, rx) = mpsc::channel();
+        app.receiver = Some(rx);
+        app.media_feedback = MediaFeedback::None;
+        tx.send(Message::Error(details.into())).unwrap();
+        app.poll();
+        assert_eq!(app.error.as_deref(), Some(details));
     }
 
     #[test]

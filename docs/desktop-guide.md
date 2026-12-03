@@ -60,6 +60,10 @@ it as the recording and starts the local requirements check. Once the check
 finishes, choose **Analyze downloaded recording** or **Analyze recording**.
 Both buttons use the same input checks and selected options.
 
+If the site blocks the download, follow the message beside the URL controls.
+You can continue with **Choose recording** and a local copy. See
+[blocked downloads](url-intake.md#if-a-download-is-blocked) for recovery steps.
+
 Flight downloads are enabled by default. When an eligible location search needs
 data, SoundGeo verifies and reuses cached files and downloads missing files
 automatically, with progress. **Offline mode** explicitly blocks downloads;
