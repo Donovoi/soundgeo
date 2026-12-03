@@ -64,10 +64,19 @@ authentication and validation, with eight requests in flight. Airport replay
 uses eight workers; terrain uses four. Retries are bounded and provider errors
 remain visible. The Cancel button stops helper processes and their descendants.
 
-Site logins, paywalls, DRM, deleted files and some anti-bot checks can prevent
-downloads. The app does not import browser cookies automatically. Try a direct
-video/post URL or enable browser impersonation for a compatible site. See
-[limitations](limitations.md) for geolocation accuracy and recording requirements.
+## If a download is blocked
+
+YouTube can require a sign-in or bot check on some connections, including cloud
+VM networks. SoundGeo cannot complete that browser check, and Chrome
+impersonation may not resolve it. Retry later, or choose **Choose recording**
+to open an existing local copy and continue with the same analysis workflow.
+**Media error details** retains the full provider response and helper log paths.
+
+Check that a YouTube URL includes its complete video ID. For other sites, try
+a direct video/post URL or browser impersonation. Site logins, paywalls, DRM
+and deleted files can also prevent downloads. SoundGeo does not import browser
+cookies automatically. See [limitations](limitations.md) for geolocation
+accuracy and recording requirements.
 
 ## Bundled versions
 

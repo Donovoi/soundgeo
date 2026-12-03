@@ -96,6 +96,13 @@ a possible date and broad search area, with no camera coordinates or recording
 clock. This new recording at a familiar site adds no accepted location; it also
 shows why a model screen and measured location accuracy must be assessed separately.
 
+A separate [10-minute getting-started test](../validation/getting-started-ejad-20261203.json)
+returned insufficient timing evidence: all 19 shuffled controls outscored the
+recording. The default Doppler method found only one curve, below its minimum.
+The fixed visual workflow supplied a reviewed 50 km airport area, with a possible
+date but no camera point or clock. This low-resolution recording adds no accepted
+location. Meeting the input minimum did not establish a usable aircraft signal.
+
 The [cached-attribution change](../validation/archive-attribution-reuse.json)
 passed all 226 Rust tests, 10 Python tests and the required local Linux checks,
 plus [Windows and Ubuntu CI](https://github.com/Donovoi/soundgeo/actions/runs/42931899906).

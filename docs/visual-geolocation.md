@@ -17,6 +17,10 @@ the large model files remain separate downloads.
 
 ## Workflow
 
+Use the clearest available copy. Small signs, aircraft liveries and distant
+buildings can be misread in low-resolution footage; enlarging a frame does not
+restore missing detail. Compare each claim with the saved frame before using it.
+
 1. Select a video or use the URL downloader. Open **Video clues (optional)**.
 2. Select **Inspect frames only**, or check **Inspect geographic clues in
    frames** before **Analyze recording**. Three evenly spaced frames are the
@@ -148,3 +152,9 @@ attention message. This is different from a successful lookup with no matching
 names. Review the download details, then retry **Inspect frames only**, or choose
 a prepared GeoNames file in **Video clues**. Mapped areas require a completed
 lookup; independently reviewed manual bounds remain a separate choice.
+
+If the model returns a malformed report, SoundGeo applies no visual area and
+saves up to 64 KiB of its raw text under the vision cache's `diagnostics` folder.
+The error shows the saved path. These local files can contain text described
+from your recording; inspect them before sharing. Retry **Inspect frames only**
+or reduce **Frames to inspect**. Place suggestions still require review.

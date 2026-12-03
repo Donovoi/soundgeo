@@ -33,8 +33,58 @@ pub struct Hypothesis {
     pub reason: String,
     #[serde(rename = "uncertainty", alias = "against")]
     pub against: String,
-    #[serde(rename = "verification", alias = "checks")]
+    #[serde(
+        rename = "verification",
+        alias = "checks",
+        deserialize_with = "deserialize_checks"
+    )]
     pub checks: Vec<String>,
+}
+// Generated actions use an enum plus an ordinary JSON string. Saved reports
+// keep their existing string format, and older reports remain readable.
+#[derive(Deserialize)]
+enum CheckAction {
+    Compare,
+    Check,
+    Inspect,
+    Verify,
+}
+impl CheckAction {
+    fn as_str(&self) -> &'static str {
+        match self {
+            Self::Compare => "Compare",
+            Self::Check => "Check",
+            Self::Inspect => "Inspect",
+            Self::Verify => "Verify",
+        }
+    }
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct StructuredCheck {
+    action: CheckAction,
+    detail: String,
+}
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum CheckInput {
+    Saved(String),
+    Generated(StructuredCheck),
+}
+fn deserialize_checks<'de, D: serde::Deserializer<'de>>(
+    deserializer: D,
+) -> std::result::Result<Vec<String>, D::Error> {
+    Vec::<CheckInput>::deserialize(deserializer).map(|checks| {
+        checks
+            .into_iter()
+            .map(|check| match check {
+                CheckInput::Saved(text) => text,
+                CheckInput::Generated(check) => {
+                    format!("{} {}", check.action.as_str(), check.detail)
+                }
+            })
+            .collect()
+    })
 }
 impl Hypothesis {
     pub fn repeats_support_as_uncertainty(&self) -> bool {
@@ -62,7 +112,14 @@ const CATEGORIES: &[&str] = &[
 
 pub(super) fn schema(frames: usize) -> serde_json::Value {
     let text = json!({"type":"string","minLength":1,"maxLength":400});
-    let check = json!({"type":"string","maxLength":400,"pattern":"^(Compare|Check|Inspect|Verify) .{1,392}$"});
+    // Regex dots in the pinned converter can escape JSON string boundaries.
+    // An action enum enforces the future-action prefix without regex, while
+    // its ordinary string grammar escapes the free-form detail safely.
+    let check = json!({"type":"object","additionalProperties":false,
+    "required":["action","detail"],"properties":{
+        "action":{"type":"string","enum":["Compare","Check","Inspect","Verify"]},
+        "detail":{"type":"string","minLength":1,"maxLength":392}
+    }});
     json!({"type":"object","additionalProperties":false,"required":["clues","hypotheses","limitations"],"properties":{
         "clues":{"type":"array","maxItems":8,"items":{"type":"object","additionalProperties":false,
             "required":["id","category","description","frames","distinctive"],"properties":{
@@ -508,6 +565,65 @@ mod tests {
                 .pointer("/properties/hypotheses/items/properties/country_code/minLength")
                 .is_none()
         );
+    }
+
+    #[test]
+    fn verification_generation_keeps_json_boundaries_and_parser_action_checks() {
+        let schema = schema(3);
+        let check =
+            &schema["properties"]["hypotheses"]["items"]["properties"]["verification"]["items"];
+        assert_eq!(check["additionalProperties"], false);
+        assert_eq!(
+            check["properties"]["action"]["enum"],
+            json!(["Compare", "Check", "Inspect", "Verify"])
+        );
+        assert_eq!(
+            check["properties"]["detail"],
+            json!({"type":"string","minLength":1,"maxLength":392})
+        );
+        let mut value = example();
+        value["hypotheses"][0]["checks"] = json!(["Check the sign marked \"Example\"."]);
+        parse_generated(&value.to_string(), 1).unwrap();
+        value["hypotheses"][0]["distinctive_clue_ids"] = json!([1]);
+        let error = parse_generated(&value.to_string(), 1).unwrap_err();
+        assert!(format!("{error:#}").contains("unknown field"));
+        value["hypotheses"][0]
+            .as_object_mut()
+            .unwrap()
+            .remove("distinctive_clue_ids");
+        for invalid in ["Already confirmed by maps.", "Check ", ""] {
+            value["hypotheses"][0]["checks"] = json!([invalid]);
+            assert!(parse_generated(&value.to_string(), 1).is_err());
+        }
+    }
+
+    #[test]
+    fn structured_verification_actions_preserve_saved_reports_and_reject_invalid_actions() {
+        let mut value = example();
+        value["hypotheses"][0]["checks"] = json!([
+            {"action":"Compare","detail":"the road layout with public maps."},
+            {"action":"Check","detail":"the sign marked \"Example\"."}
+        ]);
+        let report = parse_generated(&value.to_string(), 1).unwrap();
+        assert_eq!(
+            report.hypotheses[0].checks,
+            [
+                "Compare the road layout with public maps.",
+                "Check the sign marked \"Example\"."
+            ]
+        );
+        let saved = serde_json::to_value(&report).unwrap();
+        assert!(saved["hypotheses"][0]["verification"][0].is_string());
+        parse_generated(&saved.to_string(), 1).unwrap();
+        for invalid in [
+            json!({"action":"Confirmed","detail":"the location."}),
+            json!({"action":"Check","detail":"   "}),
+            json!({"action":"Check","detail":"x","unexpected_key":"unexpected_value"}),
+            json!({"action":"Check"}),
+        ] {
+            value["hypotheses"][0]["checks"] = json!([invalid]);
+            assert!(parse_generated(&value.to_string(), 1).is_err());
+        }
     }
 
     #[test]

@@ -18,6 +18,11 @@ meets its input minimum:
 | Doppler curves | 20 seconds of audio and 2 separate detected pitch curves. |
 | Flight passage timing | 8 minutes of continuous audio and 6 detected sound peaks; a search area is also required. |
 
+The default is **Doppler curves**. If only passage timing meets the minimum,
+scroll down the left sidebar to **Sound matching method** and choose
+**Flight passage timing**. It also needs a search area; a reviewed visual
+suggestion can provide one.
+
 Both methods support at most 2 hours of audio. Stream metadata gives an early
 duration estimate; the completed check uses decoded audio. Detected sounds can
 come from music or speech. Meeting these minimums permits a search and does not
@@ -40,6 +45,13 @@ their location search is skipped without downloading flight data.
 9. Select **Analyze recording**.
 10. Read the result and its warnings. Export the JSON report if necessary.
 
+If the timing search reports too many grid points, open **Advanced audio &
+search** and increase **Grid spacing (m)**. This keeps the same area and evaluates
+fewer locations. For example, a 50 km visual radius uses about 40,000 points at
+500 m spacing, within the 50,000-point limit. You can instead review a smaller
+area if the evidence supports it. The app checks this limit before downloading
+flight data.
+
 Select **Try a synthetic demo** to create a test recording and example flight data.
 The demo runs offline.
 
@@ -59,6 +71,10 @@ URL controls. A completed download shows its title, size and duration and select
 it as the recording and starts the local requirements check. Once the check
 finishes, choose **Analyze downloaded recording** or **Analyze recording**.
 Both buttons use the same input checks and selected options.
+
+If the site blocks the download, follow the message beside the URL controls.
+You can continue with **Choose recording** and a local copy. See
+[blocked downloads](url-intake.md#if-a-download-is-blocked) for recovery steps.
 
 Flight downloads are enabled by default. When an eligible location search needs
 data, SoundGeo verifies and reuses cached files and downloads missing files

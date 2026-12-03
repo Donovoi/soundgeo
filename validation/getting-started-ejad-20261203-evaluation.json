@@ -1,0 +1,2081 @@
+{
+  "status": "insufficient_evidence",
+  "accepted": false,
+  "screened": false,
+  "sound_peaks": 18,
+  "track_count": 15022,
+  "report_sha256": "6268f67368533a14991b6f571f78542855719be6ec1871f76a885aab7aa89149",
+  "scene_sha256": "2cd839fa92e0f921efaaf4b835ff098b37303691142f3c07187b82e6ad9aa321",
+  "review_sha256": "198d65c9ddf30c6d769e95c4c04a70c63acf00cbb4049fabdcdd996e0a61f6d6",
+  "target_m": 1000,
+  "reference_allowance_m": 200,
+  "export_kind": "desktop_gui",
+  "reference_method": "independent public map and scene geometry; reference area, not surveyed camera GPS",
+  "camera_position_supplied_to_app": false,
+  "recording_clock_supplied_to_app": false,
+  "raw_candidate_errors": [
+    {
+      "rank": 1,
+      "latitude": 33.87315932889681,
+      "longitude": -117.98020404480118,
+      "distance_m": 39992.797946823244,
+      "distance_plus_allowance_m": 40192.797946823244,
+      "log_likelihood_ratio": 8.240969117489065
+    },
+    {
+      "rank": 2,
+      "latitude": 33.99843796056708,
+      "longitude": -118.26604801493373,
+      "distance_m": 13551.921589650936,
+      "distance_plus_allowance_m": 13751.921589650936,
+      "log_likelihood_ratio": 8.153810437760052
+    },
+    {
+      "rank": 3,
+      "latitude": 33.99843796056708,
+      "longitude": -118.26604801493373,
+      "distance_m": 13551.921589650936,
+      "distance_plus_allowance_m": 13751.921589650936,
+      "log_likelihood_ratio": 7.7402484479303135
+    },
+    {
+      "rank": 4,
+      "latitude": 34.00738643425782,
+      "longitude": -118.27144129738906,
+      "distance_m": 13501.717849151319,
+      "distance_plus_allowance_m": 13701.717849151319,
+      "log_likelihood_ratio": 7.666943116998801
+    },
+    {
+      "rank": 5,
+      "latitude": 34.02975761848465,
+      "longitude": -118.25526145002307,
+      "distance_m": 16018.151651654613,
+      "distance_plus_allowance_m": 16218.151651654613,
+      "log_likelihood_ratio": 7.608830028653382
+    },
+    {
+      "rank": 6,
+      "latitude": 34.016334907948554,
+      "longitude": -118.45481290087031,
+      "distance_m": 8484.081963212822,
+      "distance_plus_allowance_m": 8684.081963212822,
+      "log_likelihood_ratio": 7.416108311716744
+    },
+    {
+      "rank": 7,
+      "latitude": 34.020809144793915,
+      "longitude": -118.417059923683,
+      "distance_m": 7603.6394444702855,
+      "distance_plus_allowance_m": 7803.6394444702855,
+      "log_likelihood_ratio": 7.392550833451697
+    },
+    {
+      "rank": 8,
+      "latitude": 33.68076714454604,
+      "longitude": -117.86694511323924,
+      "distance_m": 58041.390171454026,
+      "distance_plus_allowance_m": 58241.390171454026,
+      "log_likelihood_ratio": 7.323696173932586
+    },
+    {
+      "rank": 9,
+      "latitude": 34.217675565990056,
+      "longitude": -118.49256587805763,
+      "distance_m": 30521.952813089305,
+      "distance_plus_allowance_m": 30721.952813089305,
+      "log_likelihood_ratio": 7.295512566438688
+    },
+    {
+      "rank": 10,
+      "latitude": 33.80157153937095,
+      "longitude": -118.13660923600578,
+      "distance_m": 29808.13967377024,
+      "distance_plus_allowance_m": 30008.13967377024,
+      "log_likelihood_ratio": 7.259547598827261
+    },
+    {
+      "rank": 11,
+      "latitude": 33.95816982895878,
+      "longitude": -118.35773381667435,
+      "distance_m": 4175.4108633553,
+      "distance_plus_allowance_m": 4375.4108633553,
+      "log_likelihood_ratio": 7.257606014981967
+    },
+    {
+      "rank": 12,
+      "latitude": 33.68076714454604,
+      "longitude": -117.86694511323924,
+      "distance_m": 58041.390171454026,
+      "distance_plus_allowance_m": 58241.390171454026,
+      "log_likelihood_ratio": 7.240669309365269
+    },
+    {
+      "rank": 13,
+      "latitude": 33.95369559211341,
+      "longitude": -118.35234053421902,
+      "distance_m": 4640.339696132846,
+      "distance_plus_allowance_m": 4840.339696132846,
+      "log_likelihood_ratio": 7.228270378204133
+    },
+    {
+      "rank": 14,
+      "latitude": 33.95369559211341,
+      "longitude": -118.35773381667435,
+      "distance_m": 4142.896454109146,
+      "distance_plus_allowance_m": 4342.896454109146,
+      "log_likelihood_ratio": 7.155044553690947
+    },
+    {
+      "rank": 15,
+      "latitude": 34.12819082908272,
+      "longitude": -117.90469809042655,
+      "distance_m": 49824.84542217972,
+      "distance_plus_allowance_m": 50024.84542217972,
+      "log_likelihood_ratio": 7.133734258720313
+    },
+    {
+      "rank": 16,
+      "latitude": 33.95369559211341,
+      "longitude": -118.35234053421902,
+      "distance_m": 4640.339696132846,
+      "distance_plus_allowance_m": 4840.339696132846,
+      "log_likelihood_ratio": 7.117912178952413
+    },
+    {
+      "rank": 17,
+      "latitude": 33.95816982895878,
+      "longitude": -118.35234053421902,
+      "distance_m": 4669.3669380102365,
+      "distance_plus_allowance_m": 4869.3669380102365,
+      "log_likelihood_ratio": 7.085635917183396
+    },
+    {
+      "rank": 18,
+      "latitude": 33.95816982895878,
+      "longitude": -118.35234053421902,
+      "distance_m": 4669.3669380102365,
+      "distance_plus_allowance_m": 4869.3669380102365,
+      "log_likelihood_ratio": 7.066860148471488
+    },
+    {
+      "rank": 19,
+      "latitude": 33.814994249907045,
+      "longitude": -118.14200251846111,
+      "distance_m": 28566.250616680303,
+      "distance_plus_allowance_m": 28766.250616680303,
+      "log_likelihood_ratio": 7.06649860912178
+    },
+    {
+      "rank": 20,
+      "latitude": 33.82394272359778,
+      "longitude": -118.15278908337177,
+      "distance_m": 27191.862378257603,
+      "distance_plus_allowance_m": 27391.862378257603,
+      "log_likelihood_ratio": 7.045536137315139
+    },
+    {
+      "rank": 21,
+      "latitude": 34.20872709229933,
+      "longitude": -118.49256587805763,
+      "distance_m": 29565.59982857805,
+      "distance_plus_allowance_m": 29765.59982857805,
+      "log_likelihood_ratio": 7.0434455284596496
+    },
+    {
+      "rank": 22,
+      "latitude": 34.19977861860859,
+      "longitude": -118.48717259560229,
+      "distance_m": 28472.08167535736,
+      "distance_plus_allowance_m": 28672.08167535736,
+      "log_likelihood_ratio": 7.029160093897666
+    },
+    {
+      "rank": 23,
+      "latitude": 34.00738643425782,
+      "longitude": -118.46020618332564,
+      "distance_m": 8005.898870296955,
+      "distance_plus_allowance_m": 8205.898870296955,
+      "log_likelihood_ratio": 6.984276498860251
+    },
+    {
+      "rank": 24,
+      "latitude": 34.21320132914469,
+      "longitude": -118.49256587805763,
+      "distance_m": 30043.462337158697,
+      "distance_plus_allowance_m": 30243.462337158697,
+      "log_likelihood_ratio": 6.966638421383411
+    },
+    {
+      "rank": 25,
+      "latitude": 33.95369559211341,
+      "longitude": -118.35773381667435,
+      "distance_m": 4142.896454109146,
+      "distance_plus_allowance_m": 4342.896454109146,
+      "log_likelihood_ratio": 6.934732036764849
+    },
+    {
+      "rank": 26,
+      "latitude": 33.95816982895878,
+      "longitude": -118.35773381667435,
+      "distance_m": 4175.4108633553,
+      "distance_plus_allowance_m": 4375.4108633553,
+      "log_likelihood_ratio": 6.926347446590906
+    },
+    {
+      "rank": 27,
+      "latitude": 33.94922135526805,
+      "longitude": -118.417059923683,
+      "distance_m": 1411.0018527574919,
+      "distance_plus_allowance_m": 1611.0018527574919,
+      "log_likelihood_ratio": 6.901884778582712
+    },
+    {
+      "rank": 28,
+      "latitude": 33.81052001306168,
+      "longitude": -118.14739580091644,
+      "distance_m": 28423.93854447612,
+      "distance_plus_allowance_m": 28623.93854447612,
+      "log_likelihood_ratio": 6.876620663938817
+    },
+    {
+      "rank": 29,
+      "latitude": 34.025283381639284,
+      "longitude": -118.2606547324784,
+      "distance_m": 15334.030393255378,
+      "distance_plus_allowance_m": 15534.030393255378,
+      "log_likelihood_ratio": 6.866226610556403
+    },
+    {
+      "rank": 30,
+      "latitude": 33.94922135526805,
+      "longitude": -118.40627335877232,
+      "distance_m": 579.6211156048973,
+      "distance_plus_allowance_m": 779.6211156048973,
+      "log_likelihood_ratio": 6.843144976869926
+    },
+    {
+      "rank": 31,
+      "latitude": 33.70313832877287,
+      "longitude": -118.24447488511241,
+      "distance_m": 31438.167933643057,
+      "distance_plus_allowance_m": 31638.167933643057,
+      "log_likelihood_ratio": 6.8220702668817985
+    },
+    {
+      "rank": 32,
+      "latitude": 33.83289119728851,
+      "longitude": -118.09346297636314,
+      "distance_m": 31531.290107983037,
+      "distance_plus_allowance_m": 31731.290107983037,
+      "log_likelihood_ratio": 6.807590793380143
+    },
+    {
+      "rank": 33,
+      "latitude": 33.940272881577314,
+      "longitude": -118.41166664122767,
+      "distance_m": 1687.751287877863,
+      "distance_plus_allowance_m": 1887.751287877863,
+      "log_likelihood_ratio": 6.79143545266885
+    },
+    {
+      "rank": 34,
+      "latitude": 33.940272881577314,
+      "longitude": -118.37930694649567,
+      "distance_m": 2606.328718159883,
+      "distance_plus_allowance_m": 2806.328718159883,
+      "log_likelihood_ratio": 6.784223797168025
+    },
+    {
+      "rank": 35,
+      "latitude": 33.95816982895878,
+      "longitude": -118.36312709912968,
+      "distance_m": 3682.392219092462,
+      "distance_plus_allowance_m": 3882.392219092462,
+      "log_likelihood_ratio": 6.779294606494296
+    },
+    {
+      "rank": 36,
+      "latitude": 33.94474711842268,
+      "longitude": -118.29301442721038,
+      "distance_m": 10159.281644780109,
+      "distance_plus_allowance_m": 10359.281644780109,
+      "log_likelihood_ratio": 6.7782953856265635
+    },
+    {
+      "rank": 37,
+      "latitude": 34.25346946075299,
+      "longitude": -118.39009351140633,
+      "distance_m": 33377.37382852292,
+      "distance_plus_allowance_m": 33577.37382852292,
+      "log_likelihood_ratio": 6.771311593634671
+    },
+    {
+      "rank": 38,
+      "latitude": 33.814994249907045,
+      "longitude": -118.3469472517637,
+      "distance_m": 16234.733461768554,
+      "distance_plus_allowance_m": 16434.733461768556,
+      "log_likelihood_ratio": 6.771102461127601
+    },
+    {
+      "rank": 39,
+      "latitude": 34.217675565990056,
+      "longitude": -118.47638603069163,
+      "distance_m": 30151.837387960495,
+      "distance_plus_allowance_m": 30351.837387960495,
+      "log_likelihood_ratio": 6.767753852831667
+    },
+    {
+      "rank": 40,
+      "latitude": 33.80157153937095,
+      "longitude": -118.12582267109512,
+      "distance_m": 30633.80959659238,
+      "distance_plus_allowance_m": 30833.80959659238,
+      "log_likelihood_ratio": 6.756493290068408
+    },
+    {
+      "rank": 41,
+      "latitude": 34.020809144793915,
+      "longitude": -118.41166664122767,
+      "distance_m": 7532.681102939804,
+      "distance_plus_allowance_m": 7732.681102939804,
+      "log_likelihood_ratio": 6.754439314468461
+    },
+    {
+      "rank": 42,
+      "latitude": 34.07897422378369,
+      "longitude": -118.30919427457637,
+      "distance_m": 16398.668564341733,
+      "distance_plus_allowance_m": 16598.668564341733,
+      "log_likelihood_ratio": 6.749811268396179
+    },
+    {
+      "rank": 43,
+      "latitude": 33.81946848675241,
+      "longitude": -118.10964282372913,
+      "distance_m": 30880.149356991245,
+      "distance_plus_allowance_m": 31080.149356991245,
+      "log_likelihood_ratio": 6.748638482993513
+    },
+    {
+      "rank": 44,
+      "latitude": 33.814994249907045,
+      "longitude": -118.1042495412738,
+      "distance_m": 31557.50513206027,
+      "distance_plus_allowance_m": 31757.50513206027,
+      "log_likelihood_ratio": 6.732886045144745
+    },
+    {
+      "rank": 45,
+      "latitude": 33.80157153937095,
+      "longitude": -118.15278908337177,
+      "distance_m": 28589.963519525216,
+      "distance_plus_allowance_m": 28789.963519525216,
+      "log_likelihood_ratio": 6.731794653145684
+    },
+    {
+      "rank": 46,
+      "latitude": 34.20872709229933,
+      "longitude": -118.49256587805763,
+      "distance_m": 29565.59982857805,
+      "distance_plus_allowance_m": 29765.59982857805,
+      "log_likelihood_ratio": 6.726571882068555
+    },
+    {
+      "rank": 47,
+      "latitude": 33.935798644731946,
+      "longitude": -118.40627335877232,
+      "distance_m": 1994.297834289293,
+      "distance_plus_allowance_m": 2194.297834289293,
+      "log_likelihood_ratio": 6.711055416405703
+    },
+    {
+      "rank": 48,
+      "latitude": 34.020809144793915,
+      "longitude": -118.44941961841498,
+      "distance_m": 8639.711891983747,
+      "distance_plus_allowance_m": 8839.711891983747,
+      "log_likelihood_ratio": 6.706054434017943
+    },
+    {
+      "rank": 49,
+      "latitude": 33.87315932889681,
+      "longitude": -117.98020404480118,
+      "distance_m": 39992.797946823244,
+      "distance_plus_allowance_m": 40192.797946823244,
+      "log_likelihood_ratio": 6.694997709487179
+    },
+    {
+      "rank": 50,
+      "latitude": 33.94474711842268,
+      "longitude": -118.417059923683,
+      "distance_m": 1646.1254566412752,
+      "distance_plus_allowance_m": 1846.1254566412752,
+      "log_likelihood_ratio": 6.691082887966069
+    },
+    {
+      "rank": 51,
+      "latitude": 34.011860671103186,
+      "longitude": -118.41166664122767,
+      "distance_m": 6544.660422839763,
+      "distance_plus_allowance_m": 6744.660422839763,
+      "log_likelihood_ratio": 6.674856794783761
+    },
+    {
+      "rank": 52,
+      "latitude": 33.96264406580415,
+      "longitude": -118.26604801493373,
+      "distance_m": 12639.966300738437,
+      "distance_plus_allowance_m": 12839.966300738437,
+      "log_likelihood_ratio": 6.67208616608573
+    },
+    {
+      "rank": 53,
+      "latitude": 33.940272881577314,
+      "longitude": -118.40627335877232,
+      "distance_m": 1506.1310794449823,
+      "distance_plus_allowance_m": 1706.1310794449823,
+      "log_likelihood_ratio": 6.667998578484784
+    },
+    {
+      "rank": 54,
+      "latitude": 33.94922135526805,
+      "longitude": -118.42245320613833,
+      "distance_m": 1887.013410119695,
+      "distance_plus_allowance_m": 2087.013410119695,
+      "log_likelihood_ratio": 6.64415327423206
+    },
+    {
+      "rank": 55,
+      "latitude": 33.935798644731946,
+      "longitude": -118.41166664122767,
+      "distance_m": 2134.7899008275194,
+      "distance_plus_allowance_m": 2334.7899008275194,
+      "log_likelihood_ratio": 6.644051961379542
+    },
+    {
+      "rank": 56,
+      "latitude": 34.19977861860859,
+      "longitude": -118.35773381667435,
+      "distance_m": 27697.8591851837,
+      "distance_plus_allowance_m": 27897.8591851837,
+      "log_likelihood_ratio": 6.638684168681195
+    },
+    {
+      "rank": 57,
+      "latitude": 33.814994249907045,
+      "longitude": -118.15278908337177,
+      "distance_m": 27732.79149307331,
+      "distance_plus_allowance_m": 27932.79149307331,
+      "log_likelihood_ratio": 6.636810485451946
+    },
+    {
+      "rank": 58,
+      "latitude": 33.940272881577314,
+      "longitude": -118.3469472517637,
+      "distance_m": 5343.886350272364,
+      "distance_plus_allowance_m": 5543.886350272364,
+      "log_likelihood_ratio": 6.635267191111318
+    },
+    {
+      "rank": 59,
+      "latitude": 33.89105627627828,
+      "longitude": -118.23908160265707,
+      "distance_m": 16611.97431980805,
+      "distance_plus_allowance_m": 16811.97431980805,
+      "log_likelihood_ratio": 6.615550220608686
+    },
+    {
+      "rank": 60,
+      "latitude": 33.940272881577314,
+      "longitude": -118.34155396930836,
+      "distance_m": 5823.82663225761,
+      "distance_plus_allowance_m": 6023.82663225761,
+      "log_likelihood_ratio": 6.605312690742161
+    },
+    {
+      "rank": 61,
+      "latitude": 33.80604577621631,
+      "longitude": -118.1743622131931,
+      "distance_m": 26700.03244187748,
+      "distance_plus_allowance_m": 26900.03244187748,
+      "log_likelihood_ratio": 6.5996417458995715
+    },
+    {
+      "rank": 62,
+      "latitude": 33.935798644731946,
+      "longitude": -118.37391366404034,
+      "distance_m": 3300.3010173852667,
+      "distance_plus_allowance_m": 3500.3010173852667,
+      "log_likelihood_ratio": 6.598042676149682
+    },
+    {
+      "rank": 63,
+      "latitude": 33.940272881577314,
+      "longitude": -118.384700228951,
+      "distance_m": 2213.156302532826,
+      "distance_plus_allowance_m": 2413.156302532826,
+      "log_likelihood_ratio": 6.59470751484994
+    },
+    {
+      "rank": 64,
+      "latitude": 33.94474711842268,
+      "longitude": -118.34155396930836,
+      "distance_m": 5718.525922207914,
+      "distance_plus_allowance_m": 5918.525922207914,
+      "log_likelihood_ratio": 6.590524020690729
+    },
+    {
+      "rank": 65,
+      "latitude": 33.83289119728851,
+      "longitude": -118.1581823658271,
+      "distance_m": 26247.93407993953,
+      "distance_plus_allowance_m": 26447.93407993953,
+      "log_likelihood_ratio": 6.581661691666742
+    },
+    {
+      "rank": 66,
+      "latitude": 33.94474711842268,
+      "longitude": -118.3469472517637,
+      "distance_m": 5228.956409221444,
+      "distance_plus_allowance_m": 5428.956409221444,
+      "log_likelihood_ratio": 6.577363284140432
+    },
+    {
+      "rank": 67,
+      "latitude": 34.02975761848465,
+      "longitude": -118.43323977104899,
+      "distance_m": 8938.272418239769,
+      "distance_plus_allowance_m": 9138.272418239769,
+      "log_likelihood_ratio": 6.569881344093467
+    },
+    {
+      "rank": 68,
+      "latitude": 33.66734443400994,
+      "longitude": -117.86694511323924,
+      "distance_m": 58838.2054955267,
+      "distance_plus_allowance_m": 59038.2054955267,
+      "log_likelihood_ratio": 6.5674206921515434
+    },
+    {
+      "rank": 69,
+      "latitude": 34.016334907948554,
+      "longitude": -118.40627335877232,
+      "distance_m": 6997.132132832692,
+      "distance_plus_allowance_m": 7197.132132832692,
+      "log_likelihood_ratio": 6.560717874315479
+    },
+    {
+      "rank": 70,
+      "latitude": 33.81052001306168,
+      "longitude": -118.3469472517637,
+      "distance_m": 16707.41822100962,
+      "distance_plus_allowance_m": 16907.41822100962,
+      "log_likelihood_ratio": 6.55550797837957
+    },
+    {
+      "rank": 71,
+      "latitude": 33.94474711842268,
+      "longitude": -118.33616068685303,
+      "distance_m": 6209.352513999976,
+      "distance_plus_allowance_m": 6409.352513999976,
+      "log_likelihood_ratio": 6.540612795632175
+    },
+    {
+      "rank": 72,
+      "latitude": 34.016334907948554,
+      "longitude": -118.45481290087031,
+      "distance_m": 8484.081963212822,
+      "distance_plus_allowance_m": 8684.081963212822,
+      "log_likelihood_ratio": 6.531588582167803
+    },
+    {
+      "rank": 73,
+      "latitude": 33.935798644731946,
+      "longitude": -118.39548679386166,
+      "distance_m": 2074.143451684781,
+      "distance_plus_allowance_m": 2274.143451684781,
+      "log_likelihood_ratio": 6.524105538114377
+    },
+    {
+      "rank": 74,
+      "latitude": 34.19530438176322,
+      "longitude": -118.48717259560229,
+      "distance_m": 27993.91346977496,
+      "distance_plus_allowance_m": 28193.91346977496,
+      "log_likelihood_ratio": 6.521556678454268
+    },
+    {
+      "rank": 75,
+      "latitude": 33.67181867085531,
+      "longitude": -117.86694511323924,
+      "distance_m": 58569.578960473926,
+      "distance_plus_allowance_m": 58769.578960473926,
+      "log_likelihood_ratio": 6.5157142991210435
+    },
+    {
+      "rank": 76,
+      "latitude": 33.84183967097925,
+      "longitude": -117.89930480797122,
+      "distance_m": 48086.549476963526,
+      "distance_plus_allowance_m": 48286.549476963526,
+      "log_likelihood_ratio": 6.505157025832425
+    },
+    {
+      "rank": 77,
+      "latitude": 33.95369559211341,
+      "longitude": -118.36312709912968,
+      "distance_m": 3645.455237512592,
+      "distance_plus_allowance_m": 3845.455237512592,
+      "log_likelihood_ratio": 6.4897698008301115
+    },
+    {
+      "rank": 78,
+      "latitude": 33.94474711842268,
+      "longitude": -118.42245320613833,
+      "distance_m": 2068.7447722061074,
+      "distance_plus_allowance_m": 2268.7447722061074,
+      "log_likelihood_ratio": 6.475322179994897
+    },
+    {
+      "rank": 79,
+      "latitude": 33.78814882883484,
+      "longitude": -118.06110328163115,
+      "distance_m": 36500.875767979334,
+      "distance_plus_allowance_m": 36700.875767979334,
+      "log_likelihood_ratio": 6.463950539762017
+    },
+    {
+      "rank": 80,
+      "latitude": 33.940272881577314,
+      "longitude": -118.37391366404034,
+      "distance_m": 3030.3185268743428,
+      "distance_plus_allowance_m": 3230.3185268743428,
+      "log_likelihood_ratio": 6.462868380890712
+    },
+    {
+      "rank": 81,
+      "latitude": 33.935798644731946,
+      "longitude": -118.400880076317,
+      "distance_m": 1972.8502809228153,
+      "distance_plus_allowance_m": 2172.8502809228153,
+      "log_likelihood_ratio": 6.456072564061117
+    },
+    {
+      "rank": 82,
+      "latitude": 33.96264406580415,
+      "longitude": -118.2606547324784,
+      "distance_m": 13135.832891984695,
+      "distance_plus_allowance_m": 13335.832891984695,
+      "log_likelihood_ratio": 6.4474428408493205
+    },
+    {
+      "rank": 83,
+      "latitude": 33.94922135526805,
+      "longitude": -118.42784648859366,
+      "distance_m": 2371.84598505967,
+      "distance_plus_allowance_m": 2571.84598505967,
+      "log_likelihood_ratio": 6.44520268008317
+    },
+    {
+      "rank": 84,
+      "latitude": 33.82394272359778,
+      "longitude": -118.12582267109512,
+      "distance_m": 29332.7456445022,
+      "distance_plus_allowance_m": 29532.7456445022,
+      "log_likelihood_ratio": 6.440876294150495
+    },
+    {
+      "rank": 85,
+      "latitude": 34.23557251337152,
+      "longitude": -118.47638603069163,
+      "distance_m": 32093.742983458586,
+      "distance_plus_allowance_m": 32293.742983458586,
+      "log_likelihood_ratio": 6.438068036671432
+    },
+    {
+      "rank": 86,
+      "latitude": 33.80157153937095,
+      "longitude": -118.34155396930836,
+      "distance_m": 17808.25660175166,
+      "distance_plus_allowance_m": 18008.25660175166,
+      "log_likelihood_ratio": 6.428477304056415
+    },
+    {
+      "rank": 87,
+      "latitude": 33.94474711842268,
+      "longitude": -118.42784648859366,
+      "distance_m": 2518.8583229959586,
+      "distance_plus_allowance_m": 2718.8583229959586,
+      "log_likelihood_ratio": 6.408868700594315
+    },
+    {
+      "rank": 88,
+      "latitude": 34.20425285545396,
+      "longitude": -118.48717259560229,
+      "distance_m": 28950.901831812585,
+      "distance_plus_allowance_m": 29150.901831812585,
+      "log_likelihood_ratio": 6.4080648906752735
+    },
+    {
+      "rank": 89,
+      "latitude": 33.940272881577314,
+      "longitude": -118.3307674043977,
+      "distance_m": 6791.288853830201,
+      "distance_plus_allowance_m": 6991.288853830201,
+      "log_likelihood_ratio": 6.40697297955667
+    },
+    {
+      "rank": 90,
+      "latitude": 33.940272881577314,
+      "longitude": -118.400880076317,
+      "distance_m": 1477.6162151449466,
+      "distance_plus_allowance_m": 1677.6162151449466,
+      "log_likelihood_ratio": 6.3936108504810925
+    },
+    {
+      "rank": 91,
+      "latitude": 34.217675565990056,
+      "longitude": -118.48717259560229,
+      "distance_m": 30390.96564685435,
+      "distance_plus_allowance_m": 30590.96564685435,
+      "log_likelihood_ratio": 6.386087709323662
+    },
+    {
+      "rank": 92,
+      "latitude": 34.02975761848465,
+      "longitude": -118.43863305350432,
+      "distance_m": 9107.389064266756,
+      "distance_plus_allowance_m": 9307.389064266756,
+      "log_likelihood_ratio": 6.386083306233267
+    },
+    {
+      "rank": 93,
+      "latitude": 33.83736543413388,
+      "longitude": -118.16896893073778,
+      "distance_m": 25137.532911176106,
+      "distance_plus_allowance_m": 25337.532911176106,
+      "log_likelihood_ratio": 6.381115906607491
+    },
+    {
+      "rank": 94,
+      "latitude": 34.11029388170125,
+      "longitude": -118.1581823658271,
+      "distance_m": 28487.61463324346,
+      "distance_plus_allowance_m": 28687.61463324346,
+      "log_likelihood_ratio": 6.372755892145591
+    },
+    {
+      "rank": 95,
+      "latitude": 34.09239693431979,
+      "longitude": -118.35234053421902,
+      "distance_m": 16127.707771673973,
+      "distance_plus_allowance_m": 16327.707771673973,
+      "log_likelihood_ratio": 6.366171991395383
+    },
+    {
+      "rank": 96,
+      "latitude": 33.80604577621631,
+      "longitude": -118.3469472517637,
+      "distance_m": 17181.505031881596,
+      "distance_plus_allowance_m": 17381.505031881596,
+      "log_likelihood_ratio": 6.358192696095429
+    },
+    {
+      "rank": 97,
+      "latitude": 33.87763356574218,
+      "longitude": -118.2282950377464,
+      "distance_m": 18165.309227923404,
+      "distance_plus_allowance_m": 18365.309227923404,
+      "log_likelihood_ratio": 6.347206419976647
+    },
+    {
+      "rank": 98,
+      "latitude": 34.061077276402216,
+      "longitude": -118.26604801493373,
+      "distance_m": 17369.243807128827,
+      "distance_plus_allowance_m": 17569.243807128827,
+      "log_likelihood_ratio": 6.346718093348805
+    },
+    {
+      "rank": 99,
+      "latitude": 33.80157153937095,
+      "longitude": -118.1581823658271,
+      "distance_m": 28189.795105464564,
+      "distance_plus_allowance_m": 28389.795105464564,
+      "log_likelihood_ratio": 6.336045273977369
+    },
+    {
+      "rank": 100,
+      "latitude": 33.99843796056708,
+      "longitude": -118.27144129738906,
+      "distance_m": 13090.96078101449,
+      "distance_plus_allowance_m": 13290.96078101449,
+      "log_likelihood_ratio": 6.334570217339016
+    },
+    {
+      "rank": 101,
+      "latitude": 34.03423185533002,
+      "longitude": -118.2606547324784,
+      "distance_m": 15874.301092745594,
+      "distance_plus_allowance_m": 16074.301092745594,
+      "log_likelihood_ratio": 6.334452630645881
+    },
+    {
+      "rank": 102,
+      "latitude": 33.95816982895878,
+      "longitude": -118.36312709912968,
+      "distance_m": 3682.392219092462,
+      "distance_plus_allowance_m": 3882.392219092462,
+      "log_likelihood_ratio": 6.328810011980856
+    },
+    {
+      "rank": 103,
+      "latitude": 34.20872709229933,
+      "longitude": -118.49256587805763,
+      "distance_m": 29565.59982857805,
+      "distance_plus_allowance_m": 29765.59982857805,
+      "log_likelihood_ratio": 6.308618432041638
+    },
+    {
+      "rank": 104,
+      "latitude": 33.95816982895878,
+      "longitude": -118.3469472517637,
+      "distance_m": 5163.991442191635,
+      "distance_plus_allowance_m": 5363.991442191635,
+      "log_likelihood_ratio": 6.296229042785551
+    },
+    {
+      "rank": 105,
+      "latitude": 33.68076714454604,
+      "longitude": -117.86694511323924,
+      "distance_m": 58041.390171454026,
+      "distance_plus_allowance_m": 58241.390171454026,
+      "log_likelihood_ratio": 6.293306089708589
+    },
+    {
+      "rank": 106,
+      "latitude": 33.82394272359778,
+      "longitude": -118.15278908337177,
+      "distance_m": 27191.862378257603,
+      "distance_plus_allowance_m": 27391.862378257603,
+      "log_likelihood_ratio": 6.284931850486352
+    },
+    {
+      "rank": 107,
+      "latitude": 34.016334907948554,
+      "longitude": -118.44941961841498,
+      "distance_m": 8212.410922641031,
+      "distance_plus_allowance_m": 8412.410922641031,
+      "log_likelihood_ratio": 6.2824341693427606
+    },
+    {
+      "rank": 108,
+      "latitude": 33.95369559211341,
+      "longitude": -118.36312709912968,
+      "distance_m": 3645.455237512592,
+      "distance_plus_allowance_m": 3845.455237512592,
+      "log_likelihood_ratio": 6.252112394765728
+    },
+    {
+      "rank": 109,
+      "latitude": 33.814994249907045,
+      "longitude": -118.14200251846111,
+      "distance_m": 28566.250616680303,
+      "distance_plus_allowance_m": 28766.250616680303,
+      "log_likelihood_ratio": 6.251306373754944
+    },
+    {
+      "rank": 110,
+      "latitude": 33.99843796056708,
+      "longitude": -118.27144129738906,
+      "distance_m": 13090.96078101449,
+      "distance_plus_allowance_m": 13290.96078101449,
+      "log_likelihood_ratio": 6.248296787936972
+    },
+    {
+      "rank": 111,
+      "latitude": 33.81052001306168,
+      "longitude": -118.15278908337177,
+      "distance_m": 28012.594504761902,
+      "distance_plus_allowance_m": 28212.594504761902,
+      "log_likelihood_ratio": 6.243999138330025
+    },
+    {
+      "rank": 112,
+      "latitude": 33.94922135526805,
+      "longitude": -118.417059923683,
+      "distance_m": 1411.0018527574919,
+      "distance_plus_allowance_m": 1611.0018527574919,
+      "log_likelihood_ratio": 6.241061005451815
+    },
+    {
+      "rank": 113,
+      "latitude": 34.20425285545396,
+      "longitude": -118.49256587805763,
+      "distance_m": 29088.39623599751,
+      "distance_plus_allowance_m": 29288.39623599751,
+      "log_likelihood_ratio": 6.234349897355955
+    },
+    {
+      "rank": 114,
+      "latitude": 33.814994249907045,
+      "longitude": -118.15278908337177,
+      "distance_m": 27732.79149307331,
+      "distance_plus_allowance_m": 27932.79149307331,
+      "log_likelihood_ratio": 6.231274904688306
+    },
+    {
+      "rank": 115,
+      "latitude": 33.940272881577314,
+      "longitude": -118.33616068685303,
+      "distance_m": 6306.487477602919,
+      "distance_plus_allowance_m": 6506.487477602919,
+      "log_likelihood_ratio": 6.226870886906397
+    },
+    {
+      "rank": 116,
+      "latitude": 33.94474711842268,
+      "longitude": -118.43863305350432,
+      "distance_m": 3458.241038523777,
+      "distance_plus_allowance_m": 3658.241038523777,
+      "log_likelihood_ratio": 6.22453556145998
+    },
+    {
+      "rank": 117,
+      "latitude": 33.935798644731946,
+      "longitude": -118.37930694649567,
+      "distance_m": 2915.815530953997,
+      "distance_plus_allowance_m": 3115.815530953997,
+      "log_likelihood_ratio": 6.223791550966013
+    },
+    {
+      "rank": 118,
+      "latitude": 33.94474711842268,
+      "longitude": -118.417059923683,
+      "distance_m": 1646.1254566412752,
+      "distance_plus_allowance_m": 1846.1254566412752,
+      "log_likelihood_ratio": 6.209905710361933
+    },
+    {
+      "rank": 119,
+      "latitude": 33.94474711842268,
+      "longitude": -118.43323977104899,
+      "distance_m": 2984.0502625934396,
+      "distance_plus_allowance_m": 3184.0502625934396,
+      "log_likelihood_ratio": 6.205298278783506
+    },
+    {
+      "rank": 120,
+      "latitude": 34.13266506592809,
+      "longitude": -117.90469809042655,
+      "distance_m": 50019.81447339236,
+      "distance_plus_allowance_m": 50219.81447339236,
+      "log_likelihood_ratio": 6.19899624934423
+    },
+    {
+      "rank": 121,
+      "latitude": 33.67181867085531,
+      "longitude": -117.87233839569457,
+      "distance_m": 58149.1419987997,
+      "distance_plus_allowance_m": 58349.1419987997,
+      "log_likelihood_ratio": 6.19851176783002
+    },
+    {
+      "rank": 122,
+      "latitude": 33.67629290770067,
+      "longitude": -117.87233839569457,
+      "distance_m": 57881.61588055504,
+      "distance_plus_allowance_m": 58081.61588055504,
+      "log_likelihood_ratio": 6.19249467119332
+    },
+    {
+      "rank": 123,
+      "latitude": 33.940272881577314,
+      "longitude": -118.37391366404034,
+      "distance_m": 3030.3185268743428,
+      "distance_plus_allowance_m": 3230.3185268743428,
+      "log_likelihood_ratio": 6.189065866693312
+    },
+    {
+      "rank": 124,
+      "latitude": 34.025283381639284,
+      "longitude": -118.43323977104899,
+      "distance_m": 8467.653022393028,
+      "distance_plus_allowance_m": 8667.653022393028,
+      "log_likelihood_ratio": 6.18195893953358
+    },
+    {
+      "rank": 125,
+      "latitude": 34.011860671103186,
+      "longitude": -118.24447488511241,
+      "distance_m": 15963.808582582775,
+      "distance_plus_allowance_m": 16163.808582582775,
+      "log_likelihood_ratio": 6.181037507210803
+    },
+    {
+      "rank": 126,
+      "latitude": 33.94922135526805,
+      "longitude": -118.41166664122767,
+      "distance_m": 957.0649072674862,
+      "distance_plus_allowance_m": 1157.0649072674862,
+      "log_likelihood_ratio": 6.17767501706017
+    },
+    {
+      "rank": 127,
+      "latitude": 33.82394272359778,
+      "longitude": -118.1581823658271,
+      "distance_m": 26770.91447868737,
+      "distance_plus_allowance_m": 26970.91447868737,
+      "log_likelihood_ratio": 6.175509069868922
+    },
+    {
+      "rank": 128,
+      "latitude": 33.94474711842268,
+      "longitude": -118.42245320613833,
+      "distance_m": 2068.7447722061074,
+      "distance_plus_allowance_m": 2268.7447722061074,
+      "log_likelihood_ratio": 6.174721972751595
+    },
+    {
+      "rank": 129,
+      "latitude": 33.935798644731946,
+      "longitude": -118.37391366404034,
+      "distance_m": 3300.3010173852667,
+      "distance_plus_allowance_m": 3500.3010173852667,
+      "log_likelihood_ratio": 6.167214967795704
+    },
+    {
+      "rank": 130,
+      "latitude": 33.80157153937095,
+      "longitude": -118.12042938863979,
+      "distance_m": 31050.387026815137,
+      "distance_plus_allowance_m": 31250.387026815137,
+      "log_likelihood_ratio": 6.165592320105758
+    },
+    {
+      "rank": 131,
+      "latitude": 33.82394272359778,
+      "longitude": -118.12042938863979,
+      "distance_m": 29767.423200274432,
+      "distance_plus_allowance_m": 29967.423200274432,
+      "log_likelihood_ratio": 6.162804481160858
+    },
+    {
+      "rank": 132,
+      "latitude": 33.81946848675241,
+      "longitude": -118.13121595355045,
+      "distance_m": 29151.823091388826,
+      "distance_plus_allowance_m": 29351.823091388826,
+      "log_likelihood_ratio": 6.156689141071325
+    },
+    {
+      "rank": 133,
+      "latitude": 34.13266506592809,
+      "longitude": -118.72447702363685,
+      "distance_m": 35724.74958506588,
+      "distance_plus_allowance_m": 35924.74958506588,
+      "log_likelihood_ratio": 6.142392022022406
+    },
+    {
+      "rank": 134,
+      "latitude": 33.72550951299971,
+      "longitude": -118.23908160265707,
+      "distance_m": 29509.336691953078,
+      "distance_plus_allowance_m": 29709.336691953078,
+      "log_likelihood_ratio": 6.1369918377315855
+    },
+    {
+      "rank": 135,
+      "latitude": 33.85078814466998,
+      "longitude": -117.96941747989052,
+      "distance_m": 41581.97346701132,
+      "distance_plus_allowance_m": 41781.97346701132,
+      "log_likelihood_ratio": 6.132961254872278
+    },
+    {
+      "rank": 136,
+      "latitude": 33.81946848675241,
+      "longitude": -118.1581823658271,
+      "distance_m": 27042.34320715466,
+      "distance_plus_allowance_m": 27242.34320715466,
+      "log_likelihood_ratio": 6.130612586457591
+    },
+    {
+      "rank": 137,
+      "latitude": 34.22662403968079,
+      "longitude": -118.48717259560229,
+      "distance_m": 31353.73505964572,
+      "distance_plus_allowance_m": 31553.73505964572,
+      "log_likelihood_ratio": 6.130247949592415
+    },
+    {
+      "rank": 138,
+      "latitude": 33.94474711842268,
+      "longitude": -118.44941961841498,
+      "distance_m": 4421.99959798183,
+      "distance_plus_allowance_m": 4621.99959798183,
+      "log_likelihood_ratio": 6.123112139292584
+    },
+    {
+      "rank": 139,
+      "latitude": 34.03423185533002,
+      "longitude": -118.25526145002307,
+      "distance_m": 16286.757680610515,
+      "distance_plus_allowance_m": 16486.757680610513,
+      "log_likelihood_ratio": 6.12240153520753
+    },
+    {
+      "rank": 140,
+      "latitude": 33.82394272359778,
+      "longitude": -118.16357564828245,
+      "distance_m": 26352.647139144305,
+      "distance_plus_allowance_m": 26552.647139144305,
+      "log_likelihood_ratio": 6.1203824727596725
+    },
+    {
+      "rank": 141,
+      "latitude": 34.02975761848465,
+      "longitude": -118.25526145002307,
+      "distance_m": 16018.151651654613,
+      "distance_plus_allowance_m": 16218.151651654613,
+      "log_likelihood_ratio": 6.118907525107468
+    },
+    {
+      "rank": 142,
+      "latitude": 34.03423185533002,
+      "longitude": -118.25526145002307,
+      "distance_m": 16286.757680610515,
+      "distance_plus_allowance_m": 16486.757680610513,
+      "log_likelihood_ratio": 6.118771062432685
+    },
+    {
+      "rank": 143,
+      "latitude": 33.94474711842268,
+      "longitude": -118.45481290087031,
+      "distance_m": 4908.549141726099,
+      "distance_plus_allowance_m": 5108.549141726099,
+      "log_likelihood_ratio": 6.107650639159832
+    },
+    {
+      "rank": 144,
+      "latitude": 33.77920035514411,
+      "longitude": -118.1743622131931,
+      "distance_m": 28632.437375745954,
+      "distance_plus_allowance_m": 28832.437375745954,
+      "log_likelihood_ratio": 6.105780158288937
+    },
+    {
+      "rank": 145,
+      "latitude": 33.94474711842268,
+      "longitude": -118.44941961841498,
+      "distance_m": 4421.99959798183,
+      "distance_plus_allowance_m": 4621.99959798183,
+      "log_likelihood_ratio": 6.105077482643317
+    },
+    {
+      "rank": 146,
+      "latitude": 33.67629290770067,
+      "longitude": -117.87233839569457,
+      "distance_m": 57881.61588055504,
+      "distance_plus_allowance_m": 58081.61588055504,
+      "log_likelihood_ratio": 6.1040233028908055
+    },
+    {
+      "rank": 147,
+      "latitude": 33.82394272359778,
+      "longitude": -118.14200251846111,
+      "distance_m": 28041.316211196667,
+      "distance_plus_allowance_m": 28241.316211196667,
+      "log_likelihood_ratio": 6.092383093243743
+    },
+    {
+      "rank": 148,
+      "latitude": 33.82394272359778,
+      "longitude": -118.15278908337177,
+      "distance_m": 27191.862378257603,
+      "distance_plus_allowance_m": 27391.862378257603,
+      "log_likelihood_ratio": 6.0907225381134795
+    },
+    {
+      "rank": 149,
+      "latitude": 33.94922135526805,
+      "longitude": -118.43323977104899,
+      "distance_m": 2861.0186164013066,
+      "distance_plus_allowance_m": 3061.0186164013066,
+      "log_likelihood_ratio": 6.089422736253731
+    },
+    {
+      "rank": 150,
+      "latitude": 34.00738643425782,
+      "longitude": -118.27144129738906,
+      "distance_m": 13501.717849151319,
+      "distance_plus_allowance_m": 13701.717849151319,
+      "log_likelihood_ratio": 6.0888769168166625
+    },
+    {
+      "rank": 151,
+      "latitude": 33.783674591989474,
+      "longitude": -118.06110328163115,
+      "distance_m": 36754.67402340076,
+      "distance_plus_allowance_m": 36954.67402340076,
+      "log_likelihood_ratio": 6.08756702694771
+    },
+    {
+      "rank": 152,
+      "latitude": 33.76130340776264,
+      "longitude": -118.35773381667435,
+      "distance_m": 21767.86783805976,
+      "distance_plus_allowance_m": 21967.86783805976,
+      "log_likelihood_ratio": 6.084290696460201
+    },
+    {
+      "rank": 153,
+      "latitude": 34.025283381639284,
+      "longitude": -118.43863305350432,
+      "distance_m": 8645.989259079339,
+      "distance_plus_allowance_m": 8845.989259079339,
+      "log_likelihood_ratio": 6.082536854719578
+    },
+    {
+      "rank": 154,
+      "latitude": 34.222149802835425,
+      "longitude": -118.49256587805763,
+      "distance_m": 31001.042178999494,
+      "distance_plus_allowance_m": 31201.042178999494,
+      "log_likelihood_ratio": 6.076058290812664
+    },
+    {
+      "rank": 155,
+      "latitude": 33.94474711842268,
+      "longitude": -118.3469472517637,
+      "distance_m": 5228.956409221444,
+      "distance_plus_allowance_m": 5428.956409221444,
+      "log_likelihood_ratio": 6.071927652438241
+    },
+    {
+      "rank": 156,
+      "latitude": 33.940272881577314,
+      "longitude": -118.35234053421902,
+      "distance_m": 4867.471455085769,
+      "distance_plus_allowance_m": 5067.471455085769,
+      "log_likelihood_ratio": 6.070490145688656
+    },
+    {
+      "rank": 157,
+      "latitude": 33.81946848675241,
+      "longitude": -118.12042938863979,
+      "distance_m": 30011.911341358624,
+      "distance_plus_allowance_m": 30211.911341358624,
+      "log_likelihood_ratio": 6.070083074459401
+    },
+    {
+      "rank": 158,
+      "latitude": 33.80157153937095,
+      "longitude": -118.14739580091644,
+      "distance_m": 28993.15913333719,
+      "distance_plus_allowance_m": 29193.15913333719,
+      "log_likelihood_ratio": 6.066909952516056
+    },
+    {
+      "rank": 159,
+      "latitude": 34.16845896069102,
+      "longitude": -118.36852038158501,
+      "distance_m": 24110.457243855293,
+      "distance_plus_allowance_m": 24310.457243855293,
+      "log_likelihood_ratio": 6.066585939732164
+    },
+    {
+      "rank": 160,
+      "latitude": 34.10134540801052,
+      "longitude": -118.02335030444384,
+      "distance_m": 38628.25876591116,
+      "distance_plus_allowance_m": 38828.25876591116,
+      "log_likelihood_ratio": 6.064029409764274
+    },
+    {
+      "rank": 161,
+      "latitude": 34.217675565990056,
+      "longitude": -118.36312709912968,
+      "distance_m": 29601.854235234387,
+      "distance_plus_allowance_m": 29801.854235234387,
+      "log_likelihood_ratio": 6.060765865568104
+    },
+    {
+      "rank": 162,
+      "latitude": 34.025283381639284,
+      "longitude": -118.44402633595965,
+      "distance_m": 8848.706716062197,
+      "distance_plus_allowance_m": 9048.706716062197,
+      "log_likelihood_ratio": 6.059813158840015
+    },
+    {
+      "rank": 163,
+      "latitude": 33.87315932889681,
+      "longitude": -118.2282950377464,
+      "distance_m": 18401.939221947257,
+      "distance_plus_allowance_m": 18601.939221947257,
+      "log_likelihood_ratio": 6.053954711382104
+    },
+    {
+      "rank": 164,
+      "latitude": 33.66734443400994,
+      "longitude": -117.8777316781499,
+      "distance_m": 58002.41501766074,
+      "distance_plus_allowance_m": 58202.41501766074,
+      "log_likelihood_ratio": 6.0528398149625176
+    },
+    {
+      "rank": 165,
+      "latitude": 33.94922135526805,
+      "longitude": -118.43863305350432,
+      "distance_m": 3352.6321066515247,
+      "distance_plus_allowance_m": 3552.6321066515247,
+      "log_likelihood_ratio": 6.052581263186312
+    },
+    {
+      "rank": 166,
+      "latitude": 33.83289119728851,
+      "longitude": -118.13660923600578,
+      "distance_m": 27978.210847933897,
+      "distance_plus_allowance_m": 28178.210847933897,
+      "log_likelihood_ratio": 6.049795151413972
+    },
+    {
+      "rank": 167,
+      "latitude": 33.80157153937095,
+      "longitude": -118.14739580091644,
+      "distance_m": 28993.15913333719,
+      "distance_plus_allowance_m": 29193.15913333719,
+      "log_likelihood_ratio": 6.0488612283053165
+    },
+    {
+      "rank": 168,
+      "latitude": 34.00291219741245,
+      "longitude": -118.4709927482363,
+      "distance_m": 8362.152117424463,
+      "distance_plus_allowance_m": 8562.152117424463,
+      "log_likelihood_ratio": 6.048645680772992
+    },
+    {
+      "rank": 169,
+      "latitude": 33.935798644731946,
+      "longitude": -118.39548679386166,
+      "distance_m": 2074.143451684781,
+      "distance_plus_allowance_m": 2274.143451684781,
+      "log_likelihood_ratio": 6.048360292794879
+    },
+    {
+      "rank": 170,
+      "latitude": 33.94474711842268,
+      "longitude": -118.3307674043977,
+      "distance_m": 6701.159964798753,
+      "distance_plus_allowance_m": 6901.159964798753,
+      "log_likelihood_ratio": 6.044901806361601
+    },
+    {
+      "rank": 171,
+      "latitude": 33.935798644731946,
+      "longitude": -118.42784648859366,
+      "distance_m": 3044.2980786595394,
+      "distance_plus_allowance_m": 3244.2980786595394,
+      "log_likelihood_ratio": 6.044732432026937
+    },
+    {
+      "rank": 172,
+      "latitude": 33.935798644731946,
+      "longitude": -118.39009351140633,
+      "distance_m": 2281.8900789493155,
+      "distance_plus_allowance_m": 2481.8900789493155,
+      "log_likelihood_ratio": 6.040423441196218
+    },
+    {
+      "rank": 173,
+      "latitude": 33.94474711842268,
+      "longitude": -118.33616068685303,
+      "distance_m": 6209.352513999976,
+      "distance_plus_allowance_m": 6409.352513999976,
+      "log_likelihood_ratio": 6.033727787553282
+    },
+    {
+      "rank": 174,
+      "latitude": 33.81946848675241,
+      "longitude": -118.13121595355045,
+      "distance_m": 29151.823091388826,
+      "distance_plus_allowance_m": 29351.823091388826,
+      "log_likelihood_ratio": 6.03125347639449
+    },
+    {
+      "rank": 175,
+      "latitude": 33.94922135526805,
+      "longitude": -118.400880076317,
+      "distance_m": 500.8876449739412,
+      "distance_plus_allowance_m": 700.8876449739412,
+      "log_likelihood_ratio": 6.030912380453874
+    },
+    {
+      "rank": 176,
+      "latitude": 33.82394272359778,
+      "longitude": -118.13121595355045,
+      "distance_m": 28900.105821570585,
+      "distance_plus_allowance_m": 29100.105821570585,
+      "log_likelihood_ratio": 6.027801736497597
+    },
+    {
+      "rank": 177,
+      "latitude": 33.940272881577314,
+      "longitude": -118.33616068685303,
+      "distance_m": 6306.487477602919,
+      "distance_plus_allowance_m": 6506.487477602919,
+      "log_likelihood_ratio": 6.025126469167468
+    },
+    {
+      "rank": 178,
+      "latitude": 33.940272881577314,
+      "longitude": -118.384700228951,
+      "distance_m": 2213.156302532826,
+      "distance_plus_allowance_m": 2413.156302532826,
+      "log_likelihood_ratio": 6.020797421397646
+    },
+    {
+      "rank": 179,
+      "latitude": 34.03423185533002,
+      "longitude": -118.2606547324784,
+      "distance_m": 15874.301092745594,
+      "distance_plus_allowance_m": 16074.301092745594,
+      "log_likelihood_ratio": 6.0170293097385565
+    },
+    {
+      "rank": 180,
+      "latitude": 34.24004675021689,
+      "longitude": -118.48177931314696,
+      "distance_m": 32687.22842468906,
+      "distance_plus_allowance_m": 32887.22842468906,
+      "log_likelihood_ratio": 6.01505557018039
+    },
+    {
+      "rank": 181,
+      "latitude": 33.87315932889681,
+      "longitude": -117.95323763252453,
+      "distance_m": 42422.01599096933,
+      "distance_plus_allowance_m": 42622.01599096933,
+      "log_likelihood_ratio": 6.011999599440685
+    },
+    {
+      "rank": 182,
+      "latitude": 34.020809144793915,
+      "longitude": -118.43863305350432,
+      "distance_m": 8188.819423006954,
+      "distance_plus_allowance_m": 8388.819423006953,
+      "log_likelihood_ratio": 6.01174821538935
+    },
+    {
+      "rank": 183,
+      "latitude": 34.19977861860859,
+      "longitude": -118.35773381667435,
+      "distance_m": 27697.8591851837,
+      "distance_plus_allowance_m": 27897.8591851837,
+      "log_likelihood_ratio": 6.009270608417644
+    },
+    {
+      "rank": 184,
+      "latitude": 34.19977861860859,
+      "longitude": -118.46559946578097,
+      "distance_m": 27994.14632980665,
+      "distance_plus_allowance_m": 28194.14632980665,
+      "log_likelihood_ratio": 6.008902267071541
+    },
+    {
+      "rank": 185,
+      "latitude": 33.89105627627828,
+      "longitude": -118.2282950377464,
+      "distance_m": 17521.128999179244,
+      "distance_plus_allowance_m": 17721.128999179244,
+      "log_likelihood_ratio": 6.00786026360781
+    },
+    {
+      "rank": 186,
+      "latitude": 33.81052001306168,
+      "longitude": -118.35234053421902,
+      "distance_m": 16560.965363218977,
+      "distance_plus_allowance_m": 16760.965363218977,
+      "log_likelihood_ratio": 6.006723217850929
+    },
+    {
+      "rank": 187,
+      "latitude": 33.95369559211341,
+      "longitude": -118.40627335877232,
+      "distance_m": 335.08725762436774,
+      "distance_plus_allowance_m": 535.0872576243678,
+      "log_likelihood_ratio": 6.002390058354319
+    },
+    {
+      "rank": 188,
+      "latitude": 34.011860671103186,
+      "longitude": -118.23908160265707,
+      "distance_m": 16419.36192434047,
+      "distance_plus_allowance_m": 16619.36192434047,
+      "log_likelihood_ratio": 5.994209588997268
+    },
+    {
+      "rank": 189,
+      "latitude": 33.70761256561824,
+      "longitude": -118.2606547324784,
+      "distance_m": 30322.59291277426,
+      "distance_plus_allowance_m": 30522.59291277426,
+      "log_likelihood_ratio": 5.983722238027774
+    },
+    {
+      "rank": 190,
+      "latitude": 33.886582039432916,
+      "longitude": -118.2606547324784,
+      "distance_m": 15066.50939389465,
+      "distance_plus_allowance_m": 15266.50939389465,
+      "log_likelihood_ratio": 5.983052558620321
+    },
+    {
+      "rank": 191,
+      "latitude": 33.94922135526805,
+      "longitude": -118.43863305350432,
+      "distance_m": 3352.6321066515247,
+      "distance_plus_allowance_m": 3552.6321066515247,
+      "log_likelihood_ratio": 5.981879152269887
+    },
+    {
+      "rank": 192,
+      "latitude": 34.19977861860859,
+      "longitude": -118.48717259560229,
+      "distance_m": 28472.08167535736,
+      "distance_plus_allowance_m": 28672.08167535736,
+      "log_likelihood_ratio": 5.974245591041566
+    },
+    {
+      "rank": 193,
+      "latitude": 33.83289119728851,
+      "longitude": -118.12582267109512,
+      "distance_m": 28855.971470110417,
+      "distance_plus_allowance_m": 29055.971470110417,
+      "log_likelihood_ratio": 5.971336415558056
+    },
+    {
+      "rank": 194,
+      "latitude": 34.11924235539199,
+      "longitude": -117.90469809042655,
+      "distance_m": 49447.61950040977,
+      "distance_plus_allowance_m": 49647.61950040977,
+      "log_likelihood_ratio": 5.965591831931988
+    },
+    {
+      "rank": 195,
+      "latitude": 33.82394272359778,
+      "longitude": -118.13121595355045,
+      "distance_m": 28900.105821570585,
+      "distance_plus_allowance_m": 29100.105821570585,
+      "log_likelihood_ratio": 5.952702648846227
+    },
+    {
+      "rank": 196,
+      "latitude": 33.80604577621631,
+      "longitude": -118.1581823658271,
+      "distance_m": 27894.048429213286,
+      "distance_plus_allowance_m": 28094.048429213286,
+      "log_likelihood_ratio": 5.952560232266457
+    },
+    {
+      "rank": 197,
+      "latitude": 33.94474711842268,
+      "longitude": -118.44402633595965,
+      "distance_m": 3938.1813791929844,
+      "distance_plus_allowance_m": 4138.181379192984,
+      "log_likelihood_ratio": 5.95223353341062
+    },
+    {
+      "rank": 198,
+      "latitude": 33.95816982895878,
+      "longitude": -118.3307674043977,
+      "distance_m": 6650.38324077629,
+      "distance_plus_allowance_m": 6850.38324077629,
+      "log_likelihood_ratio": 5.948743347423633
+    },
+    {
+      "rank": 199,
+      "latitude": 33.940272881577314,
+      "longitude": -118.39009351140633,
+      "distance_m": 1870.3381182452167,
+      "distance_plus_allowance_m": 2070.3381182452167,
+      "log_likelihood_ratio": 5.9377537282496995
+    },
+    {
+      "rank": 200,
+      "latitude": 34.11476811854662,
+      "longitude": -117.9478443500692,
+      "distance_m": 45585.42397313416,
+      "distance_plus_allowance_m": 45785.42397313416,
+      "log_likelihood_ratio": 5.932960773710267
+    },
+    {
+      "rank": 201,
+      "latitude": 34.19977861860859,
+      "longitude": -118.36312709912968,
+      "distance_m": 27628.03619858093,
+      "distance_plus_allowance_m": 27828.03619858093,
+      "log_likelihood_ratio": 5.926249366636096
+    },
+    {
+      "rank": 202,
+      "latitude": 33.79709730252558,
+      "longitude": -118.02874358689917,
+      "distance_m": 38651.47841179023,
+      "distance_plus_allowance_m": 38851.47841179023,
+      "log_likelihood_ratio": 5.9249478096981285
+    },
+    {
+      "rank": 203,
+      "latitude": 33.940272881577314,
+      "longitude": -118.3469472517637,
+      "distance_m": 5343.886350272364,
+      "distance_plus_allowance_m": 5543.886350272364,
+      "log_likelihood_ratio": 5.922367492074432
+    },
+    {
+      "rank": 204,
+      "latitude": 33.940272881577314,
+      "longitude": -118.34155396930836,
+      "distance_m": 5823.82663225761,
+      "distance_plus_allowance_m": 6023.82663225761,
+      "log_likelihood_ratio": 5.920742296491433
+    },
+    {
+      "rank": 205,
+      "latitude": 34.20872709229933,
+      "longitude": -118.48717259560229,
+      "distance_m": 29430.342118199325,
+      "distance_plus_allowance_m": 29630.342118199325,
+      "log_likelihood_ratio": 5.920594323841729
+    },
+    {
+      "rank": 206,
+      "latitude": 33.935798644731946,
+      "longitude": -118.39009351140633,
+      "distance_m": 2281.8900789493155,
+      "distance_plus_allowance_m": 2481.8900789493155,
+      "log_likelihood_ratio": 5.918554617424494
+    },
+    {
+      "rank": 207,
+      "latitude": 33.81946848675241,
+      "longitude": -118.14200251846111,
+      "distance_m": 28300.627668673988,
+      "distance_plus_allowance_m": 28500.627668673988,
+      "log_likelihood_ratio": 5.9122963243701925
+    },
+    {
+      "rank": 208,
+      "latitude": 33.94922135526805,
+      "longitude": -118.42784648859366,
+      "distance_m": 2371.84598505967,
+      "distance_plus_allowance_m": 2571.84598505967,
+      "log_likelihood_ratio": 5.907998485272242
+    },
+    {
+      "rank": 209,
+      "latitude": 33.94474711842268,
+      "longitude": -118.30380099212104,
+      "distance_m": 9169.376752191502,
+      "distance_plus_allowance_m": 9369.376752191502,
+      "log_likelihood_ratio": 5.903586785101286
+    },
+    {
+      "rank": 210,
+      "latitude": 33.82394272359778,
+      "longitude": -118.15278908337177,
+      "distance_m": 27191.862378257603,
+      "distance_plus_allowance_m": 27391.862378257603,
+      "log_likelihood_ratio": 5.901356117252448
+    },
+    {
+      "rank": 211,
+      "latitude": 33.95816982895878,
+      "longitude": -118.33616068685303,
+      "distance_m": 6154.600917543984,
+      "distance_plus_allowance_m": 6354.600917543984,
+      "log_likelihood_ratio": 5.901052154552964
+    },
+    {
+      "rank": 212,
+      "latitude": 33.729983749845076,
+      "longitude": -118.23908160265707,
+      "distance_m": 29082.87173945936,
+      "distance_plus_allowance_m": 29282.87173945936,
+      "log_likelihood_ratio": 5.899438401617822
+    },
+    {
+      "rank": 213,
+      "latitude": 34.00738643425782,
+      "longitude": -118.26604801493373,
+      "distance_m": 13949.065064779668,
+      "distance_plus_allowance_m": 14149.065064779668,
+      "log_likelihood_ratio": 5.897975310328363
+    },
+    {
+      "rank": 214,
+      "latitude": 33.95816982895878,
+      "longitude": -118.3469472517637,
+      "distance_m": 5163.991442191635,
+      "distance_plus_allowance_m": 5363.991442191635,
+      "log_likelihood_ratio": 5.894712815487707
+    },
+    {
+      "rank": 215,
+      "latitude": 33.935798644731946,
+      "longitude": -118.400880076317,
+      "distance_m": 1972.8502809228153,
+      "distance_plus_allowance_m": 2172.8502809228153,
+      "log_likelihood_ratio": 5.894595692979152
+    },
+    {
+      "rank": 216,
+      "latitude": 34.24004675021689,
+      "longitude": -118.47638603069163,
+      "distance_m": 32580.127301324537,
+      "distance_plus_allowance_m": 32780.12730132454,
+      "log_likelihood_ratio": 5.894350570191083
+    },
+    {
+      "rank": 217,
+      "latitude": 33.81946848675241,
+      "longitude": -118.11503610618446,
+      "distance_m": 30445.055053808006,
+      "distance_plus_allowance_m": 30645.055053808006,
+      "log_likelihood_ratio": 5.884556655350963
+    },
+    {
+      "rank": 218,
+      "latitude": 33.940272881577314,
+      "longitude": -118.37930694649567,
+      "distance_m": 2606.328718159883,
+      "distance_plus_allowance_m": 2806.328718159883,
+      "log_likelihood_ratio": 5.881926396043809
+    },
+    {
+      "rank": 219,
+      "latitude": 33.658395960319204,
+      "longitude": -117.86694511323924,
+      "distance_m": 59384.31783449343,
+      "distance_plus_allowance_m": 59584.31783449343,
+      "log_likelihood_ratio": 5.880252891571388
+    },
+    {
+      "rank": 220,
+      "latitude": 33.66734443400994,
+      "longitude": -117.8777316781499,
+      "distance_m": 58002.41501766074,
+      "distance_plus_allowance_m": 58202.41501766074,
+      "log_likelihood_ratio": 5.875147742593391
+    },
+    {
+      "rank": 221,
+      "latitude": 34.00738643425782,
+      "longitude": -118.27144129738906,
+      "distance_m": 13501.717849151319,
+      "distance_plus_allowance_m": 13701.717849151319,
+      "log_likelihood_ratio": 5.871862894759072
+    },
+    {
+      "rank": 222,
+      "latitude": 33.80604577621631,
+      "longitude": -118.34155396930836,
+      "distance_m": 17337.023737771553,
+      "distance_plus_allowance_m": 17537.023737771553,
+      "log_likelihood_ratio": 5.866104241418802
+    },
+    {
+      "rank": 223,
+      "latitude": 33.82394272359778,
+      "longitude": -118.14739580091644,
+      "distance_m": 27615.36825567346,
+      "distance_plus_allowance_m": 27815.36825567346,
+      "log_likelihood_ratio": 5.8614600443732705
+    },
+    {
+      "rank": 224,
+      "latitude": 33.94922135526805,
+      "longitude": -118.42245320613833,
+      "distance_m": 1887.013410119695,
+      "distance_plus_allowance_m": 2087.013410119695,
+      "log_likelihood_ratio": 5.859424661593575
+    },
+    {
+      "rank": 225,
+      "latitude": 34.13266506592809,
+      "longitude": -118.72447702363685,
+      "distance_m": 35724.74958506588,
+      "distance_plus_allowance_m": 35924.74958506588,
+      "log_likelihood_ratio": 5.859328610052114
+    },
+    {
+      "rank": 226,
+      "latitude": 33.940272881577314,
+      "longitude": -118.35773381667435,
+      "distance_m": 4395.72835607221,
+      "distance_plus_allowance_m": 4595.72835607221,
+      "log_likelihood_ratio": 5.858415443672143
+    },
+    {
+      "rank": 227,
+      "latitude": 33.67181867085531,
+      "longitude": -117.86694511323924,
+      "distance_m": 58569.578960473926,
+      "distance_plus_allowance_m": 58769.578960473926,
+      "log_likelihood_ratio": 5.857783269673391
+    },
+    {
+      "rank": 228,
+      "latitude": 34.20425285545396,
+      "longitude": -118.49256587805763,
+      "distance_m": 29088.39623599751,
+      "distance_plus_allowance_m": 29288.39623599751,
+      "log_likelihood_ratio": 5.854062685313799
+    },
+    {
+      "rank": 229,
+      "latitude": 34.19977861860859,
+      "longitude": -118.36852038158501,
+      "distance_m": 27566.988318840635,
+      "distance_plus_allowance_m": 27766.988318840635,
+      "log_likelihood_ratio": 5.852412947429112
+    },
+    {
+      "rank": 230,
+      "latitude": 33.94474711842268,
+      "longitude": -118.42245320613833,
+      "distance_m": 2068.7447722061074,
+      "distance_plus_allowance_m": 2268.7447722061074,
+      "log_likelihood_ratio": 5.850549011244002
+    },
+    {
+      "rank": 231,
+      "latitude": 33.814994249907045,
+      "longitude": -118.17975549564844,
+      "distance_m": 25699.71645203471,
+      "distance_plus_allowance_m": 25899.71645203471,
+      "log_likelihood_ratio": 5.845477647724348
+    },
+    {
+      "rank": 232,
+      "latitude": 33.94474711842268,
+      "longitude": -118.29840770966571,
+      "distance_m": 9664.199589272555,
+      "distance_plus_allowance_m": 9864.199589272555,
+      "log_likelihood_ratio": 5.843483715228519
+    },
+    {
+      "rank": 233,
+      "latitude": 33.82394272359778,
+      "longitude": -118.11503610618446,
+      "distance_m": 30204.050510564495,
+      "distance_plus_allowance_m": 30404.050510564495,
+      "log_likelihood_ratio": 5.840396883808758
+    },
+    {
+      "rank": 234,
+      "latitude": 34.24004675021689,
+      "longitude": -118.49256587805763,
+      "distance_m": 32922.865158085995,
+      "distance_plus_allowance_m": 33122.865158085995,
+      "log_likelihood_ratio": 5.8378538140906215
+    },
+    {
+      "rank": 235,
+      "latitude": 33.95369559211341,
+      "longitude": -118.41166664122767,
+      "distance_m": 832.0249843938475,
+      "distance_plus_allowance_m": 1032.0249843938475,
+      "log_likelihood_ratio": 5.833958732218278
+    },
+    {
+      "rank": 236,
+      "latitude": 33.94474711842268,
+      "longitude": -118.34155396930836,
+      "distance_m": 5718.525922207914,
+      "distance_plus_allowance_m": 5918.525922207914,
+      "log_likelihood_ratio": 5.832288790930015
+    },
+    {
+      "rank": 237,
+      "latitude": 34.19977861860859,
+      "longitude": -118.48717259560229,
+      "distance_m": 28472.08167535736,
+      "distance_plus_allowance_m": 28672.08167535736,
+      "log_likelihood_ratio": 5.827656884278998
+    },
+    {
+      "rank": 238,
+      "latitude": 34.19977861860859,
+      "longitude": -118.47638603069163,
+      "distance_m": 28216.641755330333,
+      "distance_plus_allowance_m": 28416.641755330333,
+      "log_likelihood_ratio": 5.826705438370413
+    },
+    {
+      "rank": 239,
+      "latitude": 33.94922135526805,
+      "longitude": -118.42245320613833,
+      "distance_m": 1887.013410119695,
+      "distance_plus_allowance_m": 2087.013410119695,
+      "log_likelihood_ratio": 5.816018481367234
+    },
+    {
+      "rank": 240,
+      "latitude": 33.81052001306168,
+      "longitude": -118.1042495412738,
+      "distance_m": 31803.863481177323,
+      "distance_plus_allowance_m": 32003.863481177323,
+      "log_likelihood_ratio": 5.814410190431264
+    },
+    {
+      "rank": 241,
+      "latitude": 33.94474711842268,
+      "longitude": -118.30919427457637,
+      "distance_m": 8674.85749339557,
+      "distance_plus_allowance_m": 8874.85749339557,
+      "log_likelihood_ratio": 5.806756682391331
+    },
+    {
+      "rank": 242,
+      "latitude": 33.814994249907045,
+      "longitude": -118.13121595355045,
+      "distance_m": 29409.802765001044,
+      "distance_plus_allowance_m": 29609.802765001044,
+      "log_likelihood_ratio": 5.805229365678294
+    },
+    {
+      "rank": 243,
+      "latitude": 33.935798644731946,
+      "longitude": -118.36312709912968,
+      "distance_m": 4142.107588342074,
+      "distance_plus_allowance_m": 4342.107588342074,
+      "log_likelihood_ratio": 5.800625379584577
+    },
+    {
+      "rank": 244,
+      "latitude": 33.94474711842268,
+      "longitude": -118.30380099212104,
+      "distance_m": 9169.376752191502,
+      "distance_plus_allowance_m": 9369.376752191502,
+      "log_likelihood_ratio": 5.8005917359324
+    },
+    {
+      "rank": 245,
+      "latitude": 33.89105627627828,
+      "longitude": -118.25526145002307,
+      "distance_m": 15268.394447399514,
+      "distance_plus_allowance_m": 15468.394447399514,
+      "log_likelihood_ratio": 5.799903866475372
+    },
+    {
+      "rank": 246,
+      "latitude": 33.935798644731946,
+      "longitude": -118.35773381667435,
+      "distance_m": 4586.078622236799,
+      "distance_plus_allowance_m": 4786.078622236799,
+      "log_likelihood_ratio": 5.796564638842902
+    },
+    {
+      "rank": 247,
+      "latitude": 34.025283381639284,
+      "longitude": -118.26604801493373,
+      "distance_m": 14911.758671768634,
+      "distance_plus_allowance_m": 15111.758671768634,
+      "log_likelihood_ratio": 5.796385549416745
+    },
+    {
+      "rank": 248,
+      "latitude": 34.011860671103186,
+      "longitude": -118.46020618332564,
+      "distance_m": 8384.79362782708,
+      "distance_plus_allowance_m": 8584.79362782708,
+      "log_likelihood_ratio": 5.7945159388724825
+    },
+    {
+      "rank": 249,
+      "latitude": 33.94474711842268,
+      "longitude": -118.3307674043977,
+      "distance_m": 6701.159964798753,
+      "distance_plus_allowance_m": 6901.159964798753,
+      "log_likelihood_ratio": 5.794230087280155
+    },
+    {
+      "rank": 250,
+      "latitude": 33.814994249907045,
+      "longitude": -118.1581823658271,
+      "distance_m": 27320.13592195378,
+      "distance_plus_allowance_m": 27520.13592195378,
+      "log_likelihood_ratio": 5.793817154558379
+    },
+    {
+      "rank": 251,
+      "latitude": 33.940272881577314,
+      "longitude": -118.35773381667435,
+      "distance_m": 4395.72835607221,
+      "distance_plus_allowance_m": 4595.72835607221,
+      "log_likelihood_ratio": 5.790942027203716
+    },
+    {
+      "rank": 252,
+      "latitude": 34.222149802835425,
+      "longitude": -118.49256587805763,
+      "distance_m": 31001.042178999494,
+      "distance_plus_allowance_m": 31201.042178999494,
+      "log_likelihood_ratio": 5.789891208030539
+    },
+    {
+      "rank": 253,
+      "latitude": 34.09239693431979,
+      "longitude": -118.05031671672049,
+      "distance_m": 35957.89150400727,
+      "distance_plus_allowance_m": 36157.89150400727,
+      "log_likelihood_ratio": 5.789709192939181
+    },
+    {
+      "rank": 254,
+      "latitude": 33.886582039432916,
+      "longitude": -118.2606547324784,
+      "distance_m": 15066.50939389465,
+      "distance_plus_allowance_m": 15266.50939389465,
+      "log_likelihood_ratio": 5.784360726309281
+    },
+    {
+      "rank": 255,
+      "latitude": 33.83736543413388,
+      "longitude": -118.06649656408648,
+      "distance_m": 33605.592220829465,
+      "distance_plus_allowance_m": 33805.592220829465,
+      "log_likelihood_ratio": 5.782628652203308
+    },
+    {
+      "rank": 256,
+      "latitude": 34.217675565990056,
+      "longitude": -118.49256587805763,
+      "distance_m": 30521.952813089305,
+      "distance_plus_allowance_m": 30721.952813089305,
+      "log_likelihood_ratio": 5.775045613637538
+    }
+  ],
+  "timing_screen": "insufficient_evidence",
+  "explanation": "The leading score did not exceed every shuffled-sound control. No reliable timing signal was established.",
+  "warnings": [
+    "Experimental: candidate rankings are not calibrated location probabilities or a verified fix.",
+    "Visual-assisted search: a user reviewed the area for Los Angeles International Airport (50 km search radius). Results are conditional on this visual prior and are separate from audio-only validation. The area is a search scope, not a measured location error.",
+    "Read 50608 reception-gap markers. Recorded positions after each gap are retained; interpolation does not cross the gap.",
+    "Passage timing includes 2995 short flight segments with 3 to 7 recorded positions. Positions are not added and gaps are not extended.",
+    "Skipped 12345084 malformed, ground, or missing-altitude trace records.",
+    "25205 positions use pressure altitude; weather-dependent height error affects location estimates.",
+    "1930 flight segments have unknown aircraft type. Load the type catalog or use propeller-only mode to exclude unclassified aircraft.",
+    "Flight positions use a centered 10-second local linear fit to reduce quantization noise. Track endpoints, gaps and timestamps are preserved; curved/accelerating motion may still incur model error.",
+    "Terrain: Mapzen Terrain Tiles (https://registry.opendata.aws/terrain-tiles/). Provider credits are in TERRAIN-ATTRIBUTION.txt in the terrain cache. Bare-earth elevation does not include microphone height above the ground.",
+    "The leading score did not exceed every shuffled-sound control. No reliable timing signal was established.",
+    "Passage timing uses nearby aircraft, a fixed media clock rate and a timing width of 1 seconds. Speech, missing flights, changing sound power and nonstationary noise can invalidate this model. See the limitations document for result interpretation."
+  ]
+}
