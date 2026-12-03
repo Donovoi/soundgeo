@@ -24,8 +24,10 @@ try:
  with (OUT/"desktop.log").open("xb") as log:
   gui=subprocess.Popen([str(EXE)],stdout=log,stderr=subprocess.STDOUT)
   try:
+   ui_script=OUT/"ui-driver.ps1"
+   ui_script.write_text((ROOT/"scripts/getting_started_ui.ps1").read_text(encoding="utf-8"),encoding="utf-8-sig")
    ps=str(Path(os.environ["SystemRoot"])/"System32/WindowsPowerShell/v1.0/powershell.exe")
-   subprocess.run([ps,"-NoProfile","-File",str(ROOT/"scripts/getting_started_ui.ps1"),str(OUT),"initial"],check=True,timeout=3300)
+   subprocess.run([ps,"-NoProfile","-File",str(ui_script),str(OUT),"initial"],check=True,timeout=3300)
   finally:
    subprocess.run(["taskkill","/PID",str(gui.pid),"/T","/F"],capture_output=True);gui.wait(timeout=30)
  proof["status"]="url_and_visual_review_captured";save()
