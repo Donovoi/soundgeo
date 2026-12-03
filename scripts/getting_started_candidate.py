@@ -42,11 +42,13 @@ else:
   run=api("actions/runs/"+str(RUN));assert run["head_sha"]==HEAD
   jobs=api("actions/runs/"+str(RUN)+"/jobs")["jobs"]
   windows=next(j for j in jobs if j["name"]=="check (windows-latest)")
-  failed=[j for j in jobs if j["status"]=="completed" and j["conclusion"]!="success"]
+  required=[j for j in jobs if j["name"] in {"check (windows-latest)","check (ubuntu-24.04)"}]
+  assert len(required)==2,"Both platform qualification jobs are required"
+  failed=[j for j in required if j["status"]=="completed" and j["conclusion"]!="success"]
   assert not failed,"Candidate qualification failed: "+str([(j["name"],j["conclusion"]) for j in failed])
   artifacts=api("actions/runs/"+str(RUN)+"/artifacts")["artifacts"]
   artifact=next((a for a in artifacts if a["name"]=="release-Windows"),None)
-  if windows["status"]=="completed" and windows["conclusion"]=="success" and artifact:break
+  if all(j["status"]=="completed" and j["conclusion"]=="success" for j in required) and artifact:break
   assert time.monotonic()<end,"Candidate qualification exceeded the test wait"
   active=[s["name"] for s in windows.get("steps",[]) if s["status"]=="in_progress"]
   print("Waiting for qualified Windows candidate: "+str(active),flush=True);time.sleep(45)
