@@ -9,7 +9,7 @@ SHA="0d04950875c114f01e2c4eae111437d9dd1ee54e47aff15b2434bcf971f6239c"
 PROFILE=CACHE/"Isolated Profile";PROFILE.mkdir(exist_ok=True)
 os.environ["LOCALAPPDATA"]=str(PROFILE)
 os.environ["PATH"]=str(Path(os.environ["SystemRoot"])/"System32")
-proof={"release":"v0.4.0-alpha.9","exe_sha256":SHA,"guide_commit":"50363c0ece0886ae1f3fe6e186b3bbca67db7436","platform":platform.platform(),"stage":"initial_desktop","reference_location_supplied":False}
+proof={"release":"v0.4.0-alpha.9","exe_sha256":SHA,"guide_commit":"50363c0ece0886ae1f3fe6e186b3bbca67db7436","platform":platform.platform(),"stage":"url_and_visual_review","reference_location_supplied":False}
 def save():
  (OUT/"run.json").write_text(json.dumps(proof,indent=2)+"\n",encoding="utf-8")
 def digest(p):
@@ -25,10 +25,10 @@ try:
   gui=subprocess.Popen([str(EXE)],stdout=log,stderr=subprocess.STDOUT)
   try:
    ps=str(Path(os.environ["SystemRoot"])/"System32/WindowsPowerShell/v1.0/powershell.exe")
-   subprocess.run([ps,"-NoProfile","-File",str(ROOT/"scripts/getting_started_ui.ps1"),str(OUT),"initial"],check=True,timeout=180)
+   subprocess.run([ps,"-NoProfile","-File",str(ROOT/"scripts/getting_started_ui.ps1"),str(OUT),"initial"],check=True,timeout=3300)
   finally:
    subprocess.run(["taskkill","/PID",str(gui.pid),"/T","/F"],capture_output=True);gui.wait(timeout=30)
- proof["status"]="initial_desktop_captured";save()
+ proof["status"]="url_and_visual_review_captured";save()
 except BaseException as error:
  proof["status"]="failed";proof["error"]=str(error);save()
  (OUT/"failure.txt").write_text(traceback.format_exc(),encoding="utf-8")

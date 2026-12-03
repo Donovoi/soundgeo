@@ -7,7 +7,7 @@ permissions:
 jobs:
   field:
     runs-on: windows-latest
-    timeout-minutes: 25
+    timeout-minutes: 60
     env:
       OMP_NUM_THREADS: '2'
       OMP_THREAD_LIMIT: '2'
@@ -21,17 +21,18 @@ jobs:
         id: cache
         with:
           path: guide-cache
-          key: alpha9-getting-started-cache-v1
+          key: alpha9-getting-started-cache-v2
+          restore-keys: alpha9-getting-started-cache-v1
       - name: Follow the getting-started guide in the released Windows app
         run: python scripts/getting_started_field.py
       - uses: actions/cache/save@v4
         if: always() && steps.cache.outputs.cache-hit != 'true'
         with:
           path: guide-cache
-          key: alpha9-getting-started-cache-v1
+          key: alpha9-getting-started-cache-v2
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: alpha9-guide-initial-evidence
+          name: alpha9-guide-url-visual-evidence
           path: guide-evidence
           retention-days: 30

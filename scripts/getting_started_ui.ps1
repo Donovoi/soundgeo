@@ -17,21 +17,79 @@ if ($null -eq $window) { throw 'Released EXE window did not appear' }
 [GuideWindow]::ShowWindow([IntPtr]$window.Current.NativeWindowHandle,3) | Out-Null
 [GuideWindow]::SetForegroundWindow([IntPtr]$window.Current.NativeWindowHandle) | Out-Null
 Start-Sleep -Seconds 3
-$nodes=$window.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition)
-$rows=@()
-for($i=0;$i -lt $nodes.Count;$i++) {
- $node=$nodes.Item($i);$current=$node.Current
- $rect=$current.BoundingRectangle
- $patterns=@($node.GetSupportedPatterns() | ForEach-Object {$_.ProgrammaticName})
- $rows += [pscustomobject]@{index=$i;name=$current.Name;type=$current.ControlType.ProgrammaticName;help=$current.HelpText;enabled=$current.IsEnabled;offscreen=$current.IsOffscreen;automationId=$current.AutomationId;rect=@($rect.Left,$rect.Top,$rect.Width,$rect.Height);patterns=$patterns}
+
+function Nodes { return $window.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition) }
+function Snapshot([string]$Name,[bool]$Image=$false) {
+ $rows=@();$elements=Nodes
+ for($i=0;$i -lt $elements.Count;$i++) {
+  $n=$elements.Item($i);$c=$n.Current;$rect=$c.BoundingRectangle
+  $v=$null; $p=$null
+  if($n.TryGetCurrentPattern([Windows.Automation.ValuePattern]::Pattern,[ref]$p)) { $v=$p.Current.Value }
+  $rows += [pscustomobject]@{index=$i;name=$c.Name;type=$c.ControlType.ProgrammaticName;help=$c.HelpText;enabled=$c.IsEnabled;value=$v;rect=@($rect.Left,$rect.Top,$rect.Width,$rect.Height)}
+ }
+ $rows | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $OutputDirectory ($Name+'.json')) -Encoding UTF8
+ if($Image) {
+  $screen=[Windows.Forms.SystemInformation]::VirtualScreen
+  $bitmap=New-Object Drawing.Bitmap $screen.Width,$screen.Height
+  $graphics=[Drawing.Graphics]::FromImage($bitmap)
+  $graphics.CopyFromScreen($screen.Left,$screen.Top,0,0,$bitmap.Size)
+  $bitmap.Save((Join-Path $OutputDirectory ($Name+'.png')),[Drawing.Imaging.ImageFormat]::Png)
+  $graphics.Dispose();$bitmap.Dispose()
+ }
+ return $rows
 }
-$rows | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $OutputDirectory ($Stage+'.json')) -Encoding UTF8
-$screen=[Windows.Forms.SystemInformation]::VirtualScreen
-$bitmap=New-Object Drawing.Bitmap $screen.Width,$screen.Height
-$graphics=[Drawing.Graphics]::FromImage($bitmap)
-$graphics.CopyFromScreen($screen.Left,$screen.Top,0,0,$bitmap.Size)
-$bitmap.Save((Join-Path $OutputDirectory ($Stage+'.png')),[Drawing.Imaging.ImageFormat]::Png)
-$graphics.Dispose();$bitmap.Dispose()
-$names=@($rows | ForEach-Object {$_.name})
-if ($names -notcontains 'Recording requirements') { throw 'Recording requirements are missing at startup' }
-Write-Output ('Captured '+$rows.Count+' accessible elements')
+function FindName([string]$Name) {
+ return $window.FindFirst([Windows.Automation.TreeScope]::Descendants,(New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::NameProperty,$Name)))
+}
+function InvokeName([string]$Name) {
+ $element=FindName $Name
+ if($null -eq $element -or -not $element.Current.IsEnabled) { throw ('Missing or disabled: '+$Name) }
+ $element.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+ Start-Sleep -Seconds 2
+}
+function WaitName([string]$Name,[int]$Seconds,[string]$Prefix) {
+ $end=[DateTime]::UtcNow.AddSeconds($Seconds);$step=0
+ do {
+  $rows=Snapshot ($Prefix+'-'+$step)
+  $summary=@($rows | Where-Object {$_.name} | ForEach-Object {$_.name}) -join ' | '
+  Write-Output ($Prefix+': '+$summary)
+  $element=FindName $Name
+  if($null -ne $element -and $element.Current.IsEnabled) { return }
+  if($summary -match 'Geographic clues need attention') { throw $summary }
+  Start-Sleep -Seconds 15;$step++
+ } while([DateTime]::UtcNow -lt $end)
+ throw ('Timed out waiting for '+$Name)
+}
+try {
+ Snapshot 'initial' $true | Out-Null
+ InvokeName 'Or paste a video / page URL'
+ $edit=$window.FindFirst([Windows.Automation.TreeScope]::Descendants,(New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::HelpTextProperty,'https://…')))
+ if($null -eq $edit) { Snapshot 'url-open' $true | Out-Null;throw 'URL input not found' }
+ $edit.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue('https://www.youtube.com/watch?v=eJAdSMm-l50')
+ Start-Sleep -Seconds 2
+ Snapshot 'url-entered' $true | Out-Null
+ InvokeName 'Find media'
+ Snapshot 'discover-working' $true | Out-Null
+ WaitName 'Download and use selected clip' 300 'discover'
+ Snapshot 'media-listed' $true | Out-Null
+ InvokeName 'Download and use selected clip'
+ Snapshot 'download-working' $true | Out-Null
+ WaitName 'Analyze downloaded recording' 600 'download'
+ Snapshot 'download-ready' $true | Out-Null
+ InvokeName 'Video clues (optional)'
+ Snapshot 'video-clues-open' $true | Out-Null
+ InvokeName 'Inspect frames only'
+ Snapshot 'visual-working' $true | Out-Null
+ WaitName 'Save geographic clue report…' 2100 'visual'
+ Snapshot 'visual-review' $true | Out-Null
+ InvokeName 'Save geographic clue report…'
+ Start-Sleep -Seconds 3
+ [Windows.Forms.SendKeys]::SendWait('%n')
+ [Windows.Forms.SendKeys]::SendWait((Join-Path $OutputDirectory 'geographic-clues.json'))
+ [Windows.Forms.SendKeys]::SendWait('{ENTER}')
+ Start-Sleep -Seconds 5
+ Snapshot 'visual-saved' $true | Out-Null
+} catch {
+ Snapshot 'failure-ui' $true | Out-Null
+ throw
+}
